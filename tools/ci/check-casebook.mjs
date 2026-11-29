@@ -140,6 +140,10 @@ SECTIONS.push({
   glossary: [["Event driven architecture", "Architecture"], ["Event sourcing", "Architecture"], ["CQRS", "Architecture"], ["Materialized view", "Architecture"]],
   faq: ["What is event sourcing, and when is it worth it?", "What is CQRS?"],
   quiz: "In an event sourced account, how is the current balance found", tradeoff: "Store state or store events",
+  boards: {
+    "events-calls": ["OrderPlaced", "billing", "shipping", "email"],
+    "events-log": ["Deposited 100", "Withdrew 30", "Deposited 50", "120", "170", "1 event behind"],
+  },
   sim: async (page, bad, where) => {
     const count = (id) => page.locator(`#${id} li`).count();
     const state = async () => `${await count("ev-log")} events, balance ${await text(page, "ev-balance")}, read ${await text(page, "ev-read")}, ${await text(page, "ev-behind")}`;
