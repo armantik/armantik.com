@@ -72,3 +72,7 @@ jobs:
       - name: Browser smoke test
         if: ${{ !cancelled() }}
         run: node smoke.mjs
+
+      - name: System Design Casebook
+        if: ${{ !cancelled() }}
+        run: node check-casebook.mjs
