@@ -72,6 +72,7 @@
       <li><a href="#observe" data-sheet="observe"><span class="code">IV.9</span>Observability<span class="tick">✓</span></a></li>
       <li><a href="#events" data-sheet="events"><span class="code">IV.10</span>Event driven architecture<span class="tick">✓</span></a></li>
       <li><a href="#services" data-sheet="services"><span class="code">IV.11</span>Microservice plumbing<span class="tick">✓</span></a></li>
+      <li><a href="#dataproc" data-sheet="dataproc"><span class="code">IV.12</span>Batch and stream processing<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -98,7 +99,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 41 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 42 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1214,6 +1215,65 @@
   </ul>
 </section>
 
+<section class="sheet" id="dataproc">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.12</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Batch and stream processing</h2>
+    <p class="sub">Data that arrives all day can be processed in two ways: collect it and run a job over all of it later, or handle each event as it arrives. Most companies end up doing both.</p>
+  </header>
+  <p>A batch job reads a big, finished set of data, such as yesterday’s clicks, and produces exact results hours later. A stream processor reads events continuously from a log such as Kafka and keeps results up to date within seconds, but it has to decide when a slice of time is complete, and late events make that hard.</p>
+  <dl class="terms">
+    <div><dt>Batch processing</dt><dd>Running a job over a large, bounded set of data at once, such as every order from yesterday. Simple to reason about and easy to rerun; the results arrive late.</dd></div>
+    <div><dt>Stream processing</dt><dd>Handling events continuously as they arrive and keeping counts and aggregates up to date within seconds. Flink, Kafka Streams and Spark Structured Streaming are examples.</dd></div>
+    <div><dt>Window</dt><dd>A slice of time a stream groups events into, such as every 10 seconds (tumbling) or the last 5 minutes, moving forward each second (sliding).</dd></div>
+    <div><dt>Watermark</dt><dd>The stream’s estimate that no more events older than a given time will arrive, which lets it close a window. Events that arrive behind the watermark are late.</dd></div>
+    <div><dt>MapReduce</dt><dd>A batch model in two steps: map turns each input record into key value pairs, reduce combines all the values for one key. The framework spreads both steps across many machines; counting words is the classic example.</dd></div>
+    <div><dt>ETL</dt><dd>Extract, transform, load: copy data out of the source systems, clean and reshape it, then load it into a warehouse. In ELT the raw data is loaded first and transformed inside the warehouse.</dd></div>
+    <div><dt>Data pipeline</dt><dd>The chain of steps that moves data from where it is produced to where it is used, with scheduling, retries and a check on each step.</dd></div>
+    <div><dt>Data lake</dt><dd>Cheap object storage holding raw data of every kind (events, logs, files) in open formats such as Parquet, given structure only when it is read.</dd></div>
+    <div><dt>Data warehouse</dt><dd>A database for analytics that stores cleaned, structured tables by column, built for scanning and adding up billions of rows. BigQuery, Snowflake and Redshift are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: counting clicks, now or later</h4>
+    <p class="plate-lede">120 clicks arrive over one minute, two a second. The stream counts them in six 10 second windows as they arrive; the batch job counts everything once the minute is over. Make one click arrive late and see who still counts it.</p>
+    <div class="controls">
+      <label class="check" for="bs-late"><input type="checkbox" id="bs-late">One click arrives about 15 s late</label>
+    </div>
+    <div class="controls">
+      <span class="inline-field">Allowed lateness</span>
+      <div class="seg" id="bs-lateness" role="group" aria-label="Allowed lateness">
+        <button type="button" data-v="0" aria-pressed="true">0 s</button>
+        <button type="button" data-v="10" aria-pressed="false">10 s</button>
+        <button type="button" data-v="20" aria-pressed="false">20 s</button>
+      </div>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="bs-chart" role="img" aria-label="Clicks counted by the stream in each 10 second window"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Stream counts per window</dt><dd id="bs-counts">20, 20, 20, 20, 20, 20</dd></div>
+      <div><dt>Stream total</dt><dd id="bs-stream">120</dd></div>
+      <div><dt>Late clicks dropped</dt><dd id="bs-dropped">0</dd></div>
+      <div><dt>Batch total, after 60 s</dt><dd id="bs-batch">120</dd></div>
+    </dl>
+    <p class="sim-note" id="bs-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th></th><th>Batch</th><th>Stream</th></tr></thead>
+    <tbody>
+      <tr><td><b>Results arrive</b></td><td>Hours after the data</td><td>Seconds after each event</td></tr>
+      <tr><td><b>Late or out of order data</b></td><td>No problem: everything is there when the job runs</td><td>Needs windows, watermarks and a rule for late events</td></tr>
+      <tr><td><b>Fixing a bug</b></td><td>Rerun the job</td><td>Replay the log from an earlier offset, or run a batch job beside it</td></tr>
+      <tr><td><b>Typical tools</b></td><td>Spark, MapReduce, SQL in the warehouse</td><td>Flink, Kafka Streams, Spark Structured Streaming</td></tr>
+      <tr><td><b>Good for</b></td><td>Reports, billing, training data</td><td>Fraud checks, live dashboards, alerts</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Ask how fresh the answer must be. Daily reports want batch; fraud checks and live counters want a stream.</li>
+    <li>Many designs use both: a stream for fast numbers that may be slightly off, and a nightly batch over the stored raw events for the exact ones.</li>
+    <li>If you choose a stream, say how you handle late and duplicate events: windows by event time, a watermark, allowed lateness and idempotent writes.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1967,6 +2027,7 @@ operations  doc_id, version, author,
       <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
       <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
       <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
+      <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
     </tbody>
   </table></div>
 </section>

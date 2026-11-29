@@ -180,6 +180,28 @@ SECTIONS.push({
   },
 });
 
+/* IV.12 Batch and stream processing: 120 clicks, six windows, one late click */
+SECTIONS.push({
+  id: "dataproc", code: "IV.12", title: "Batch and stream processing", level: "Intermediate",
+  terms: ["Batch processing", "Stream processing", "Window", "Watermark", "MapReduce", "ETL", "Data pipeline", "Data lake", "Data warehouse"],
+  glossary: [["Batch processing", "Data"], ["Stream processing", "Data"], ["MapReduce", "Data"], ["ETL", "Data"], ["Data pipeline", "Data"], ["Data lake", "Data"], ["Data warehouse", "Data"]],
+  faq: ["Batch or stream processing: how do you choose?", "Data lake or data warehouse?"],
+  quiz: "A streaming job closes each 10 s window as soon as it ends", tradeoff: "Batch or stream",
+  sim: async (page, bad) => {
+    const read = async () => [await text(page, "bs-counts"), await text(page, "bs-stream"), await text(page, "bs-dropped"), await text(page, "bs-batch")].join(" | ");
+    const want = async (label, s) => { const got = await read(); if (got !== s) bad(`${label}: "${got}", expected "${s}"`); };
+    await want("on time", "20, 20, 20, 20, 20, 20 | 120 | 0 | 120");
+    await tick(page, "bs-late", true);
+    await seg(page, "bs-lateness", "0 s");
+    await want("late click, no lateness allowed", "20, 19, 20, 20, 20, 20 | 119 | 1 | 120");
+    await seg(page, "bs-lateness", "10 s");
+    await want("late click, 10 s allowed", "20, 20, 20, 20, 20, 20 | 120 | 0 | 120");
+    await seg(page, "bs-lateness", "20 s");
+    await want("late click, 20 s allowed", "20, 20, 20, 20, 20, 20 | 120 | 0 | 120");
+    await seg(page, "bs-lateness", "0 s"); await tick(page, "bs-late", false);
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();
