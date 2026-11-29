@@ -138,7 +138,7 @@
         <thead><tr><th>Pattern</th><th>Shape</th><th>When to use</th></tr></thead>
         <tbody>
           <tr><td>Prompt chaining</td><td>Step 1 output feeds step 2</td><td>A known sequence: outline → draft → edit</td></tr>
-          <tr><td>Routing</td><td>A classifier sends input to a specialised prompt or model</td><td>Support triage; cheap versus expensive model routing</td></tr>
+          <tr><td>Routing</td><td>A classifier sends input to a specialized prompt or model</td><td>Support triage; cheap versus expensive model routing</td></tr>
           <tr><td>Parallelization (fan-out)</td><td>Split → N parallel calls → aggregate</td><td>Independent subtasks, voting, per-document processing</td></tr>
           <tr><td>Evaluator-optimizer</td><td>Generator and critic loop until accepted</td><td>Quality-critical output: code review, translation</td></tr>
           <tr><td>Orchestrator-workers</td><td>A lead LLM decomposes and delegates</td><td>Subtasks you can't predict upfront, with one point of control</td></tr>
@@ -189,7 +189,7 @@
       </table></div>
 
       <h3>Fan-out, supervisor and swarm compared</h3>
-      <p>Fan-out is a concurrency pattern rather than collaboration: workers never interact and can be plain prompt calls. Swarm is decentralised: routing logic lives inside each agent, and a handoff transfers the whole conversation.</p>
+      <p>Fan-out is a concurrency pattern rather than collaboration: workers never interact and can be plain prompt calls. Swarm is decentralized: routing logic lives inside each agent, and a handoff transfers the whole conversation.</p>
       <div class="table-wrap"><table>
         <thead><tr><th></th><th>Fan-out</th><th>Supervisor</th><th>Swarm</th></tr></thead>
         <tbody>

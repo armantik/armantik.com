@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { ROOT, Report, startStaticServer } from "./lib.mjs";
+import { ROOT, Report, startStaticServer, browserOptions } from "./lib.mjs";
 
 /* the 98 terms Arman listed, each mapped to the Core definitions entry that must answer it */
 const TERMS = JSON.parse(fs.readFileSync(new URL("./data/system-design-terms.json", import.meta.url), "utf8"));
@@ -329,7 +329,7 @@ SECTIONS.push({
 
 /* ---------- run ---------- */
 const server = await startStaticServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch(browserOptions());
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   await context.route((url) => !url.href.startsWith(server.base), (route) => route.abort());

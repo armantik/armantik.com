@@ -315,7 +315,7 @@
   <div class="lanes" id="lanes"></div>
 
   <div class="cmp">
-    <h3>Complexity and behaviour</h3>
+    <h3>Complexity and behavior</h3>
     <div class="cmp-scroll">
       <table>
         <thead><tr><th>Limiter</th><th>Time per request</th><th>Space per client</th><th>Bursts</th><th>Accuracy</th><th>This run</th></tr></thead>
@@ -420,7 +420,7 @@
       time: 'O(1)', space: 'O(1)', burst: 'Up to 2 × limit around a window boundary', acc: 'Approximate' },
     { name: 'Sliding window log', cls: 'SlidingWindowLogRateLimiter', make: () => new Log(),
       how: 'Keeps the time of every allowed request and counts the ones in the last 1 s. Old times drop off the front.',
-      time: 'O(1) amortised', space: 'O(limit)', burst: 'None', acc: 'Exact' },
+      time: 'O(1) amortized', space: 'O(limit)', burst: 'None', acc: 'Exact' },
     { name: 'Sliding window counter', cls: 'SlidingWindowCounterRateLimiter', make: () => new Counter(),
       how: 'Adds the current second’s count to the part of the previous second that still overlaps the last 1 s.',
       time: 'O(1)', space: 'O(1)', burst: 'Small, assumes even traffic', acc: 'Close approximation' },

@@ -2,7 +2,7 @@
 //   C A T S
 //   O R E A
 //   D O G S
-// The path is (0,0) C, (1,0) O, (1,1) R, (1,2) E. Neighbours are tried up, down, left, right.
+// The path is (0,0) C, (1,0) O, (1,1) R, (1,2) E. Neighbors are tried up, down, left, right.
 const { board } = require('./kit');
 
 const ROWS = ['CATS', 'OREA', 'DOGS'];

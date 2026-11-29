@@ -3,7 +3,7 @@
 const { board } = require('./kit');
 
 const boards = {
-  /* nearby drivers: the rider's cell and its neighbours, ranked by road time */
+  /* nearby drivers: the rider's cell and its neighbors, ranked by road time */
   cells() {
     const b = board(2401);
     b.grid(20, 32, 4, 5, 50, { fill: (r, c) => (r >= 1 && r <= 3 && c >= 1 && c <= 3 ? (r === 2 && c === 2 ? 'ol' : 'bl') : undefined), c: 'm' });
@@ -17,7 +17,7 @@ const boards = {
     car(246, 62, 'C', 'm');
     car(52, 212, 'D', 'm');
     b.text(292, 46, "search the rider's cell", { size: 14, c: 'b', anchor: 'start' });
-    b.text(292, 66, 'and its 8 neighbours', { size: 14, c: 'b', anchor: 'start' });
+    b.text(292, 66, 'and its 8 neighbors', { size: 14, c: 'b', anchor: 'start' });
     b.text(292, 104, 'A: 2 min by air,', { size: 14, c: 'r', anchor: 'start' });
     b.text(292, 124, '12 by road', { size: 14, c: 'r', anchor: 'start' });
     b.text(292, 150, 'B: 4 min by road', { size: 14, c: 'g', anchor: 'start', bold: true });
@@ -26,7 +26,7 @@ const boards = {
     b.text(292, 240, 'in memory, sharded by city', { size: 13, c: 'm', anchor: 'start' });
     b.text(240, 276, 'rank by arrival time on roads: B gets the offer', { size: 15, c: 'g', bold: true });
     b.text(240, 296, 'history goes to a stream, never a row per update', { size: 13, c: 'm' });
-    return b.svg('Nearby drivers: the city is a grid of cells. The rider R sits in one cell, and the search covers that cell and its 8 neighbours. Driver A is 2 minutes away by air but across a river, 12 minutes by road. Driver B is 4 minutes by road, so B gets the offer. Drivers C and D are outside the searched cells. Locations arrive 250,000 times a second and live in memory, sharded by city.');
+    return b.svg('Nearby drivers: the city is a grid of cells. The rider R sits in one cell, and the search covers that cell and its 8 neighbors. Driver A is 2 minutes away by air but across a river, 12 minutes by road. Driver B is 4 minutes by road, so B gets the offer. Drivers C and D are outside the searched cells. Locations arrive 250,000 times a second and live in memory, sharded by city.');
   },
 
   /* the driver state machine and the compare and set */
