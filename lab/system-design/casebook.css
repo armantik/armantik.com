@@ -610,3 +610,9 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .ac-flow li::before{content:counter(ac) ". ";font-weight:650}
 .ac-flow li.past{opacity:.6}
 .ac-flow li.now{border-color:var(--blue);background:var(--blue-wash);color:var(--ink)}
+.pd-bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:14px;max-width:640px}
+.pd-bit{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--rule);border-radius:4px;font-family:var(--f-mono);font-size:10px;color:var(--ink-2)}
+.pd-bit.on{background:var(--blue-wash);border-color:var(--blue);color:var(--ink)}
+.pd-bit.hit{outline:2px solid var(--amber);outline-offset:1px}
+.pd-regs{display:flex;align-items:flex-end;gap:2px;height:100px;margin-top:14px;border-bottom:1px solid var(--rule)}
+.pd-regs span{flex:1;min-width:2px;background:var(--blue);border-radius:2px 2px 0 0}

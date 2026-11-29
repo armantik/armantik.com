@@ -75,6 +75,7 @@
       <li><a href="#dataproc" data-sheet="dataproc"><span class="code">IV.12</span>Batch and stream processing<span class="tick">✓</span></a></li>
       <li><a href="#deploy" data-sheet="deploy"><span class="code">IV.13</span>Deploying safely<span class="tick">✓</span></a></li>
       <li><a href="#access" data-sheet="access"><span class="code">IV.14</span>Identity and secrets<span class="tick">✓</span></a></li>
+      <li><a href="#sketches" data-sheet="sketches"><span class="code">IV.15</span>Probabilistic data structures<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -101,7 +102,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 44 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 45 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1385,6 +1386,69 @@
   </ul>
 </section>
 
+<section class="sheet" id="sketches">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.15</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Probabilistic data structures</h2>
+    <p class="sub">Some questions do not need an exact answer: have I seen this URL before, about how many different people visited today? Probabilistic structures answer them in a sliver of the memory, with an error you choose.</p>
+  </header>
+  <p>Remembering a billion URLs to know which ones you have already crawled takes around 100 GB. A Bloom filter answers the same question in about 1.2 GB, wrong 1% of the time and only in one direction. Counting a billion distinct visitors exactly needs memory for every ID; a HyperLogLog does it within about 1% in 12 KB.</p>
+  <dl class="terms">
+    <div><dt>Probabilistic data structure</dt><dd>A compact structure that answers a question approximately, with a known error you can tune, in return for far less memory than the exact answer needs.</dd></div>
+    <div><dt>Bloom filter</dt><dd>A bit array plus a few hash functions. Adding an item sets its bits; checking an item looks at the same bits. If any of them is 0 the item was never added; if all are 1 it probably was.</dd></div>
+    <div><dt>False positive</dt><dd>A wrong “yes”: the filter says maybe for an item that was never added, because other items happened to set all its bits. A Bloom filter never gives a false “no”.</dd></div>
+    <div><dt>HyperLogLog</dt><dd>A counter of distinct items. It hashes each item, keeps per register the longest run of leading zero bits it has seen, and estimates the count from those maxima. Adding an item it has seen changes nothing.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: a Bloom filter of 32 bits</h4>
+    <p class="plate-lede">Each word sets 3 of the 32 bits, chosen by hashing it. Add a few words, then check some you added and some you did not. Try adding apple and pear, then checking cherry.</p>
+    <div class="est-inputs">
+      <label class="field" for="pd-word">Word<input type="text" id="pd-word" autocomplete="off" spellcheck="false" placeholder="apple"></label>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <button class="btn primary" type="button" id="pd-add">Add</button>
+      <button class="btn" type="button" id="pd-check">Check</button>
+      <button class="btn" type="button" id="pd-reset">Reset</button>
+    </div>
+    <div class="pd-bits" id="pd-bits" role="img" aria-label="The 32 bits of the filter"></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Words added</dt><dd id="pd-n">0</dd></div>
+      <div><dt>Last check</dt><dd id="pd-result">Nothing checked yet</dd></div>
+      <div><dt>False positive chance now</dt><dd id="pd-fp">0%</dd></div>
+    </dl>
+    <p class="sim-note" id="pd-note">Add a word to see which three bits it sets.</p>
+    <h4 style="margin-top:22px">Simulator: HyperLogLog with 64 registers</h4>
+    <p class="plate-lede">Every visitor ID is hashed. The first 6 bits of the hash pick one of 64 registers, and the register keeps the longest run of leading zeros seen in the rest. The estimate comes from those 64 small numbers.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="pd-hll-new">Add 1,000 new visitors</button>
+      <button class="btn" type="button" id="pd-hll-again">Add the same 1,000 again</button>
+      <button class="btn" type="button" id="pd-hll-reset">Reset</button>
+    </div>
+    <div class="pd-regs" id="pd-regs" role="img" aria-label="The 64 registers"></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Distinct visitors, exact</dt><dd id="pd-true">0</dd></div>
+      <div><dt>HyperLogLog estimate</dt><dd id="pd-est">0</dd></div>
+      <div><dt>Error</dt><dd id="pd-err">0%</dd></div>
+    </dl>
+    <p class="sim-note" id="pd-hll-note">With only 64 registers the typical error is about 13%. Real deployments use thousands of registers, in 12 KB, for about 1%.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Structure</th><th>Answers</th><th>Error</th><th>Memory</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td><b>Bloom filter</b></td><td>Have I seen this?</td><td>Some false yeses, never a false no</td><td>About 10 bits per item for 1%</td><td>Web crawlers, LSM tree databases, caches</td></tr>
+      <tr><td><b>HyperLogLog</b></td><td>How many distinct?</td><td>About 1% with 12 KB</td><td>Fixed, whatever the count</td><td>Redis PFCOUNT, analytics</td></tr>
+      <tr><td><b>Count min sketch</b></td><td>How often has this appeared?</td><td>Counts a little high, never low</td><td>Fixed, set by the error you accept</td><td>Trending items, heavy hitters</td></tr>
+      <tr><td><b>Exact set or map</b></td><td>All of the above</td><td>None</td><td>Grows with every item</td><td>Small data, money</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>When the question is “seen before?” over billions of keys (crawled URLs, taken usernames), put a Bloom filter in front of the exact store so most misses never touch the disk.</li>
+    <li>For unique counts per day or per page, use HyperLogLog, and mention that sketches merge: daily ones combine into a weekly count.</li>
+    <li>Always state the error and its direction. A Bloom filter can make a crawler skip a URL it never fetched; say whether that is acceptable.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -2141,6 +2205,7 @@ operations  doc_id, version, author,
       <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
       <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
       <tr><td><b>Secrets in environment variables or a secrets manager</b></td><td>A prototype or a few internal keys with nothing sensitive behind them</td><td>Production credentials: encrypted, every read logged, rotated automatically</td></tr>
+      <tr><td><b>Exact count or sketch</b></td><td>The numbers are money or must match exactly: billing, payouts</td><td>Approximate is fine and the data is huge: unique visitors, trending items, seen before checks</td></tr>
     </tbody>
   </table></div>
 </section>

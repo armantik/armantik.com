@@ -254,6 +254,43 @@ SECTIONS.push({
   },
 });
 
+/* IV.15 Probabilistic data structures: a 32 bit Bloom filter and a 64 register HyperLogLog */
+SECTIONS.push({
+  id: "sketches", code: "IV.15", title: "Probabilistic data structures", level: "Advanced",
+  terms: ["Probabilistic data structure", "Bloom filter", "False positive", "HyperLogLog"],
+  glossary: [["Bloom filter", "Data"], ["HyperLogLog", "Data"]],
+  faq: ["What is a Bloom filter, and where is it used?", "How can you count unique visitors without storing every ID?"],
+  quiz: "A Bloom filter says a URL is in the set", tradeoff: "Exact count or sketch",
+  sim: async (page, bad, where) => {
+    const add = async (w) => { await type(page, "pd-word", w); await click(page, "pd-add"); };
+    const check = async (w, want) => { await type(page, "pd-word", w); await click(page, "pd-check"); const got = await text(page, "pd-result"); if (got !== want) bad(`checking "${w}" says "${got}", expected "${want}"`); };
+    await click(page, "pd-reset");
+    await add("apple"); await add("pear");
+    await expectText(page, where, "pd-n", "2");
+    const on = await page.locator("#pd-bits .on").count();
+    if (on !== 6) bad(`${on} bits are set after apple and pear, expected 6`);
+    await expectText(page, where, "pd-fp", "0.5%");
+    await check("apple", "Maybe in the set");
+    await check("plum", "Definitely not in the set");
+    await check("cherry", "Maybe in the set");
+    await add("   ");
+    await expectText(page, where, "pd-n", "2");
+    const num = async (id) => Number((await text(page, id)).replace(/,/g, ""));
+    await click(page, "pd-hll-reset");
+    await click(page, "pd-hll-new");
+    await expectText(page, where, "pd-true", "1,000");
+    const e1 = await num("pd-est");
+    if (!(Math.abs(e1 - 1000) <= 300)) bad(`estimate ${e1} after 1,000 visitors is more than 30% off`);
+    await click(page, "pd-hll-again");
+    await expectText(page, where, "pd-true", "1,000");
+    if ((await num("pd-est")) !== e1) bad(`adding the same 1,000 again changed the estimate from ${e1}`);
+    await click(page, "pd-hll-new");
+    await expectText(page, where, "pd-true", "2,000");
+    const e2 = await num("pd-est");
+    if (!(Math.abs(e2 - 2000) <= 600)) bad(`estimate ${e2} after 2,000 visitors is more than 30% off`);
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();
