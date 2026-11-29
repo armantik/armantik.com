@@ -71,6 +71,7 @@
       <li><a href="#faults" data-sheet="faults"><span class="code">IV.7</span>Fault tolerance<span class="tick">✓</span></a></li>
       <li><a href="#api" data-sheet="api"><span class="code">IV.8</span>API design<span class="tick">✓</span></a></li>
       <li><a href="#observe" data-sheet="observe"><span class="code">IV.9</span>Observability<span class="tick">✓</span></a></li>
+      <li><a href="#events" data-sheet="events"><span class="code">IV.10</span>Event driven architecture<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -97,7 +98,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 39 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 40 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1105,6 +1106,60 @@
   </ul>
 </section>
 
+<section class="sheet" id="events">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Event driven architecture</h2>
+    <p class="sub">Instead of calling each other and waiting, services announce what happened and let anyone interested react. Taken further, the list of events becomes the source of truth itself.</p>
+  </header>
+  <p>In a request driven system the order service calls billing, then shipping, then email, and fails if any of them is down. In an event driven one it publishes <code>OrderPlaced</code> and moves on, and each consumer reacts in its own time. The services stop needing to know about each other, at the price of eventual consistency and flows that are harder to follow.</p>
+  <dl class="terms">
+    <div><dt>Event</dt><dd>A fact about something that already happened, named in the past tense (<code>OrderPlaced</code>, <code>PaymentFailed</code>) and never changed afterwards. A command asks for something; an event reports it.</dd></div>
+    <div><dt>Event driven architecture</dt><dd>Services talk by publishing events to a log or broker and reacting to the events of others, instead of calling each other directly.</dd></div>
+    <div><dt>Event sourcing</dt><dd>Storing every change as an event in an append only log and treating that log as the source of truth. The current state is whatever you get by replaying the events.</dd></div>
+    <div><dt>Snapshot</dt><dd>The state saved after a given event, so a rebuild replays only the events after it instead of the whole history.</dd></div>
+    <div><dt>CQRS</dt><dd>Command Query Responsibility Segregation: one model takes the writes (commands) and checks the rules; separate read models answer the queries, each shaped for its screen.</dd></div>
+    <div><dt>Materialized view</dt><dd>A precomputed result kept up to date as data changes, such as the balance per account or orders per day. In CQRS the read models are materialized views built from the events.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: a bank account as a list of events</h4>
+    <p class="plate-lede">The write side checks each command and appends an event. A projector reads the new events and updates the read model that screens query. Run them separately and watch the read model lag, then replay the log to rebuild the balance from nothing.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="ev-dep">Deposit 50</button>
+      <button class="btn" type="button" id="ev-wd">Withdraw 20</button>
+      <button class="btn" type="button" id="ev-proj">Run the projector</button>
+      <button class="btn" type="button" id="ev-replay">Replay from the start</button>
+      <button class="btn" type="button" id="ev-reset">Reset</button>
+    </div>
+    <div class="ev-cols">
+      <div><h5>Event log (append only)</h5><ol class="ev-list" id="ev-log"></ol></div>
+      <div><h5>Replay</h5><ol class="ev-list" id="ev-replay-out"></ol><p class="ev-empty" id="ev-replay-empty">Press “Replay from the start” to fold the events into a balance, one by one.</p></div>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Balance from the log</dt><dd id="ev-balance">120</dd></div>
+      <div><dt>Read model balance</dt><dd id="ev-read">120</dd></div>
+      <div><dt>Read model lag</dt><dd id="ev-behind">0 events behind</dd></div>
+      <div><dt>Last command</dt><dd id="ev-msg">Ready</dd></div>
+    </dl>
+    <p class="sim-note" id="ev-note">Deposit 50 and look at the read model before you run the projector.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Approach</th><th>Source of truth</th><th>Good at</th><th>Hard part</th></tr></thead>
+    <tbody>
+      <tr><td><b>Plain rows (CRUD)</b></td><td>The current row</td><td>Simple reads and writes</td><td>No history unless you add it</td></tr>
+      <tr><td><b>Events as messages</b></td><td>Each service’s own database</td><td>Loose coupling, each consumer scales on its own</td><td>Eventual consistency; following one flow across services</td></tr>
+      <tr><td><b>Event sourcing</b></td><td>The event log</td><td>Full history, audits, building new views from old events</td><td>Replays, snapshots and old event formats kept readable forever</td></tr>
+      <tr><td><b>CQRS</b></td><td>A write model plus read models</td><td>Reads shaped per screen and scaled apart from writes</td><td>Read models lag the writes</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Use events where several teams react to the same fact (an order placed) and none of them should slow the others down.</li>
+    <li>Say what happens when a consumer is down: events wait in the log and it catches up from its last offset. Make consumers idempotent, because delivery is at least once.</li>
+    <li>Reach for event sourcing when history is the product (ledgers, audits, carts) and name its cost: replays, snapshots and versioned event schemas.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1856,6 +1911,7 @@ operations  doc_id, version, author,
       <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
       <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
       <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
+      <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
     </tbody>
   </table></div>
 </section>

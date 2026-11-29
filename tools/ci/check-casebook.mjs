@@ -120,6 +120,34 @@ SECTIONS.push({
   },
 });
 
+/* IV.10 Event driven architecture: a bank account as a list of events */
+SECTIONS.push({
+  id: "events", code: "IV.10", title: "Event driven architecture", level: "Advanced",
+  terms: ["Event", "Event driven architecture", "Event sourcing", "Snapshot", "CQRS", "Materialized view"],
+  glossary: [["Event driven architecture", "Architecture"], ["Event sourcing", "Architecture"], ["CQRS", "Architecture"], ["Materialized view", "Architecture"]],
+  faq: ["What is event sourcing, and when is it worth it?", "What is CQRS?"],
+  quiz: "In an event sourced account, how is the current balance found", tradeoff: "Store state or store events",
+  sim: async (page, bad, where) => {
+    const count = (id) => page.locator(`#${id} li`).count();
+    const state = async () => `${await count("ev-log")} events, balance ${await text(page, "ev-balance")}, read ${await text(page, "ev-read")}, ${await text(page, "ev-behind")}`;
+    const want = async (label, s) => { const got = await state(); if (got !== s) bad(`${label}: "${got}", expected "${s}"`); };
+    await want("on start", "4 events, balance 120, read 120, 0 events behind");
+    await click(page, "ev-dep");
+    await want("after a deposit", "5 events, balance 170, read 120, 1 event behind");
+    await click(page, "ev-proj");
+    await want("after the projector", "5 events, balance 170, read 170, 0 events behind");
+    await click(page, "ev-proj");
+    await want("projector with nothing pending", "5 events, balance 170, read 170, 0 events behind");
+    await click(page, "ev-replay");
+    const steps = await page.locator("#ev-replay-out li").allTextContents();
+    if (steps.length !== 5 || !steps[4].trim().endsWith("170")) bad(`replay shows ${steps.length} step(s), last "${(steps[4] || "").trim()}"`);
+    await click(page, "ev-reset");
+    for (let i = 0; i < 7; i++) await click(page, "ev-wd");
+    await want("after seven withdrawals", "10 events, balance 0, read 120, 6 events behind");
+    await expectContains(page, where, "ev-msg", "Rejected");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();
