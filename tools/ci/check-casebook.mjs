@@ -202,6 +202,30 @@ SECTIONS.push({
   },
 });
 
+/* IV.13 Deploying safely: a buggy version under three rollout strategies */
+SECTIONS.push({
+  id: "deploy", code: "IV.13", title: "Deploying safely", level: "Basic",
+  terms: ["Rolling deploy", "Blue green deployment", "Canary release", "Feature flags", "Rollback"],
+  glossary: [["Blue green deployment", "Operations"], ["Canary release", "Operations"], ["Feature flags", "Operations"], ["Rolling deploy", "Operations"]],
+  faq: ["Blue green or canary: which should you use?", "What are feature flags, and what do they cost?"],
+  quiz: "Version 2 fails 10% of requests", tradeoff: "Blue green or canary",
+  sim: async (page, bad, where) => {
+    const run = async (strat, bug, hit, stop) => {
+      await seg(page, "dp-strat", strat); await seg(page, "dp-bug", bug);
+      const got = `${await text(page, "dp-hit")} | ${await text(page, "dp-stop")}`;
+      const want = `${hit} | ${stop}`;
+      if (stop ? got !== want : !got.startsWith(hit + " |")) bad(`${strat}, ${bug}: "${got}", expected "${stop ? want : hit}"`);
+    };
+    await run("Canary", "10%", "100", "Rolled back after the 1% stage");
+    await run("Blue green", "10%", "10,000", "Rolled back after switching all traffic");
+    await run("Canary", "2%", "20", null);
+    await run("Feature flag", "10%", "100", null);
+    await expectContains(page, where, "dp-undo", "flag off");
+    await run("Canary", "0%", "0", "Rolled out to 100%");
+    await seg(page, "dp-bug", "10%");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();

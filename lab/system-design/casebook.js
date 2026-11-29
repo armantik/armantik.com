@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -828,6 +828,40 @@ mod('dataproc',function(){
   segInit('bs-lateness',function(v){lateness=+v;render();});
   render();
 });
+/* ---------- IV.13 Deploying safely ---------- */
+mod('deploy',function(){
+  var strat='canary',bug=10,PER=100000;
+  var UNDO={bg:'Switch traffic back to the old environment: seconds, no deploy',canary:'Send the canary’s share back to version 1: seconds',flag:'Turn the flag off: seconds, the code stays deployed'};
+  function run(){
+    var shares=strat==='bg'?[100]:[1,5,25,100],stages=[],hit=0,stopped=null;
+    for(var i=0;i<shares.length;i++){
+      var onV2=PER*shares[i]/100,bad=Math.round(onV2*bug/100);hit+=bad;
+      var fail=bug>1.1;
+      stages.push({share:shares[i],onV2:onV2,bad:bad,fail:fail});
+      if(fail){stopped=i;break;}
+    }
+    var stop=stopped===null?'Rolled out to 100%':(strat==='bg'?'Rolled back after switching all traffic':'Rolled back after the '+shares[stopped]+'% stage');
+    return {stages:stages,hit:hit,stop:stop,all:shares};
+  }
+  function render(){
+    var r=run();
+    $('#dp-hit').textContent=nf.format(r.hit);$('#dp-stop').textContent=r.stop;$('#dp-undo').textContent=UNDO[strat];
+    var who=strat==='flag'?'users with the flag on':'traffic';
+    $('#dp-stages').innerHTML=r.all.map(function(sh,i){
+      var s=r.stages[i];
+      if(!s)return '<li class="dp-skip"><b>'+sh+'% of '+who+'</b><span>not reached</span></li>';
+      return '<li class="'+(s.fail?'dp-fail':'dp-ok')+'"><b>'+sh+'% of '+who+'</b><span>'+nf.format(s.onV2)+' requests on version 2, '+nf.format(s.bad)+' hit the bug</span><span>'+(s.fail?'check failed: roll back':'check passed')+'</span></li>';
+    }).join('');
+    var note;
+    if(!r.hit)note='Version 2 is healthy, so every stage passes its check and it reaches all traffic.';
+    else if(strat==='bg')note='<b>Everyone met the bug before the check could run:</b> '+nf.format(r.hit)+' failed requests. Blue green makes the switch back instant, but not smaller.';
+    else note='<b>Only '+nf.format(r.hit)+' requests hit the bug</b>, because the first stage was small and its check stopped the rollout. '+(strat==='flag'?'With a flag, the fix for users is one click, and the code can stay deployed while you debug.':'Compare blue green, where all traffic switches at once.');
+    $('#dp-note').innerHTML=note;
+  }
+  segInit('dp-strat',function(v){strat=v;render();});
+  segInit('dp-bug',function(v){bug=+v;render();});
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1200,7 +1234,8 @@ mod('quiz',function(){
     {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'},
     {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'},
     {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'},
-    {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'}
+    {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'},
+    {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1735,6 +1770,8 @@ mod('faq',function(){
   ['Reliability',0,'What is load shedding, and when should a service do it?','Load shedding is turning requests away on purpose, with a fast 503 and a `Retry-After` header, once a service has more work than it can finish in time. A request answered after the client gave up is wasted work that delays everyone else.\nShed early and cheaply, at the load balancer or the first middleware, and shed the least important traffic first: background sync before checkout.'],
   ['Reliability',0,'What is a correlation ID, and how do you pass it along?','An ID created once, at the first service a request reaches, and carried on every call it causes: in an HTTP header such as `traceparent`, in the headers of queued messages, and in every log line. Searching for that ID finds everything one request touched.\nTracing libraries such as OpenTelemetry create and pass it for you, and the same ID becomes the trace ID that joins the spans.'],
   ['Reliability',0,'What should you alert on?','Symptoms users feel: error rate, latency above the SLO, an error budget burning too fast. Every alert should need a human now and come with a runbook.\nCauses such as high CPU or a filling disk belong on dashboards or in low urgency tickets, unless they will soon become a symptom. Too many pages teach people to ignore them.'],
+  ['Reliability',0,'Blue green or canary: which should you use?','Blue green runs two full environments and switches all traffic at once, so it is simple and the switch back is instant, but every user meets a bad version until then. A canary sends a small share of traffic first and compares metrics, so a bug reaches few users, but it needs good metrics and automation.\nMany teams combine them: deploy to a green environment, send it a canary share, then switch the rest.'],
+  ['Reliability',0,'What are feature flags, and what do they cost?','A feature flag is a runtime switch around new code: on for staff, for 5% of users, or off for everyone, changed without a deploy. It separates deploying code from releasing a feature, and turning a flag off is the fastest rollback there is.\nThe cost is debt: every flag doubles the paths through the code. Give each flag an owner and an end date, and delete it once the feature is fully on.'],
   ['APIs and networking',1,'What happens when you type a URL and press Enter?','The browser checks its cache, then resolves the name through DNS: browser, operating system, resolver, then root, top level and authoritative servers. It opens a TCP connection, or QUIC for HTTP/3, negotiates TLS, and sends the HTTP request, which passes load balancers on its way to a server.\nThe HTML response is parsed, further assets are fetched, often from a CDN, and the page is rendered.'],
   ['APIs and networking',0,'REST, gRPC or GraphQL?','REST exposes resources over HTTP, usually with JSON; it is universal and cacheable, ideal for public APIs. gRPC sends compact Protobuf messages over HTTP/2 with typed contracts and streaming, ideal between internal services.\nGraphQL lets clients ask for exactly the fields they need in one round trip, which suits many different clients, but makes caching and rate limiting harder.'],
   ['APIs and networking',1,'Long polling, server-sent events or WebSockets?','Long polling holds a normal request open until data arrives: simple, and it works everywhere. Server-sent events stream one way from server to client over HTTP and reconnect automatically, good for feeds and notifications.\nWebSockets are full duplex with little overhead per message, needed for chat, games and collaborative editing.'],
@@ -1926,6 +1963,10 @@ mod('glossary',function(){
   ['Monitoring','Operations','Watching known signals such as latency, traffic, errors and saturation against expectations, on dashboards and with outside probes.','observe'],
   ['Alerting','Operations','Paging a human when users are hurt or soon will be. Alert on symptoms tied to the SLO, not on every cause.','observe'],
   ['Time series database','Operations','A database built for timestamped numbers, with fast appends, strong compression and time window queries. Prometheus is one.','observe'],
+  ['Blue green deployment','Operations','Running two full environments and switching all traffic from the old (blue) to the new (green) at once, with an equally fast switch back.','deploy'],
+  ['Canary release','Operations','Sending a small share of traffic to a new version first and comparing its metrics with the old one before widening the rollout.','deploy'],
+  ['Feature flags','Operations','Runtime switches that turn a feature on or off for chosen users without a deploy, separating shipping code from releasing it.','deploy'],
+  ['Rolling deploy','Operations','Replacing instances a few at a time, each passing its health check before the next, with no extra environment.','deploy'],
   ['Event driven architecture','Architecture','Services publish events about what happened and react to the events of others, instead of calling each other and waiting.','events'],
   ['Event sourcing','Architecture','Storing every change as an event in an append only log and rebuilding current state by replaying it, often from a snapshot.','events'],
   ['CQRS','Architecture','Command Query Responsibility Segregation: separate models for changing data and for reading it, so each can be shaped and scaled on its own.','events'],
