@@ -102,6 +102,21 @@ function board(seed, { w: W = 480, h: H = 300 } = {}) {
       const ax = x1 + r1 * Math.cos(a), ay = y1 + r1 * Math.sin(a), bx = x2 - r2 * Math.cos(a), by = y2 - r2 * Math.sin(a);
       if (arrow) b.arrow(ax, ay, bx, by, c, { strokeWidth: 2, ...e }); else b.line(ax, ay, bx, by, c, { strokeWidth: 2, ...e });
     },
+    // a table, for hash maps and the like: header is a list of column titles, rows a list of lists.
+    // hl maps a row index to a shading color. Returns the center y of each row and the right edge.
+    table(x, y, header, rows, { colW = [70, 70], rowH = 28, hl = {}, size = 16, tc = {}, c = 'k' } = {}) {
+      const width = colW.reduce((a, v) => a + v, 0), height = rowH * (rows.length + 1);
+      rows.forEach((_, i) => { if (hl[i]) b.rect(x + 3, y + rowH * (i + 1) + 3, width - 6, rowH - 6, 'none', { ...shade(hl[i], { hachureGap: 5 }), stroke: 'none' }); });
+      b.rect(x, y, width, height, c, { strokeWidth: 2 });
+      b.line(x, y + rowH, x + width, y + rowH, c, { strokeWidth: 2 });
+      let cx = x;
+      colW.slice(0, -1).forEach((cw) => { cx += cw; b.line(cx, y, cx, y + height, c, { strokeWidth: 1.6 }); });
+      const centers = [];
+      const put = (cells, row, color, bold) => { let left = x; cells.forEach((v, k) => { b.text(left + colW[k] / 2, y + rowH * row + rowH / 2, String(v), { size, c: color, bold, middle: true }); left += colW[k]; }); };
+      put(header, 0, 'm', false);
+      rows.forEach((r, i) => { put(r, i + 1, tc[i] || 'k', false); centers.push(y + rowH * (i + 1) + rowH / 2); });
+      return { rows: centers, right: x + width, bottom: y + height };
+    },
     // a database cylinder
     db(x, y, w, h, label, { c = 'k', size = 16 } = {}) {
       b.ellipse(x + w / 2, y + 8, w, 16, c, { strokeWidth: 2.2 });
