@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
 <link rel="stylesheet" href="system-design/casebook.css">
+<link rel="stylesheet" href="../assets/help-foot.css">
 </head>
 <body>
 <nav class="aa-labbar aa-pad" aria-label="armantik.com"><a class="aa-home" href="../index.html"><svg data-logo="logo" viewBox="0 0 475.9 100" width="76" height="16" role="img" aria-label="Arman Ajabkhani" style="--logo-tick:var(--aa-accent)"><path fill="currentColor" d="M0 98.6 24.9 0H46.6L71.6 98.6H54.3L48.9 74.7H22.7L17.3 98.6ZM25.8 60.9H45.8L39.9 34.5Q38.4 27.8 37.3 22.5Q36.2 17.2 35.8 14.7Q35.4 17.2 34.4 22.5Q33.4 27.8 31.8 34.3ZM89.1 98.6V24.3H105V38.5H109.2L104.2 47.2Q104.2 35.1 109.6 29.1Q115 23 125.5 23Q137.6 23 144.5 30.4Q151.4 37.8 151.4 50.9V56.4H133.6V52.2Q133.6 45 129.9 41.1Q126.2 37.2 119.7 37.2Q113.1 37.2 109.5 41.1Q105.9 45 105.9 52.2V98.6ZM164.5 98.6V24.3H178.2V34.3H181.1L178.8 36.8Q178.8 30.5 182.3 26.8Q185.8 23 191.4 23Q197.3 23 200.6 27.8Q203.9 32.7 203.9 40.9L200.9 34.3H205.5L203.8 36.8Q203.8 30.5 207.3 26.8Q210.8 23 216.6 23Q223.5 23 227.6 28.1Q231.6 33.2 231.6 42V98.6H216.8V42.7Q216.8 39.1 215.1 37Q213.5 34.9 210.4 34.9Q207.4 34.9 205.7 36.9Q204.1 38.9 204.1 42.7V98.6H191.9V42.7Q191.9 38.9 190.3 36.9Q188.6 34.9 185.5 34.9Q182.4 34.9 180.9 36.9Q179.3 38.9 179.3 42.7V98.6ZM270.8 100Q259.3 100 252.7 93.9Q246.1 87.8 246.1 77.6Q246.1 66.6 253.4 60.7Q260.7 54.7 274.1 54.7H292.6V48.4Q292.6 43 289.1 39.9Q285.5 36.9 279.5 36.9Q273.9 36.9 270.3 39.3Q266.6 41.8 265.9 45.9H249.5Q250.7 35.4 258.9 29.2Q267.2 23 280 23Q293.6 23 301.6 29.8Q309.5 36.6 309.5 48.2V98.6H293.1V85.7H290.4L293.1 82Q293.1 90.3 287 95.1Q280.9 100 270.8 100ZM276.4 87.3Q283.5 87.3 288 83.6Q292.6 80 292.6 74.2V65.1H274.3Q269.2 65.1 266.1 68.1Q263 71.1 263 75.9Q263 81.2 266.6 84.3Q270.1 87.3 276.4 87.3ZM330 98.6V24.3H346.5V38.5H351.1L346.5 42.4Q346.5 33.2 351.8 28.1Q357.2 23 366.5 23Q377.4 23 384 30.3Q390.5 37.6 390.5 49.9V98.6H373.6V51.6Q373.6 44.9 370.1 41.2Q366.6 37.6 360.3 37.6Q354.1 37.6 350.5 41.4Q346.9 45.1 346.9 52.2V98.6Z"/><path style="fill:var(--logo-tick,#0F5C55)" d="M426.0 49.3 436.3 89.7 458.9 0.0 475.9 0.0 451.0 98.6 438.5 98.6 434.0 98.6 421.5 98.6 409.0 49.3Z"/></svg></a><span class="aa-right"><a class="aa-crumb" href="index.html#system-design">Lab / System design</a><a href="index.html">← All Lab guides</a><button type="button" data-theme-toggle aria-label="Switch theme">Theme</button></span></nav>
@@ -67,6 +68,16 @@
       <li><a href="#cap" data-sheet="cap"><span class="code">IV.4</span>CAP and consistency<span class="tick">✓</span></a></li>
       <li><a href="#queues" data-sheet="queues"><span class="code">IV.5</span>Queues and streams<span class="tick">✓</span></a></li>
       <li><a href="#ratelimit" data-sheet="ratelimit"><span class="code">IV.6</span>Rate limiting<span class="tick">✓</span></a></li>
+      <li><a href="#faults" data-sheet="faults"><span class="code">IV.7</span>Fault tolerance<span class="tick">✓</span></a></li>
+      <li><a href="#api" data-sheet="api"><span class="code">IV.8</span>API design<span class="tick">✓</span></a></li>
+      <li><a href="#observe" data-sheet="observe"><span class="code">IV.9</span>Observability<span class="tick">✓</span></a></li>
+      <li><a href="#events" data-sheet="events"><span class="code">IV.10</span>Event driven architecture<span class="tick">✓</span></a></li>
+      <li><a href="#services" data-sheet="services"><span class="code">IV.11</span>Microservice plumbing<span class="tick">✓</span></a></li>
+      <li><a href="#dataproc" data-sheet="dataproc"><span class="code">IV.12</span>Batch and stream processing<span class="tick">✓</span></a></li>
+      <li><a href="#deploy" data-sheet="deploy"><span class="code">IV.13</span>Deploying safely<span class="tick">✓</span></a></li>
+      <li><a href="#access" data-sheet="access"><span class="code">IV.14</span>Identity and secrets<span class="tick">✓</span></a></li>
+      <li><a href="#sketches" data-sheet="sketches"><span class="code">IV.15</span>Probabilistic data structures<span class="tick">✓</span></a></li>
+      <li><a href="#dbperf" data-sheet="dbperf"><span class="code">IV.16</span>Database performance<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -93,16 +104,16 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 36 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 46 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
     <li><a href="#glossary"><span class="rn">Part I</span><span class="rt">Foundations</span><span class="rd">Core definitions, request anatomy, percentiles, availability, queueing, data models</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
     <li><a href="#plan"><span class="rn">Part II</span><span class="rt">Method</span><span class="rd">The 45 minute plan, envelope math, latency numbers</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
     <li><a href="#scale"><span class="rn">Part III</span><span class="rt">Scaling</span><span class="rd">From one box to millions of users in nine steps</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
-    <li><a href="#lb"><span class="rn">Part IV</span><span class="rt">Building blocks</span><span class="rd">Load balancers, caches, hashing, CAP, queues, rate limits</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span></a></li>
+    <li><a href="#lb"><span class="rn">Part IV</span><span class="rt">Building blocks</span><span class="rd">Load balancers, caches, CAP, queues, rate limits, fault tolerance, APIs, observability, events and data pipelines</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span></a></li>
     <li><a href="#usecases"><span class="rn">Part V</span><span class="rt">Case studies</span><span class="rd">Fourteen full designs, URL shortener to payments, plus a use case map</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Basic to advanced</span></a></li>
-    <li><a href="#tradeoffs"><span class="rn">Part VI</span><span class="rt">Review</span><span class="rd">Fifty most asked questions, a tradeoff sheet and a quiz</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Mixed</span></a></li>
+    <li><a href="#tradeoffs"><span class="rn">Part VI</span><span class="rt">Review</span><span class="rd">The most asked questions, a tradeoff sheet and a quiz</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Mixed</span></a></li>
   </ol>
 </header>
 
@@ -633,7 +644,7 @@
 <div class="part-head" id="part-3">
   <span class="pn">Part IV</span>
   <h2>Building blocks</h2>
-  <p>The six components that appear in nearly every design. Learn what each one buys you and what it breaks.</p>
+  <p>The components and patterns that appear in nearly every design. Learn what each one buys you and what it breaks.</p>
 </div>
 
 <section class="sheet" id="lb">
@@ -919,6 +930,589 @@
   </table></div>
   <h3>Where it runs</h3>
   <p>Put the limiter in the API gateway or as middleware, keyed by user ID, API key or IP. Counters live in Redis so every gateway node sees the same numbers; wrap check and decrement in a Lua script (or use <code>INCR</code> with <code>EXPIRE</code>) so two nodes cannot both spend the last token. Rejected calls get <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, and well behaved clients back off exponentially.</p>
+</section>
+
+<section class="sheet" id="faults">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Fault tolerance</h2>
+    <p class="sub">Every dependency will be slow or down at some point. A fault tolerant service notices quickly, limits how much of itself the failure can reach, and keeps doing the parts that still work.</p>
+  </header>
+  <p>The dangerous failure is rarely a dependency that is down: that one answers with an error in a millisecond. It is the dependency that is slow. Every request waiting on it holds a thread, the threads run out, and requests that never touch the slow dependency start to queue behind them. Many outages that spread from one service to the next start exactly like this.</p>
+  <dl class="terms">
+    <div><dt>Fault tolerance</dt><dd>Keeping a service useful while one of its parts has failed. It comes from redundancy plus the patterns below, not from hoping nothing breaks.</dd></div>
+    <div><dt>Timeout</dt><dd>The longest a caller waits for an answer before giving up. Every network call needs one, set a little above the dependency’s p99. Many client libraries wait forever by default.</dd></div>
+    <div><dt>Retry budget</dt><dd>A cap on retries, such as at most 10% extra traffic. Without one, a struggling dependency gets retried into the ground just when it needs less load.</dd></div>
+    <div><dt>Bulkhead</dt><dd>A separate, capped pool of threads or connections for each dependency, named after the walls that keep one flooded compartment from sinking a ship. A slow dependency can fill its own pool but nobody else’s.</dd></div>
+    <div><dt>Load shedding</dt><dd>Turning new work away on purpose, with a fast 503, once the service already has more than it can finish in time. An answer the client has stopped waiting for is wasted work.</dd></div>
+    <div><dt>Graceful degradation</dt><dd>Serving a smaller version of the page when a part fails: cached prices, no recommendations, “we will email your receipt”. Users get something useful instead of an error page.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one server, a slow payment provider</h4>
+    <p class="plate-lede">One server with 40 threads gets 20 browse and 20 checkout requests a second for 30 seconds. Browse needs a thread for 100 ms. Checkout also waits for the payment provider while it holds its thread.</p>
+    <div class="controls">
+      <span class="inline-field">Payment provider answers in</span>
+      <div class="seg" id="ft-lat" role="group" aria-label="Payment provider response time">
+        <button type="button" data-v="100" aria-pressed="true">100 ms</button>
+        <button type="button" data-v="1000" aria-pressed="false">1 s</button>
+        <button type="button" data-v="5000" aria-pressed="false">5 s</button>
+        <button type="button" data-v="30000" aria-pressed="false">30 s</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="check" for="ft-timeout"><input type="checkbox" id="ft-timeout">Timeout the provider call at 1 s</label>
+      <label class="check" for="ft-bulkhead"><input type="checkbox" id="ft-bulkhead">Bulkhead: at most 10 threads for checkout</label>
+      <label class="check" for="ft-shed"><input type="checkbox" id="ft-shed">Shed load when 20 requests are waiting</label>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="ft-chart" role="img" aria-label="Busy threads and waiting requests over the 60 second run"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Browse answered within 1 s</dt><dd id="ft-browse">100%</dd></div>
+      <div><dt>Checkouts that succeeded</dt><dd id="ft-checkout">100%</dd></div>
+      <div><dt>Longest queue</dt><dd id="ft-queue">0</dd></div>
+      <div><dt>Browse p99</dt><dd id="ft-p99">100 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="ft-note">Pick a slower provider and watch browse fail, even though browse never calls it.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Pattern</th><th>What it stops</th><th>What it costs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Timeout</b></td><td>Threads held forever by a hung call</td><td>A fast error instead of a slow success; pick the value from the p99</td></tr>
+      <tr><td><b>Retry with backoff</b></td><td>A brief blip failing the request</td><td>Extra load; retry only idempotent calls and cap retries with a budget</td></tr>
+      <tr><td><b>Circuit breaker</b></td><td>Calling a dependency that is clearly down</td><td>While open it also fails calls that might have worked</td></tr>
+      <tr><td><b>Bulkhead</b></td><td>One dependency using every thread</td><td>Capacity reserved per dependency sits idle on a good day</td></tr>
+      <tr><td><b>Load shedding</b></td><td>A queue so long that every answer is late</td><td>Some requests get a 503 at once</td></tr>
+      <tr><td><b>Graceful degradation</b></td><td>A whole page failing for one missing part</td><td>A fallback to build and test for each feature</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>For every arrow in your diagram, say what happens when the box at the other end is slow, not only when it is down, and name the timeout.</li>
+    <li>Retries multiply: three layers that each retry three times turn one failed call into 27. Retry at one layer, with backoff, jitter and a budget.</li>
+    <li>Say which features may degrade and which may not. A receipt email can wait; showing the wrong balance cannot.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="api">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.8</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>API design</h2>
+    <p class="sub">An API is a promise to every client you will ever have. Good ones are a little boring: predictable names, honest status codes, pages that do not shift, and requests that are safe to send twice.</p>
+  </header>
+  <p>Most system design answers start by writing down the API, because it fixes what the system has to do. Get the nouns right first (the resources), then the verbs, then the edges: errors, paging, retries and versions. Changing any of them later breaks clients you do not control.</p>
+  <dl class="terms">
+    <div><dt>Client server</dt><dd>Clients (apps, browsers, other services) send requests; servers own the data and answer them. The client knows where the server is; the server does not need to know any client in advance.</dd></div>
+    <div><dt>API design</dt><dd>Choosing the resources, operations, fields and errors that clients see. It is the contract everyone builds on, so it is the decision to get right first.</dd></div>
+    <div><dt>REST</dt><dd>Resources named by URLs, such as <code>/users/42/orders</code>, acted on with HTTP methods: GET reads, POST creates, PUT replaces, PATCH changes, DELETE removes. Plain, cacheable and understood by every tool.</dd></div>
+    <div><dt>GraphQL</dt><dd>One endpoint where the client sends a query naming exactly the fields it wants, across several resources, in one round trip. Great for varied screens; harder to cache and to protect from expensive queries.</dd></div>
+    <div><dt>gRPC</dt><dd>Remote procedure calls over HTTP/2 with contracts written in Protobuf. Fast, typed and able to stream, a common choice between internal services. Browsers need a proxy to use it.</dd></div>
+    <div><dt>Serialization</dt><dd>Turning an object in memory into bytes to send or store, as JSON, Protobuf or Avro.</dd></div>
+    <div><dt>Deserialization</dt><dd>Reading those bytes back into an object. It should skip fields it does not know, so an old reader and a new writer can still talk.</dd></div>
+    <div><dt>Idempotency key</dt><dd>A unique ID the client sends with a request that changes something. The server stores the result under that key, so a retried request gets the first result back instead of acting twice.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: two ways to page through a feed</h4>
+    <p class="plate-lede">A feed holds posts 1 to 30, newest first, five per page. Both columns have loaded page 1. Let new posts arrive between pages and compare what each kind of paging shows next.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="api-next">Load next page</button>
+      <button class="btn" type="button" id="api-new">2 new posts arrive</button>
+      <button class="btn" type="button" id="api-reset">Reset</button>
+    </div>
+    <div class="api-cols">
+      <div class="api-col">
+        <h5>Offset</h5>
+        <p class="api-q">Next query: <code id="api-offset-q"></code></p>
+        <ol class="api-pages" id="api-offset-list"></ol>
+      </div>
+      <div class="api-col">
+        <h5>Cursor</h5>
+        <p class="api-q">Next query: <code id="api-cursor-q"></code></p>
+        <ol class="api-pages" id="api-cursor-list"></ol>
+      </div>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Offset: posts shown twice</dt><dd id="api-offset-dup">0</dd></div>
+      <div><dt>Cursor: posts shown twice</dt><dd id="api-cursor-dup">0</dd></div>
+      <div><dt>Posts in the feed</dt><dd id="api-total">30</dd></div>
+    </dl>
+    <p class="sim-note" id="api-note">Let two new posts arrive, then load the next page.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Status</th><th>Means</th><th>For example</th></tr></thead>
+    <tbody>
+      <tr><td><b>200 OK</b></td><td>It worked; here is the result</td><td>GET <code>/orders/42</code></td></tr>
+      <tr><td><b>201 Created</b></td><td>A new resource exists; its URL is in the Location header</td><td>POST <code>/orders</code></td></tr>
+      <tr><td><b>204 No Content</b></td><td>It worked and there is nothing to send back</td><td>DELETE <code>/orders/42</code></td></tr>
+      <tr><td><b>400 Bad Request</b></td><td>The request is malformed or fails validation</td><td>A required field is missing</td></tr>
+      <tr><td><b>401 Unauthorized</b></td><td>No valid credentials: who are you?</td><td>An expired token</td></tr>
+      <tr><td><b>403 Forbidden</b></td><td>Known caller, not allowed to do this</td><td>Reading another user’s order</td></tr>
+      <tr><td><b>404 Not Found</b></td><td>No such resource</td><td>GET <code>/orders/999</code></td></tr>
+      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>An idempotency key reused with a different body</td></tr>
+      <tr><td><b>429 Too Many Requests</b></td><td>Slow down; the Retry-After header says when to try again</td><td>Over the rate limit</td></tr>
+      <tr><td><b>500 Internal Server Error</b></td><td>The server failed, not the client</td><td>An unhandled exception</td></tr>
+      <tr><td><b>503 Service Unavailable</b></td><td>Temporarily unable; try again later</td><td>Overloaded or shedding load</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Write the three or four core endpoints (method, path, request, response) before you draw any boxes. They decide the data model.</li>
+    <li>Use cursor pagination for anything that grows, accept an idempotency key on every POST that moves money or sends a message, and say how a field gets added without breaking old clients.</li>
+    <li>REST for public APIs, gRPC between services, GraphQL when many screens need different shapes of the same data.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="observe">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.9</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Observability</h2>
+    <p class="sub">Monitoring tells you that something is wrong. Observability lets you ask why, about failures nobody predicted, from the outside of a running system.</p>
+  </header>
+  <p>A service gives off three kinds of signal. Metrics are cheap numbers over time that answer “is it healthy?”. Logs are detailed records of single events. Traces follow one request through every service it touches. The real power comes from joining them: the same trace ID in the log line, in the span and next to the spike on the graph.</p>
+  <dl class="terms">
+    <div><dt>Observability</dt><dd>How well you can understand what a system is doing from what it gives off, including failures nobody built a dashboard for.</dd></div>
+    <div><dt>Logging</dt><dd>Writing a record of each important event. Make it structured (JSON with fixed field names), include the trace ID, and sample the noisy ones: logs are the most expensive signal to keep.</dd></div>
+    <div><dt>Metrics</dt><dd>Numbers counted or measured over time: requests per second, error rate, p99 latency, queue depth. Cheap to store and quick to graph, but they show what happened, rarely why.</dd></div>
+    <div><dt>Distributed tracing</dt><dd>Following one request across services. Each service records a span (start, duration, parent), and the spans join into a tree that shows where the time went.</dd></div>
+    <div><dt>Correlation ID</dt><dd>An ID created where a request enters, passed along on every call in a header such as <code>traceparent</code>, and written into every log line, so you can find everything one request touched.</dd></div>
+    <div><dt>Monitoring</dt><dd>Watching known signals against expectations: dashboards for the golden signals (latency, traffic, errors, saturation) and probes that test the service from outside.</dd></div>
+    <div><dt>Alerting</dt><dd>Paging a human when users are hurt, or soon will be. Alert on symptoms such as a fast burning error budget, not on every cause such as high CPU.</dd></div>
+    <div><dt>Time series database</dt><dd>A store built for timestamped numbers: very fast appends, compression of similar values and queries over time windows. Prometheus and InfluxDB are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one checkout, traced</h4>
+    <p class="plate-lede">A checkout passes through five services. Each bar is a span: when it started and how long it took. Click a bar, or focus it and press Enter, to see the log lines it wrote.</p>
+    <div class="controls">
+      <label class="check" for="ob-slow"><input type="checkbox" id="ob-slow">Payments is slow</label>
+      <button class="btn" type="button" id="ob-all">All logs for this trace</button>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="ob-trace" role="group" aria-label="Trace of one checkout request: one bar per span"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Checkout took</dt><dd id="ob-total">260 ms</dd></div>
+      <div><dt>Alert: checkout over 500 ms</dt><dd id="ob-alert">OK</dd></div>
+      <div><dt>Slowest span</dt><dd id="ob-slowest">payments</dd></div>
+    </dl>
+    <div class="ob-logbox">
+      <p class="ob-logs-h" id="ob-logs-h">Logs for the gateway span</p>
+      <ol class="ob-logs" id="ob-logs"></ol>
+    </div>
+    <p class="sim-note" id="ob-note">Make payments slow and see which span grows.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Signal</th><th>Answers</th><th>Cost</th><th>Common tools</th></tr></thead>
+    <tbody>
+      <tr><td><b>Metrics</b></td><td>Is it healthy? How much, how fast?</td><td>Cheap and fixed per series</td><td>Prometheus, CloudWatch</td></tr>
+      <tr><td><b>Logs</b></td><td>What exactly happened in this event?</td><td>Expensive at volume; sample and expire</td><td>Loki, Elasticsearch</td></tr>
+      <tr><td><b>Traces</b></td><td>Where did this request spend its time?</td><td>In between; usually sampled</td><td>OpenTelemetry, Jaeger, Tempo</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Name the golden signals you would graph for the main service (latency, traffic, errors, saturation) and the one or two alerts tied to its SLO.</li>
+    <li>Say how a request ID travels: created at the edge, passed in a header on every call and every queued message, written into every log line.</li>
+    <li>Mind cardinality: a metric labelled by user ID creates millions of series. Per user detail belongs in logs and traces.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="events">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Event driven architecture</h2>
+    <p class="sub">Instead of calling each other and waiting, services announce what happened and let anyone interested react. Taken further, the list of events becomes the source of truth itself.</p>
+  </header>
+  <p>In a request driven system the order service calls billing, then shipping, then email, and fails if any of them is down. In an event driven one it publishes <code>OrderPlaced</code> and moves on, and each consumer reacts in its own time. The services stop needing to know about each other, at the price of eventual consistency and flows that are harder to follow.</p>
+  <dl class="terms">
+    <div><dt>Event</dt><dd>A fact about something that already happened, named in the past tense (<code>OrderPlaced</code>, <code>PaymentFailed</code>) and never changed afterwards. A command asks for something; an event reports it.</dd></div>
+    <div><dt>Event driven architecture</dt><dd>Services talk by publishing events to a log or broker and reacting to the events of others, instead of calling each other directly.</dd></div>
+    <div><dt>Event sourcing</dt><dd>Storing every change as an event in an append only log and treating that log as the source of truth. The current state is whatever you get by replaying the events.</dd></div>
+    <div><dt>Snapshot</dt><dd>The state saved after a given event, so a rebuild replays only the events after it instead of the whole history.</dd></div>
+    <div><dt>CQRS</dt><dd>Command Query Responsibility Segregation: one model takes the writes (commands) and checks the rules; separate read models answer the queries, each shaped for its screen.</dd></div>
+    <div><dt>Materialized view</dt><dd>A precomputed result kept up to date as data changes, such as the balance per account or orders per day. In CQRS the read models are materialized views built from the events.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: a bank account as a list of events</h4>
+    <p class="plate-lede">The write side checks each command and appends an event. A projector reads the new events and updates the read model that screens query. Run them separately and watch the read model lag, then replay the log to rebuild the balance from nothing.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="ev-dep">Deposit 50</button>
+      <button class="btn" type="button" id="ev-wd">Withdraw 20</button>
+      <button class="btn" type="button" id="ev-proj">Run the projector</button>
+      <button class="btn" type="button" id="ev-replay">Replay from the start</button>
+      <button class="btn" type="button" id="ev-reset">Reset</button>
+    </div>
+    <div class="ev-cols">
+      <div><h5>Event log (append only)</h5><ol class="ev-list" id="ev-log"></ol></div>
+      <div><h5>Replay</h5><ol class="ev-list" id="ev-replay-out"></ol><p class="ev-empty" id="ev-replay-empty">Press “Replay from the start” to fold the events into a balance, one by one.</p></div>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Balance from the log</dt><dd id="ev-balance">120</dd></div>
+      <div><dt>Read model balance</dt><dd id="ev-read">120</dd></div>
+      <div><dt>Read model lag</dt><dd id="ev-behind">0 events behind</dd></div>
+      <div><dt>Last command</dt><dd id="ev-msg">Ready</dd></div>
+    </dl>
+    <p class="sim-note" id="ev-note">Deposit 50 and look at the read model before you run the projector.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Approach</th><th>Source of truth</th><th>Good at</th><th>Hard part</th></tr></thead>
+    <tbody>
+      <tr><td><b>Plain rows (CRUD)</b></td><td>The current row</td><td>Simple reads and writes</td><td>No history unless you add it</td></tr>
+      <tr><td><b>Events as messages</b></td><td>Each service’s own database</td><td>Loose coupling, each consumer scales on its own</td><td>Eventual consistency; following one flow across services</td></tr>
+      <tr><td><b>Event sourcing</b></td><td>The event log</td><td>Full history, audits, building new views from old events</td><td>Replays, snapshots and old event formats kept readable forever</td></tr>
+      <tr><td><b>CQRS</b></td><td>A write model plus read models</td><td>Reads shaped per screen and scaled apart from writes</td><td>Read models lag the writes</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Use events where several teams react to the same fact (an order placed) and none of them should slow the others down.</li>
+    <li>Say what happens when a consumer is down: events wait in the log and it catches up from its last offset. Make consumers idempotent, because delivery is at least once.</li>
+    <li>Reach for event sourcing when history is the product (ledgers, audits, carts) and name its cost: replays, snapshots and versioned event schemas.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="services">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Microservice plumbing</h2>
+    <p class="sub">Splitting a system into services moves the hard parts into the network between them. A few pieces of plumbing make that network findable, safe and observable without every team writing it again.</p>
+  </header>
+  <p>A monolith calls a function; a microservice makes a network call that can be slow, fail or reach the wrong place. So microservice systems grow a standard kit: something shaped for each client in front, a gateway at the edge, a registry that knows where everything runs, and a proxy next to each service that handles retries, encryption and metrics. Teams adopt it gradually, usually by strangling an existing monolith one route at a time.</p>
+  <dl class="terms">
+    <div><dt>Monolith</dt><dd>One deployable unit that holds the whole application. Simple to build, test and run; it gets hard when many teams need to ship parts of it on their own schedule.</dd></div>
+    <div><dt>Microservices</dt><dd>Small services, each owning one business area and its own data, deployed on their own. Teams move independently; the price is network calls, distributed data and more to operate.</dd></div>
+    <div><dt>Backend for frontend (BFF)</dt><dd>A thin backend made for one client, such as the mobile app, that gathers what each screen needs into one call and shapes it for that screen.</dd></div>
+    <div><dt>Service discovery</dt><dd>A registry of which instances of each service are running and healthy. Callers ask it, or a load balancer that reads it, instead of hard coding addresses. Consul, etcd and Kubernetes DNS are examples.</dd></div>
+    <div><dt>Sidecar</dt><dd>A helper process deployed next to every service instance, usually a proxy such as Envoy, that adds retries, timeouts, mutual TLS and metrics without changing the service’s code.</dd></div>
+    <div><dt>Service mesh</dt><dd>All the sidecars plus a control plane that configures them, so routing, security and telemetry rules are set in one place. Istio and Linkerd are examples.</dd></div>
+    <div><dt>Strangler pattern</dt><dd>Replacing a monolith piece by piece: a router sends one route at a time to a new service until the old code serves nothing and can be switched off.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one request through the plumbing</h4>
+    <p class="plate-lede">Follow a phone app loading an order. Each step lights up the part of the path it describes.</p>
+    <div class="plate-scroll"><svg class="dg" id="ms-svg" role="img" aria-label="Diagram: phone app, mobile BFF, API gateway, service discovery, two sidecars, the orders service and the mesh control plane"></svg></div>
+    <div class="controls" style="margin-top:10px">
+      <button class="btn" type="button" id="ms-prev">Back</button>
+      <button class="btn primary" type="button" id="ms-next">Next step</button>
+      <span class="inline-field" id="ms-step" aria-live="polite">Step 1 of 6</span>
+    </div>
+    <p class="sim-note" id="ms-cap"></p>
+    <h4 style="margin-top:22px">Simulator: strangling a monolith</h4>
+    <p class="plate-lede">A router sits in front of the old monolith. Move routes to new services one at a time; users never notice which side answers.</p>
+    <div class="controls">
+      <label class="check" for="ms-r-catalog"><input type="checkbox" id="ms-r-catalog">Move /catalog to a new service</label>
+      <label class="check" for="ms-r-cart"><input type="checkbox" id="ms-r-cart">Move /cart</label>
+      <label class="check" for="ms-r-checkout"><input type="checkbox" id="ms-r-checkout">Move /checkout</label>
+      <label class="check" for="ms-r-account"><input type="checkbox" id="ms-r-account">Move /account</label>
+    </div>
+    <div class="ms-routes" id="ms-routes" aria-hidden="true"></div>
+    <p class="sim-note" id="ms-strangler">0 of 4 routes moved. The monolith still serves everything.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Piece</th><th>Problem it solves</th><th>Lives</th><th>Watch out for</th></tr></thead>
+    <tbody>
+      <tr><td><b>BFF</b></td><td>Chatty screens making many calls over a slow mobile network</td><td>One per client type</td><td>Business logic creeping in; keep it to shaping data</td></tr>
+      <tr><td><b>API gateway</b></td><td>Auth, rate limits and routing repeated in every service</td><td>At the edge</td><td>Becoming a bottleneck or a single team’s queue</td></tr>
+      <tr><td><b>Service discovery</b></td><td>Instances that come and go with deploys and scaling</td><td>A registry, often DNS</td><td>Stale entries; pair it with health checks</td></tr>
+      <tr><td><b>Sidecar and mesh</b></td><td>Retries, mutual TLS and metrics written again in every language</td><td>Next to every instance</td><td>An extra hop and a complex control plane to run</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Do not start with microservices. Say what would make you split: teams blocked on each other, parts that need very different scaling, or different release speeds.</li>
+    <li>Draw the gateway and say what it does (auth, rate limits, routing). Mention discovery and health checks when instances scale up and down.</li>
+    <li>If asked how to migrate, describe the strangler: a router in front, move one route at a time, keep both paths behind a feature flag until the new one has proven itself.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="dataproc">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.12</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Batch and stream processing</h2>
+    <p class="sub">Data that arrives all day can be processed in two ways: collect it and run a job over all of it later, or handle each event as it arrives. Most companies end up doing both.</p>
+  </header>
+  <p>A batch job reads a big, finished set of data, such as yesterday’s clicks, and produces exact results hours later. A stream processor reads events continuously from a log such as Kafka and keeps results up to date within seconds, but it has to decide when a slice of time is complete, and late events make that hard.</p>
+  <dl class="terms">
+    <div><dt>Batch processing</dt><dd>Running a job over a large, bounded set of data at once, such as every order from yesterday. Simple to reason about and easy to rerun; the results arrive late.</dd></div>
+    <div><dt>Stream processing</dt><dd>Handling events continuously as they arrive and keeping counts and aggregates up to date within seconds. Flink, Kafka Streams and Spark Structured Streaming are examples.</dd></div>
+    <div><dt>Window</dt><dd>A slice of time a stream groups events into, such as every 10 seconds (tumbling) or the last 5 minutes, moving forward each second (sliding).</dd></div>
+    <div><dt>Watermark</dt><dd>The stream’s estimate that no more events older than a given time will arrive, which lets it close a window. Events that arrive behind the watermark are late.</dd></div>
+    <div><dt>MapReduce</dt><dd>A batch model in two steps: map turns each input record into key value pairs, reduce combines all the values for one key. The framework spreads both steps across many machines; counting words is the classic example.</dd></div>
+    <div><dt>ETL</dt><dd>Extract, transform, load: copy data out of the source systems, clean and reshape it, then load it into a warehouse. In ELT the raw data is loaded first and transformed inside the warehouse.</dd></div>
+    <div><dt>Data pipeline</dt><dd>The chain of steps that moves data from where it is produced to where it is used, with scheduling, retries and a check on each step.</dd></div>
+    <div><dt>Data lake</dt><dd>Cheap object storage holding raw data of every kind (events, logs, files) in open formats such as Parquet, given structure only when it is read.</dd></div>
+    <div><dt>Data warehouse</dt><dd>A database for analytics that stores cleaned, structured tables by column, built for scanning and adding up billions of rows. BigQuery, Snowflake and Redshift are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: counting clicks, now or later</h4>
+    <p class="plate-lede">120 clicks arrive over one minute, two a second. The stream counts them in six 10 second windows as they arrive; the batch job counts everything once the minute is over. Make one click arrive late and see who still counts it.</p>
+    <div class="controls">
+      <label class="check" for="bs-late"><input type="checkbox" id="bs-late">One click arrives about 15 s late</label>
+    </div>
+    <div class="controls">
+      <span class="inline-field">Allowed lateness</span>
+      <div class="seg" id="bs-lateness" role="group" aria-label="Allowed lateness">
+        <button type="button" data-v="0" aria-pressed="true">0 s</button>
+        <button type="button" data-v="10" aria-pressed="false">10 s</button>
+        <button type="button" data-v="20" aria-pressed="false">20 s</button>
+      </div>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="bs-chart" role="img" aria-label="Clicks counted by the stream in each 10 second window"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Stream counts per window</dt><dd id="bs-counts">20, 20, 20, 20, 20, 20</dd></div>
+      <div><dt>Stream total</dt><dd id="bs-stream">120</dd></div>
+      <div><dt>Late clicks dropped</dt><dd id="bs-dropped">0</dd></div>
+      <div><dt>Batch total, after 60 s</dt><dd id="bs-batch">120</dd></div>
+    </dl>
+    <p class="sim-note" id="bs-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th></th><th>Batch</th><th>Stream</th></tr></thead>
+    <tbody>
+      <tr><td><b>Results arrive</b></td><td>Hours after the data</td><td>Seconds after each event</td></tr>
+      <tr><td><b>Late or out of order data</b></td><td>No problem: everything is there when the job runs</td><td>Needs windows, watermarks and a rule for late events</td></tr>
+      <tr><td><b>Fixing a bug</b></td><td>Rerun the job</td><td>Replay the log from an earlier offset, or run a batch job beside it</td></tr>
+      <tr><td><b>Typical tools</b></td><td>Spark, MapReduce, SQL in the warehouse</td><td>Flink, Kafka Streams, Spark Structured Streaming</td></tr>
+      <tr><td><b>Good for</b></td><td>Reports, billing, training data</td><td>Fraud checks, live dashboards, alerts</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Ask how fresh the answer must be. Daily reports want batch; fraud checks and live counters want a stream.</li>
+    <li>Many designs use both: a stream for fast numbers that may be slightly off, and a nightly batch over the stored raw events for the exact ones.</li>
+    <li>If you choose a stream, say how you handle late and duplicate events: windows by event time, a watermark, allowed lateness and idempotent writes.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="deploy">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.13</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Deploying safely</h2>
+    <p class="sub">Most outages start with a change. Safe deploys assume the new version may be broken and limit how many users find out before it is undone.</p>
+  </header>
+  <p>The aim is small, observable, reversible steps: ship to a little traffic, compare it with the old version on the metrics that matter, then widen or roll back automatically. The strategies below differ in how much traffic sees the new code at once and how fast it can be undone.</p>
+  <dl class="terms">
+    <div><dt>Rolling deploy</dt><dd>Replacing instances a few at a time, each one passing its health check before the next. No extra machines, but old and new versions serve side by side for a while, and going back means rolling again.</dd></div>
+    <div><dt>Blue green deployment</dt><dd>Two full environments: blue serves users while green gets the new version and is tested. Then the load balancer switches all traffic at once, and switching back is just as fast.</dd></div>
+    <div><dt>Canary release</dt><dd>Sending a small share of traffic (1%, then 5%, then 25%) to the new version and comparing its errors and latency with the old one before going further.</dd></div>
+    <div><dt>Feature flags</dt><dd>Switches in the code, read at runtime, that turn a feature on for some users or for none. Code can ship dark and be turned off in seconds without a deploy.</dd></div>
+    <div><dt>Rollback</dt><dd>Returning to the last good version. Practice it: a rollback that first needs a database migration undone is not fast.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: shipping a buggy version</h4>
+    <p class="plate-lede">Version 2 fails a share of requests that version 1 handles. Each stage serves 100,000 requests; after each stage an automatic check rolls back if version 2 fails more than 1.1% (the old 0.1% plus one point).</p>
+    <div class="controls">
+      <span class="inline-field">Strategy</span>
+      <div class="seg" id="dp-strat" role="group" aria-label="Rollout strategy">
+        <button type="button" data-v="bg" aria-pressed="false">Blue green</button>
+        <button type="button" data-v="canary" aria-pressed="true">Canary</button>
+        <button type="button" data-v="flag" aria-pressed="false">Feature flag</button>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="inline-field">Version 2 fails</span>
+      <div class="seg" id="dp-bug" role="group" aria-label="Share of requests version 2 fails">
+        <button type="button" data-v="0" aria-pressed="false">0%</button>
+        <button type="button" data-v="2" aria-pressed="false">2%</button>
+        <button type="button" data-v="10" aria-pressed="true">10%</button>
+      </div>
+    </div>
+    <ol class="dp-stages" id="dp-stages"></ol>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Requests that hit the bug</dt><dd id="dp-hit">100</dd></div>
+      <div><dt>Where it stopped</dt><dd id="dp-stop">Rolled back after the 1% stage</dd></div>
+      <div><dt>How it is undone</dt><dd id="dp-undo"></dd></div>
+    </dl>
+    <p class="sim-note" id="dp-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Strategy</th><th>Users exposed first</th><th>Rollback</th><th>Extra cost</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rolling deploy</b></td><td>A growing share, instance by instance</td><td>Deploy the old version again: minutes</td><td>None, but mixed versions for a while</td></tr>
+      <tr><td><b>Blue green</b></td><td>Everyone at once</td><td>Switch traffic back: seconds</td><td>A second full environment</td></tr>
+      <tr><td><b>Canary</b></td><td>A small slice first</td><td>Move the slice back: seconds</td><td>Good metrics and automated comparison</td></tr>
+      <tr><td><b>Feature flag</b></td><td>Whoever the flag targets</td><td>Turn the flag off: seconds, no deploy</td><td>Flag code to delete later; combinations to test</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Say how a bad release is caught and undone: a canary or a flag, the metrics compared, and an automatic rollback.</li>
+    <li>Separate deploying code from releasing features. Flags let you ship dark and turn things on gradually.</li>
+    <li>Change the database in steps so either version can run: add the new column, deploy code that writes both, and remove the old one later.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="access">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Identity and secrets</h2>
+    <p class="sub">Every request answers three questions: who is this, what may they do, and how does the service prove its own identity to the things it calls. Get them wrong and nothing else in the design matters.</p>
+  </header>
+  <p>Authentication proves who someone is; authorization decides what they may do. In a company with many apps, people sign in once with an identity provider and every app trusts the token it issues. Services have identities too: the database passwords and API keys they use are secrets, and they need a safer home than the code.</p>
+  <dl class="terms">
+    <div><dt>Role based access control (RBAC)</dt><dd>Permissions are granted to roles (viewer, editor, admin) and people get roles, never permissions directly. Adding someone to a team is one role change, and an audit asks “who has this role?”.</dd></div>
+    <div><dt>Least privilege</dt><dd>Give every person and service the smallest set of permissions that lets them do their job, for no longer than needed. A leaked key can then do little harm.</dd></div>
+    <div><dt>Single sign on (SSO)</dt><dd>Signing in once with a central identity provider and being let into every connected app without typing a password again. Built on SAML or OpenID Connect.</dd></div>
+    <div><dt>Identity provider</dt><dd>The service that knows the users, checks passwords and second factors, and issues signed tokens that apps trust. Okta, Entra ID and Google Workspace are examples.</dd></div>
+    <div><dt>Secrets management</dt><dd>Keeping credentials such as API keys and database passwords out of code, in a vault that encrypts them, controls who can read each one, logs every read and rotates them. HashiCorp Vault and AWS Secrets Manager are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: who may do what</h4>
+    <p class="plate-lede">Three people, three roles. A viewer may read documents, an editor may also edit them, and an admin may also delete documents and manage users.</p>
+    <div class="est-inputs">
+      <label class="field" for="ac-user">Person<select id="ac-user"><option value="omar">Omar, viewer</option><option value="sara">Sara, editor</option><option value="lin">Lin, admin</option></select></label>
+      <label class="field" for="ac-action">Tries to<select id="ac-action"><option value="read">Read a document</option><option value="edit">Edit a document</option><option value="delete">Delete a document</option><option value="users">Manage users</option></select></label>
+    </div>
+    <div class="controls" style="margin-top:10px"><button class="btn" type="button" id="ac-promote">Make Omar an editor</button></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Answer</dt><dd id="ac-result">Allowed</dd></div>
+      <div class="ac-wide"><dt>Because</dt><dd id="ac-why"></dd></div>
+    </dl>
+    <h4 style="margin-top:22px">Simulator: one sign in, two apps</h4>
+    <div class="controls">
+      <button class="btn" type="button" id="ac-sso-prev">Back</button>
+      <button class="btn primary" type="button" id="ac-sso-next">Next step</button>
+      <span class="inline-field" id="ac-sso-step" aria-live="polite">Step 1 of 6</span>
+    </div>
+    <ol class="ac-flow" id="ac-flow" aria-hidden="true"></ol>
+    <p class="sim-note" id="ac-sso-cap"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Where secrets live</th><th>Rotation</th><th>Audit</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><b>In the code</b></td><td>A code change and a deploy; old copies stay in the history forever</td><td>None: anyone with the repository has them</td><td>Never</td></tr>
+      <tr><td><b>Environment variables</b></td><td>A redeploy or restart for every change</td><td>Little: they show up in process lists, crash dumps and logs</td><td>Fine for a start, not for production keys</td></tr>
+      <tr><td><b>A secrets manager</b></td><td>Automatic, even per request with short lived credentials</td><td>Every read is logged with who and when</td><td>The default for production</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Separate authentication (at the gateway, with tokens from an identity provider) from authorization (in each service, close to the data it protects).</li>
+    <li>Use roles for the common case and say where they fall short, for example “only the author may edit their own draft”, which needs a rule on attributes.</li>
+    <li>Say where every credential lives, who can read it and how it is rotated. Services prove their identity with short lived tokens or mutual TLS, not shared passwords.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="sketches">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.15</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Probabilistic data structures</h2>
+    <p class="sub">Some questions do not need an exact answer: have I seen this URL before, about how many different people visited today? Probabilistic structures answer them in a sliver of the memory, with an error you choose.</p>
+  </header>
+  <p>Remembering a billion URLs to know which ones you have already crawled takes around 100 GB. A Bloom filter answers the same question in about 1.2 GB, wrong 1% of the time and only in one direction. Counting a billion distinct visitors exactly needs memory for every ID; a HyperLogLog does it within about 1% in 12 KB.</p>
+  <dl class="terms">
+    <div><dt>Probabilistic data structure</dt><dd>A compact structure that answers a question approximately, with a known error you can tune, in return for far less memory than the exact answer needs.</dd></div>
+    <div><dt>Bloom filter</dt><dd>A bit array plus a few hash functions. Adding an item sets its bits; checking an item looks at the same bits. If any of them is 0 the item was never added; if all are 1 it probably was.</dd></div>
+    <div><dt>False positive</dt><dd>A wrong “yes”: the filter says maybe for an item that was never added, because other items happened to set all its bits. A Bloom filter never gives a false “no”.</dd></div>
+    <div><dt>HyperLogLog</dt><dd>A counter of distinct items. It hashes each item, keeps per register the longest run of leading zero bits it has seen, and estimates the count from those maxima. Adding an item it has seen changes nothing.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: a Bloom filter of 32 bits</h4>
+    <p class="plate-lede">Each word sets 3 of the 32 bits, chosen by hashing it. Add a few words, then check some you added and some you did not. Try adding apple and pear, then checking cherry.</p>
+    <div class="est-inputs">
+      <label class="field" for="pd-word">Word<input type="text" id="pd-word" autocomplete="off" spellcheck="false" placeholder="apple"></label>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <button class="btn primary" type="button" id="pd-add">Add</button>
+      <button class="btn" type="button" id="pd-check">Check</button>
+      <button class="btn" type="button" id="pd-reset">Reset</button>
+    </div>
+    <div class="pd-bits" id="pd-bits" role="img" aria-label="The 32 bits of the filter"></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Words added</dt><dd id="pd-n">0</dd></div>
+      <div><dt>Last check</dt><dd id="pd-result">Nothing checked yet</dd></div>
+      <div><dt>False positive chance now</dt><dd id="pd-fp">0%</dd></div>
+    </dl>
+    <p class="sim-note" id="pd-note">Add a word to see which three bits it sets.</p>
+    <h4 style="margin-top:22px">Simulator: HyperLogLog with 64 registers</h4>
+    <p class="plate-lede">Every visitor ID is hashed. The first 6 bits of the hash pick one of 64 registers, and the register keeps the longest run of leading zeros seen in the rest. The estimate comes from those 64 small numbers.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="pd-hll-new">Add 1,000 new visitors</button>
+      <button class="btn" type="button" id="pd-hll-again">Add the same 1,000 again</button>
+      <button class="btn" type="button" id="pd-hll-reset">Reset</button>
+    </div>
+    <div class="pd-regs" id="pd-regs" role="img" aria-label="The 64 registers"></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Distinct visitors, exact</dt><dd id="pd-true">0</dd></div>
+      <div><dt>HyperLogLog estimate</dt><dd id="pd-est">0</dd></div>
+      <div><dt>Error</dt><dd id="pd-err">0%</dd></div>
+    </dl>
+    <p class="sim-note" id="pd-hll-note">With only 64 registers the typical error is about 13%. Real deployments use thousands of registers, in 12 KB, for about 1%.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Structure</th><th>Answers</th><th>Error</th><th>Memory</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td><b>Bloom filter</b></td><td>Have I seen this?</td><td>Some false yeses, never a false no</td><td>About 10 bits per item for 1%</td><td>Web crawlers, LSM tree databases, caches</td></tr>
+      <tr><td><b>HyperLogLog</b></td><td>How many distinct?</td><td>About 1% with 12 KB</td><td>Fixed, whatever the count</td><td>Redis PFCOUNT, analytics</td></tr>
+      <tr><td><b>Count min sketch</b></td><td>How often has this appeared?</td><td>Counts a little high, never low</td><td>Fixed, set by the error you accept</td><td>Trending items, heavy hitters</td></tr>
+      <tr><td><b>Exact set or map</b></td><td>All of the above</td><td>None</td><td>Grows with every item</td><td>Small data, money</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>When the question is “seen before?” over billions of keys (crawled URLs, taken usernames), put a Bloom filter in front of the exact store so most misses never touch the disk.</li>
+    <li>For unique counts per day or per page, use HyperLogLog, and mention that sketches merge: daily ones combine into a weekly count.</li>
+    <li>Always state the error and its direction. A Bloom filter can make a crawler skip a URL it never fetched; say whether that is acceptable.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="dbperf">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.16</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Database performance</h2>
+    <p class="sub">Many slow systems are a few slow queries. Learn to read what the database is actually doing, reuse its connections, and fill the cache before users arrive.</p>
+  </header>
+  <p>Before adding replicas or shards, look at the query. The database’s planner decides how to run each one, and a missing index can turn a lookup of 10 rows into a scan of a million. Two other everyday culprits sit outside the query: code that sends one query per row, and connections opened from scratch for every request.</p>
+  <dl class="terms">
+    <div><dt>Query plan</dt><dd>The steps the database chose to run a query: which index, which join order, how many rows it expects. <code>EXPLAIN</code> shows the plan; <code>EXPLAIN ANALYZE</code> runs the query and shows the real timings.</dd></div>
+    <div><dt>Query optimization</dt><dd>Making a query cheaper: an index that matches its filters and sort order, selecting only the columns you need, no functions wrapped around indexed columns, and a fresh look at the plan after each change.</dd></div>
+    <div><dt>N+1 queries</dt><dd>Loading a list with one query and then each item’s related row with one more query each: 51 round trips for 50 orders. A join or a single <code>IN</code> query does it in one or two.</dd></div>
+    <div><dt>Connection pooling</dt><dd>Keeping a set of open database connections and lending one to each request, instead of paying for a new TCP and TLS handshake, a login and a server process every time.</dd></div>
+    <div><dt>Cache warming</dt><dd>Filling a cache before it takes traffic, from a list of hot keys or by replaying recent reads, so a restart or a new cluster does not send every read to the database at once.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one slow query</h4>
+    <p class="plate-lede">The orders table has 1,000,000 rows: 100 per customer, 10 of them from the last 30 days. This query runs every time a customer opens their recent orders.</p>
+    <p class="db-sql"><code>SELECT * FROM orders WHERE customer_id = 42 AND created_at &gt; now() - interval '30 days'</code></p>
+    <div class="controls">
+      <span class="inline-field">Index</span>
+      <div class="seg" id="db-index" role="group" aria-label="Index on the orders table">
+        <button type="button" data-v="none" aria-pressed="true">No index</button>
+        <button type="button" data-v="one" aria-pressed="false">(customer_id)</button>
+        <button type="button" data-v="two" aria-pressed="false">(customer_id, created_at)</button>
+      </div>
+    </div>
+    <div class="db-bar" aria-hidden="true"><span id="db-fill"></span></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Plan</dt><dd id="db-plan">Seq scan</dd></div>
+      <div><dt>Rows examined</dt><dd id="db-rows">1,000,000</dd></div>
+      <div><dt>Time</dt><dd id="db-time">about 400 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="db-note"></p>
+    <h4 style="margin-top:22px">Simulator: fifty orders and their customers</h4>
+    <div class="controls">
+      <label class="check" for="db-n1"><input type="checkbox" id="db-n1">Load each order’s customer one by one</label>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Queries for one page</dt><dd id="db-queries">1 query</dd></div>
+      <div><dt>Round trips at 1 ms each</dt><dd id="db-qtime">about 1 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="db-n1-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Problem</th><th>How it shows</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><b>Missing index</b></td><td>A seq scan on a big table in the plan</td><td>An index that matches the filter</td></tr>
+      <tr><td><b>Index in the wrong shape</b></td><td>An index scan, then a filter that throws most rows away</td><td>A composite index covering the filter and the sort</td></tr>
+      <tr><td><b>N+1 queries</b></td><td>Dozens of identical small queries per page</td><td>A join, or one <code>IN</code> query for the related rows</td></tr>
+      <tr><td><b>No connection pool</b></td><td>Time spent connecting; the database runs out of connections</td><td>A pool of about 10 to 20 per instance, or a pooler such as PgBouncer</td></tr>
+      <tr><td><b>Cold cache after a restart</b></td><td>Database load jumps right after every deploy</td><td>Warm the cache from a list of hot keys before taking traffic</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Connections and cold caches</h3>
+  <p>Opening a database connection costs a TCP handshake, often TLS, a login and, on PostgreSQL, a whole server process: several milliseconds and a few MB each. A pool of about 10 to 20 connections per application instance, reused by every request, usually beats more connections, because the database can only run about as many queries at once as it has cores; the rest just wait and use memory. When many instances share one database, put a pooler such as PgBouncer in between.</p>
+  <p>After a restart, or when a new cache cluster comes up, every read misses and goes to the database at once. Warm the cache first, from a list of the hottest keys or by replaying recent reads, and move traffic over gradually.</p>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Before scaling the database, ask for the plans of the slowest queries. A missing index is the cheapest fix there is.</li>
+    <li>Indexes cost writes and storage, so index for the queries you actually run, not every column.</li>
+    <li>Say how the application talks to the database: a connection pool, no N+1 on hot paths, and a warm cache before traffic arrives.</li>
+  </ul>
 </section>
 
 <!-- ================= PART IV ================= -->
@@ -1669,6 +2263,16 @@ operations  doc_id, version, author,
       <tr><td><b>Hash or range sharding</b></td><td>Even spread, point lookups</td><td>Range scans such as “orders from last week”</td></tr>
       <tr><td><b>301 or 302 redirect</b></td><td>You want minimal load</td><td>You need analytics or changeable links</td></tr>
       <tr><td><b>Long polling or WebSocket</b></td><td>Occasional updates, simple infrastructure</td><td>Real time, two way, high frequency</td></tr>
+      <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
+      <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
+      <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
+      <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
+      <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
+      <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
+      <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
+      <tr><td><b>Secrets in environment variables or a secrets manager</b></td><td>A prototype or a few internal keys with nothing sensitive behind them</td><td>Production credentials: encrypted, every read logged, rotated automatically</td></tr>
+      <tr><td><b>Exact count or sketch</b></td><td>The numbers are money or must match exactly: billing, payouts</td><td>Approximate is fine and the data is huge: unique visitors, trending items, seen before checks</td></tr>
+      <tr><td><b>Add an index or not</b></td><td>A frequent query filters or sorts on the column, and reads far outnumber writes</td><td>The table is written far more than it is read, or the column has only a few distinct values</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1677,7 +2281,7 @@ operations  doc_id, version, author,
   <header class="sheet-head">
     <div class="sheet-meta"><span class="code-tag">VI.3</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Mixed</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
     <h2>Self check quiz</h2>
-    <p class="sub">Fifteen questions that come straight from the case studies. Each answer explains why, so a wrong pick is still useful.</p>
+    <p class="sub">Questions that come straight from the case studies and building blocks. Each answer explains why, so a wrong pick is still useful.</p>
   </header>
   <div class="controls"><span class="qz-score" id="qz-score" aria-live="polite">0 of 15 answered</span><button class="btn sm" type="button" id="qz-reset">Start over</button></div>
   <div id="qz"></div>
@@ -1689,6 +2293,30 @@ operations  doc_id, version, author,
 </main>
 </div>
 
+<aside class="aa-helpfoot aa-pad" id="help-foot" aria-labelledby="help-foot-h">
+  <div class="aa-hf-main">
+    <p class="aa-hf-label">/help</p>
+    <h2 class="aa-hf-h" id="help-foot-h">How can I help?</h2>
+    <ul class="aa-hf-list">
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Hard to understand?</b> Tell me which part, and I'll explain it another way.</span></li>
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Interview soon?</b> We can practice it together before the real one.</span></li>
+    </ul>
+  </div>
+  <div class="aa-hf-side">
+    <p class="aa-hf-write">Write to me</p>
+    <div class="aa-hf-contact">
+      <span class="email-img" role="img" aria-label="Email address (use Copy email or Email me)"></span>
+      <button class="copy-ico" type="button" data-copy-email aria-label="Copy email"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.5 8.4 C16.3 8.7, 17.0 5.7, 19.4 5.0 M15.6 9.3 C17.2 7.7, 18.5 5.5, 19.2 4.5 M15.7 14.4 C17.4 13.8, 19.2 11.0, 22.8 3.8 M14.4 13.5 C18.5 11.4, 20.8 7.3, 23.0 5.7 M14.3 21.0 C15.9 16.3, 21.5 11.6, 28.6 6.8 M14.9 19.6 C19.5 12.2, 24.3 6.8, 25.9 4.6 M14.3 22.8 C20.3 15.0, 27.3 8.1, 32.1 5.2 M14.1 22.8 C19.8 16.9, 27.9 11.4, 29.9 5.1 M12.2 29.5 C24.8 20.8, 30.1 9.4, 33.3 2.2 M15.1 26.6 C22.3 20.4, 30.6 10.7, 34.9 5.2 M16.0 34.3 C21.6 25.1, 31.9 17.2, 40.6 3.9 M15.8 32.7 C19.3 25.9, 26.8 17.7, 40.3 5.5 M16.2 37.3 C25.4 27.9, 25.8 24.6, 42.9 9.4 M17.7 35.9 C21.6 29.6, 28.1 21.1, 41.8 6.8 M19.1 33.2 C23.3 27.1, 30.3 20.8, 43.3 8.9 M20.8 34.5 C24.9 27.9, 31.0 23.6, 42.2 9.9 M26.8 32.3 C33.8 26.1, 39.9 19.0, 42.7 13.1 M24.8 35.5 C28.6 29.4, 32.7 25.1, 40.4 17.4 M27.1 35.9 C30.7 29.8, 33.4 28.6, 44.3 20.6 M29.3 34.5 C34.2 31.1, 37.6 25.0, 40.9 20.0 M30.8 36.7 C34.8 31.6, 35.1 32.4, 41.6 25.7 M32.7 35.9 C34.7 31.8, 39.3 27.3, 40.7 24.9 M35.3 34.6 C37.1 33.2, 40.4 32.1, 41.9 28.5 M35.8 35.4 C36.8 34.0, 38.9 33.1, 41.4 28.9 M40.4 35.2 C40.5 34.9, 40.9 34.8, 41.1 34.5 M40.4 35.2 C40.7 34.9, 41.0 34.6, 41.1 34.5" stroke-width="1.7"/><path d="M14.0 7.4 C19.9 4.6, 24.7 6.8, 42.0 3.1 M14.0 5.5 C24.7 5.1, 33.3 3.9, 41.4 6.2 M43.1 6.1 C40.8 17.8, 42.8 28.8, 42.3 37.2 M41.9 4.2 C41.5 16.2, 40.1 28.1, 41.2 35.5 M41.3 33.0 C30.6 34.6, 25.4 34.0, 16.2 33.4 M40.0 34.9 C31.7 35.6, 22.3 35.4, 14.6 35.6 M13.9 36.7 C15.5 23.8, 16.9 13.1, 15.7 6.6 M15.9 35.7 C13.9 25.7, 15.2 16.7, 15.8 5.0" stroke-width="2.9"/><path d="M14.3 13.3 C14.3 12.7, 12.9 13.8, 8.3 13.3 M14.8 12.9 C12.6 13.0, 10.7 13.2, 9.3 13.3 M9 13 C9.2 14.6, 8.4 12.7, 4.8 16.6 M9.0 14.5 C6.5 11.2, 7.9 14.3, 7.7 15.6 M7.6 14.8 C6.5 21.7, 6.2 31.9, 9.0 41.7 M7.8 16.1 C7.3 22.4, 7.2 29.2, 6.1 40.8 M7 41 C9.1 40.7, 6.9 40.7, 7.1 44.9 M6.0 39.9 C4.8 42.6, 6.7 42.6, 8.3 42.7 M7.9 40.6 C15.8 43.2, 22.9 42.9, 32.4 41.8 M9.1 43.0 C15.3 43.1, 24.0 42.0, 32.2 43.6 M31 43 C34.4 45.3, 32.7 44.2, 32.1 41.2 M29.9 40.7 C32.0 44.6, 34.1 44.0, 32.1 40.3 M32.9 41.5 C32.7 39.4, 32.2 37.3, 33.2 35.3 M33.2 40.7 C32.9 39.1, 32.9 37.1, 32.6 35.0" stroke-width="2.9"/></svg><span class="copy-cap">copy email</span></button>
+      <a class="ico-link" data-email-link href="#help-foot" aria-label="Email me"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M9.6 14.7 C10.0 14.2, 10.4 13.9, 11.0 13.1 M9.5 14.8 C9.7 14.5, 10.2 13.9, 10.6 13.3 M12.3 16.3 C12.3 15.2, 14.2 14.3, 14.4 12.4 M11.9 16.6 C12.9 15.1, 14.2 14.6, 14.7 13.0 M13.9 18.0 C15.6 17.3, 18.3 15.5, 18.8 13.0 M13.5 19.0 C15.0 16.6, 17.0 14.8, 19.0 13.2 M17.2 18.9 C18.8 18.4, 21.4 13.9, 21.8 14.4 M16.9 20.0 C19.4 18.0, 21.7 14.8, 23.2 13.4 M20.9 22.7 C22.3 20.4, 24.6 17.1, 28.6 13.4 M18.7 21.1 C20.3 20.5, 23.4 17.4, 27.3 12.8 M21.9 24.1 C22.1 19.7, 25.8 15.6, 29.8 11.7 M20.8 24.4 C23.8 20.9, 27.9 16.3, 30.7 12.6 M22.5 24.8 C27.6 21.1, 29.4 17.5, 35.7 12.6 M24.4 24.6 C25.7 23.7, 27.6 20.4, 34.6 12.8 M31.9 20.9 C34.5 17.8, 35.5 16.6, 40.1 13.3 M32.1 20.5 C33.8 17.8, 35.6 16.5, 39.2 12.3" stroke-width="1.7"/><path d="M3.5 12.5 C11.2 9.1, 21.9 9.3, 42.8 12.5 M5.9 10.7 C14.9 10.7, 22.3 10.9, 40.8 9.8 M43.7 11.4 C41.0 18.7, 41.8 23.0, 39.5 37.9 M41.1 11.1 C40.9 20.5, 42.7 31.9, 42.9 38.2 M40.2 39.0 C33.4 36.6, 23.3 35.3, 7.0 39.0 M43.2 38.1 C33.2 36.6, 22.0 36.0, 6.7 37.5 M6.4 35.1 C6.4 28.2, 4.0 19.2, 3.7 12.7 M7.1 38.0 C6.4 25.9, 5.3 15.7, 6.3 10.7" stroke-width="2.9"/><path d="M8.1 13.2 C10.3 17.1, 11.9 16.3, 26.3 25.5 M7.3 11.8 C11.1 15.3, 16.3 20.7, 23.4 27.0 M25.1 26.7 C26.4 23.4, 32.4 19.7, 42.7 15.3 M24.7 26.3 C29.0 22.4, 31.4 19.3, 41.2 13.4" stroke-width="2.9"/><path d="M6.7 35.0 C11.6 34.0, 12.1 29.6, 18.0 25.2 M7.7 36.3 C9.4 31.2, 13.1 28.7, 18.9 23.6" stroke-width="2.9"/><path d="M39.4 33.9 C38.1 33.1, 38.0 30.0, 29.3 23.4 M42.0 35.5 C37.8 32.9, 33.9 27.3, 29.4 23.3" stroke-width="2.9"/></svg><span class="ico-cap">email me</span></a>
+      <a class="ico-link" data-link="linkedin" href="https://www.linkedin.com/in/arman-ajabkhani/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="txt-mark" aria-hidden="true"><b>[</b>in<b>]</b></span><span class="ico-cap">linkedin</span></a>
+      <a class="ico-link" data-link="medium" href="https://armantik.medium.com/" target="_blank" rel="noopener" aria-label="Medium"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M15.6 13.6 C17.1 12.4, 16.9 12.2, 18.2 9.3 M15.2 14.7 C16.2 12.6, 17.6 11.5, 19.0 9.6 M16.5 17.7 C18.6 15.7, 22.0 14.0, 22.4 8.3 M16.4 16.6 C18.7 15.3, 21.1 12.9, 22.9 9.6 M20.2 17.9 C22.0 15.2, 22.5 14.9, 27.4 11.5 M19.8 18.3 C22.8 14.9, 24.8 12.9, 26.6 10.4 M24.2 17.6 C25.2 16.6, 27.2 15.1, 28.2 13.3 M24.9 17.7 C25.1 16.3, 26.1 15.2, 28.3 13.0" stroke-width="1.7"/><path d="M11.8 3.4 C16.3 5.0, 18.1 6.3, 29.7 5.5 M9.7 5.0 C15.6 4.8, 18.6 4.8, 29.8 3.8 M28.3 5.7 C31.8 5.2, 33.3 8.9, 39.9 14.0 M29.7 4.5 C33.5 7.6, 37.0 10.9, 40.2 14.8 M42.4 13.8 C41.6 21.4, 39.4 28.1, 40.2 44.6 M40.9 14.3 C40.2 21.2, 41.4 27.4, 40.5 44.8 M38.5 46.2 C30.1 43.1, 15.8 45.1, 8.1 41.9 M38.9 44.8 C30.3 45.2, 22.2 43.9, 9.0 44.7 M8.6 44.6 C8.0 30.0, 11.4 16.8, 11.4 5.1 M10.7 43.7 C10.5 30.8, 9.7 16.5, 9.8 3.1" stroke-width="2.9"/><path d="M30.2 3.1 C29.7 6.0, 31.0 6.8, 30.6 13.8 M30.0 4.0 C30.2 6.6, 30.5 8.7, 30.2 13.7 M31.0 12.8 C31.5 15.1, 33.8 14.4, 39.5 14.7 M30.6 14.5 C31.9 14.0, 34.7 14.4, 39.8 14.2" stroke-width="2.9"/><path d="M15.1 25.6 C20.9 22.9, 22.0 22.1, 31.9 26.2 M16.5 23.2 C20.6 24.0, 25.5 22.8, 34.8 23.3" stroke-width="2.9"/><path d="M13.8 31.5 C18.3 29.2, 23.7 29.6, 33.3 31.4 M16.9 31.6 C20.3 31.0, 25.3 31.4, 33.0 30.0" stroke-width="2.9"/><path d="M16.7 37.5 C18.8 38.9, 22.2 37.1, 28.4 37.1 M15.3 37.9 C20.2 37.9, 23.5 37.8, 27.7 38.6" stroke-width="2.9"/></svg><span class="ico-cap">medium</span></a>
+    </div>
+    <p class="aa-hf-cta"><a data-show="help" href="../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../help/index.html">All the ways I help</a></p>
+  </div>
+</aside>
+
 <script src="system-design/casebook.js"></script>
 
+<script src="../content.js"></script>
+<script src="../assets/site.js"></script>
 </body></html>

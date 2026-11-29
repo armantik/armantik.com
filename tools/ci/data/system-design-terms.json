@@ -1,0 +1,394 @@
+[
+[
+"Scalability",
+"Scalability"
+],
+[
+"Availability",
+"Availability"
+],
+[
+"Reliability",
+"Reliability"
+],
+[
+"Latency",
+"Latency"
+],
+[
+"Throughput",
+"Throughput"
+],
+[
+"Capacity",
+"Capacity planning"
+],
+[
+"Client-Server",
+"Client server"
+],
+[
+"Database",
+"Database"
+],
+[
+"SQL vs NoSQL",
+"SQL and NoSQL"
+],
+[
+"Load Balancing",
+"Load balancer"
+],
+[
+"Caching",
+"Cache"
+],
+[
+"Cache Invalidation",
+"Cache invalidation"
+],
+[
+"CDN",
+"CDN"
+],
+[
+"DNS",
+"DNS"
+],
+[
+"API Design",
+"API design"
+],
+[
+"REST",
+"REST"
+],
+[
+"GraphQL",
+"GraphQL"
+],
+[
+"gRPC",
+"gRPC"
+],
+[
+"Authentication",
+"Authentication"
+],
+[
+"Authorization",
+"Authorization"
+],
+[
+"Rate Limiting",
+"Rate limiting"
+],
+[
+"Fault Tolerance",
+"Fault tolerance"
+],
+[
+"High Availability",
+"High availability"
+],
+[
+"CAP Theorem",
+"CAP theorem"
+],
+[
+"Consistency Models",
+"Consistency models"
+],
+[
+"Replication",
+"Replication"
+],
+[
+"Partitioning",
+"Sharding"
+],
+[
+"Sharding",
+"Sharding"
+],
+[
+"Indexing",
+"Index"
+],
+[
+"Denormalization",
+"Normalization"
+],
+[
+"ACID",
+"ACID"
+],
+[
+"BASE",
+"BASE"
+],
+[
+"Microservices",
+"Microservices"
+],
+[
+"Monolith",
+"Monolith"
+],
+[
+"Event-Driven",
+"Event driven architecture"
+],
+[
+"Message Queue",
+"Message queue"
+],
+[
+"Pub/Sub",
+"Pub/sub"
+],
+[
+"Sync vs Async",
+"Synchronous and asynchronous"
+],
+[
+"Idempotency",
+"Idempotency"
+],
+[
+"Backpressure",
+"Backpressure"
+],
+[
+"Circuit Breaker",
+"Circuit breaker"
+],
+[
+"Bulkhead",
+"Bulkhead"
+],
+[
+"Retry Logic",
+"Retry with backoff"
+],
+[
+"Timeout",
+"Timeout"
+],
+[
+"Service Discovery",
+"Service discovery"
+],
+[
+"API Gateway",
+"API gateway"
+],
+[
+"Load Shedding",
+"Load shedding"
+],
+[
+"Autoscaling",
+"Autoscaling"
+],
+[
+"Blue-Green",
+"Blue green deployment"
+],
+[
+"Canary Release",
+"Canary release"
+],
+[
+"Feature Flags",
+"Feature flags"
+],
+[
+"Observability",
+"Observability"
+],
+[
+"Logging",
+"Logging"
+],
+[
+"Metrics",
+"Metrics"
+],
+[
+"Tracing",
+"Distributed tracing"
+],
+[
+"Correlation ID",
+"Correlation ID"
+],
+[
+"Monitoring",
+"Monitoring"
+],
+[
+"Alerting",
+"Alerting"
+],
+[
+"Full-Text Search",
+"Full text search"
+],
+[
+"Time Series",
+"Time series database"
+],
+[
+"Vector DB",
+"Vector database"
+],
+[
+"Materialized View",
+"Materialized view"
+],
+[
+"Query Optimization",
+"Query optimization"
+],
+[
+"Connection Pooling",
+"Connection pooling"
+],
+[
+"Cache Stampede",
+"Cache stampede"
+],
+[
+"Cache Warming",
+"Cache warming"
+],
+[
+"CDN Caching",
+"CDN"
+],
+[
+"Data Compression",
+"Data compression"
+],
+[
+"Serialization",
+"Serialization"
+],
+[
+"Deserialization",
+"Serialization"
+],
+[
+"WebSockets",
+"WebSocket"
+],
+[
+"WebRTC",
+"WebRTC"
+],
+[
+"CQRS",
+"CQRS"
+],
+[
+"Event Sourcing",
+"Event sourcing"
+],
+[
+"Service Mesh",
+"Service mesh"
+],
+[
+"Sidecar",
+"Sidecar"
+],
+[
+"BFF",
+"Backend for frontend (BFF)"
+],
+[
+"Strangler Pattern",
+"Strangler pattern"
+],
+[
+"LSM Trees",
+"LSM tree"
+],
+[
+"B-Trees",
+"B-tree"
+],
+[
+"Merkle Trees",
+"Merkle tree"
+],
+[
+"Bloom Filter",
+"Bloom filter"
+],
+[
+"HyperLogLog",
+"HyperLogLog"
+],
+[
+"MapReduce",
+"MapReduce"
+],
+[
+"Batch Processing",
+"Batch processing"
+],
+[
+"Stream Processing",
+"Stream processing"
+],
+[
+"ETL",
+"ETL"
+],
+[
+"Data Pipeline",
+"Data pipeline"
+],
+[
+"Data Lake",
+"Data lake"
+],
+[
+"Data Warehouse",
+"Data warehouse"
+],
+[
+"Secrets Management",
+"Secrets management"
+],
+[
+"RBAC",
+"Role based access control (RBAC)"
+],
+[
+"SSO",
+"Single sign on (SSO)"
+],
+[
+"Encryption",
+"Encryption in transit and at rest"
+],
+[
+"Checksum",
+"Checksum"
+],
+[
+"Erasure Coding",
+"Erasure coding"
+],
+[
+"Consensus",
+"Consensus"
+],
+[
+"Leader Election",
+"Leader election"
+]
+]
