@@ -247,7 +247,7 @@
       <li>
         <h3>The rules</h3>
         <ul class="pb-list">
-          <li>Two ranges overlap when one starts before or exactly when the other ends. <code>[1,4]</code> and <code>[4,5]</code> touch at 4, so they merge into <code>[1,5]</code>.</li>
+          <li>Take the two ranges in order of their start. They overlap when the second one starts before or exactly when the first one ends. <code>[1,4]</code> and <code>[4,5]</code> touch at 4, so they merge into <code>[1,5]</code>.</li>
           <li>Merging can chain: if A overlaps B and B overlaps C, all three become one range, even when A and C never meet.</li>
           <li>A merged range runs from the smallest start in its group to the largest end.</li>
         </ul>

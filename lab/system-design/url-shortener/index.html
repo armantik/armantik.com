@@ -105,9 +105,9 @@
   <div class="tbl-wrap"><table>
     <thead><tr><th>Number</th><th class="num">Value</th><th>Used for</th></tr></thead>
     <tbody>
-      <tr><td>Seconds in a day, a month</td><td class="num">86,400 ≈ 10<sup>5</sup>; ≈ 2.5M</td><td>Turning daily or monthly volume into per second rates</td></tr>
+      <tr><td>Seconds in a day, a month</td><td class="num">86,400 ≈ 10<sup>5</sup>; ≈ 2.6M</td><td>Turning daily or monthly volume into per second rates</td></tr>
       <tr><td>Memory read</td><td class="num">≈ 100 ns</td><td>Why hot redirects are served from a cache</td></tr>
-      <tr><td>SSD read, HDD read</td><td class="num">≈ 0.1 ms, ≈ 10 ms</td><td>Memory is about 1,000× faster than SSD</td></tr>
+      <tr><td>Random SSD read, HDD seek</td><td class="num">≈ 16 µs, ≈ 2 ms</td><td>Memory is about 160× faster than an SSD, and an SSD over 100× faster than a spinning disk</td></tr>
       <tr><td>SSD random reads</td><td class="num">≈ 100,000 IOPS</td><td>Peak reads beyond this cannot come from one disk</td></tr>
       <tr><td>HDD random reads</td><td class="num">100 to 200 IOPS</td><td>Why nobody serves hot reads from spinning disks</td></tr>
       <tr><td>One Redis instance</td><td class="num">100,000+ ops/s</td><td>Cache nodes needed at peak; the global ID counter</td></tr>
@@ -116,7 +116,7 @@
       <tr><td>One large machine</td><td class="num">512 GiB RAM, 128 vCPUs; up to 24 TB RAM; up to 60 TB local SSD</td><td>Whether data and cache fit on one box</td></tr>
     </tbody>
   </table></div>
-  <p>The point of these numbers is that modern machines are huge. Rules like “split the database at 100 GB” are long outdated, and sharding before the numbers demand it is a common interview mistake. At 500 GB, a URL shortener fits comfortably on one Postgres server; replicate it for availability, and shard only when throughput or size truly requires it.</p>
+  <p>The point of these numbers is that modern machines are huge. Rules like “split the database at 100 GB” are long outdated, and sharding before the numbers demand it is a common interview mistake. The 6 TB this design reaches after ten years still fits on the disks of one large database server, and for the first years it is a few hundred GB; replicate it for availability, and shard only when throughput or size truly requires it.</p>
   <h2>API and data model</h2>
   <div class="cols">
     <div><h3 class="lbl">API</h3>
