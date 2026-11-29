@@ -75,6 +75,7 @@
       <li><a href="#services" data-sheet="services"><span class="code">IV.11</span>Microservice plumbing<span class="tick">✓</span></a></li>
       <li><a href="#dataproc" data-sheet="dataproc"><span class="code">IV.12</span>Batch and stream processing<span class="tick">✓</span></a></li>
       <li><a href="#deploy" data-sheet="deploy"><span class="code">IV.13</span>Deploying safely<span class="tick">✓</span></a></li>
+      <li><a href="#access" data-sheet="access"><span class="code">IV.14</span>Identity and secrets<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -101,7 +102,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 43 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 44 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1334,6 +1335,57 @@
   </ul>
 </section>
 
+<section class="sheet" id="access">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Identity and secrets</h2>
+    <p class="sub">Every request answers three questions: who is this, what may they do, and how does the service prove its own identity to the things it calls. Get them wrong and nothing else in the design matters.</p>
+  </header>
+  <p>Authentication proves who someone is; authorization decides what they may do. In a company with many apps, people sign in once with an identity provider and every app trusts the token it issues. Services have identities too: the database passwords and API keys they use are secrets, and they need a safer home than the code.</p>
+  <dl class="terms">
+    <div><dt>Role based access control (RBAC)</dt><dd>Permissions are granted to roles (viewer, editor, admin) and people get roles, never permissions directly. Adding someone to a team is one role change, and an audit asks “who has this role?”.</dd></div>
+    <div><dt>Least privilege</dt><dd>Give every person and service the smallest set of permissions that lets them do their job, for no longer than needed. A leaked key can then do little harm.</dd></div>
+    <div><dt>Single sign on (SSO)</dt><dd>Signing in once with a central identity provider and being let into every connected app without typing a password again. Built on SAML or OpenID Connect.</dd></div>
+    <div><dt>Identity provider</dt><dd>The service that knows the users, checks passwords and second factors, and issues signed tokens that apps trust. Okta, Entra ID and Google Workspace are examples.</dd></div>
+    <div><dt>Secrets management</dt><dd>Keeping credentials such as API keys and database passwords out of code, in a vault that encrypts them, controls who can read each one, logs every read and rotates them. HashiCorp Vault and AWS Secrets Manager are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: who may do what</h4>
+    <p class="plate-lede">Three people, three roles. A viewer may read documents, an editor may also edit them, and an admin may also delete documents and manage users.</p>
+    <div class="est-inputs">
+      <label class="field" for="ac-user">Person<select id="ac-user"><option value="omar">Omar, viewer</option><option value="sara">Sara, editor</option><option value="lin">Lin, admin</option></select></label>
+      <label class="field" for="ac-action">Tries to<select id="ac-action"><option value="read">Read a document</option><option value="edit">Edit a document</option><option value="delete">Delete a document</option><option value="users">Manage users</option></select></label>
+    </div>
+    <div class="controls" style="margin-top:10px"><button class="btn" type="button" id="ac-promote">Make Omar an editor</button></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Answer</dt><dd id="ac-result">Allowed</dd></div>
+      <div class="ac-wide"><dt>Because</dt><dd id="ac-why"></dd></div>
+    </dl>
+    <h4 style="margin-top:22px">Simulator: one sign in, two apps</h4>
+    <div class="controls">
+      <button class="btn" type="button" id="ac-sso-prev">Back</button>
+      <button class="btn primary" type="button" id="ac-sso-next">Next step</button>
+      <span class="inline-field" id="ac-sso-step" aria-live="polite">Step 1 of 6</span>
+    </div>
+    <ol class="ac-flow" id="ac-flow" aria-hidden="true"></ol>
+    <p class="sim-note" id="ac-sso-cap"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Where secrets live</th><th>Rotation</th><th>Audit</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><b>In the code</b></td><td>A code change and a deploy; old copies stay in the history forever</td><td>None: anyone with the repository has them</td><td>Never</td></tr>
+      <tr><td><b>Environment variables</b></td><td>A redeploy or restart for every change</td><td>Little: they show up in process lists, crash dumps and logs</td><td>Fine for a start, not for production keys</td></tr>
+      <tr><td><b>A secrets manager</b></td><td>Automatic, even per request with short lived credentials</td><td>Every read is logged with who and when</td><td>The default for production</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Separate authentication (at the gateway, with tokens from an identity provider) from authorization (in each service, close to the data it protects).</li>
+    <li>Use roles for the common case and say where they fall short, for example “only the author may edit their own draft”, which needs a rule on attributes.</li>
+    <li>Say where every credential lives, who can read it and how it is rotated. Services prove their identity with short lived tokens or mutual TLS, not shared passwords.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -2089,6 +2141,7 @@ operations  doc_id, version, author,
       <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
       <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
       <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
+      <tr><td><b>Secrets in environment variables or a secrets manager</b></td><td>A prototype or a few internal keys with nothing sensitive behind them</td><td>Production credentials: encrypted, every read logged, rotated automatically</td></tr>
     </tbody>
   </table></div>
 </section>

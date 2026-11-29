@@ -226,6 +226,34 @@ SECTIONS.push({
   },
 });
 
+/* IV.14 Identity and secrets: who may do what, and one sign in for two apps */
+SECTIONS.push({
+  id: "access", code: "IV.14", title: "Identity and secrets", level: "Intermediate",
+  terms: ["Role based access control (RBAC)", "Least privilege", "Single sign on (SSO)", "Identity provider", "Secrets management"],
+  glossary: [["Role based access control (RBAC)", "Security"], ["Single sign on (SSO)", "Security"], ["Secrets management", "Security"],
+    ["Authentication", "Security"], ["Authorization", "Security"], ["JWT", "Security"], ["OAuth 2.0", "Security"]],
+  faq: ["How does single sign on work?", "Where should secrets such as API keys live?"],
+  quiz: "An editor tries to delete a document", tradeoff: "Secrets in environment variables or a secrets manager",
+  sim: async (page, bad, where) => {
+    const check = async (user, action, want) => {
+      await pick(page, "ac-user", user); await pick(page, "ac-action", action);
+      const got = await text(page, "ac-result");
+      if (got !== want) bad(`${user} + ${action}: "${got}", expected "${want}"`);
+    };
+    await check("omar", "edit", "Denied");
+    await check("sara", "delete", "Denied");
+    await check("lin", "delete", "Allowed");
+    await click(page, "ac-promote");
+    await check("omar", "edit", "Allowed");
+    await click(page, "ac-promote");
+    await check("omar", "edit", "Denied");
+    await expectText(page, where, "ac-sso-step", "Step 1 of 6");
+    for (let i = 0; i < 5; i++) await click(page, "ac-sso-next");
+    await expectText(page, where, "ac-sso-step", "Step 6 of 6");
+    await expectContains(page, where, "ac-sso-cap", "no password");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();

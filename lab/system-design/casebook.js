@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -862,6 +862,41 @@ mod('deploy',function(){
   segInit('dp-bug',function(v){bug=+v;render();});
   render();
 });
+/* ---------- IV.14 Identity and secrets ---------- */
+mod('access',function(){
+  var ROLES={viewer:['read'],editor:['read','edit'],admin:['read','edit','delete','users']};
+  var NAMES={omar:'Omar',sara:'Sara',lin:'Lin'},ACT={read:'read documents',edit:'edit documents',delete:'delete documents',users:'manage users'};
+  var role={omar:'viewer',sara:'editor',lin:'admin'};
+  function render(){
+    var u=$('#ac-user').value,a=$('#ac-action').value,r=role[u],ok=ROLES[r].indexOf(a)>=0;
+    $('#ac-result').textContent=ok?'Allowed':'Denied';
+    $('#ac-why').textContent=NAMES[u]+' is '+(r==='admin'?'an ':'a ')+r+', and '+r+'s may '+ROLES[r].map(function(x){return ACT[x];}).join(', ').replace(/, ([^,]*)$/,' and $1')+(ok?'.':', but not '+ACT[a]+'.');
+    $('#ac-result').className=ok?'ac-ok':'ac-no';
+    $('#ac-promote').textContent=role.omar==='viewer'?'Make Omar an editor':'Make Omar a viewer again';
+    $('#ac-user').options[0].textContent='Omar, '+role.omar;
+  }
+  ['ac-user','ac-action'].forEach(function(id){$('#'+id).addEventListener('change',render);});
+  $('#ac-promote').addEventListener('click',function(){role.omar=role.omar==='viewer'?'editor':'viewer';render();});
+  render();
+  var STEPS=[
+    'You open the wiki. It has no session for you, so it sends you to the company’s identity provider.',
+    'The identity provider asks for your password and a second factor. This is the only time you type them.',
+    'It sends you back to the wiki with a signed token that says who you are and which groups you are in.',
+    'The wiki checks the token’s signature, creates its own session and maps your groups to roles.',
+    'Later you open the ticket tracker. It also sends you to the identity provider.',
+    'The identity provider already knows you, so it returns a token right away, with no password asked.'];
+  var WHO=['Wiki → identity provider','You → identity provider','Identity provider → wiki','Wiki','Ticket tracker → identity provider','Identity provider → ticket tracker'];
+  var cur=0;
+  function set(k){
+    cur=Math.max(0,Math.min(STEPS.length-1,k));
+    $('#ac-sso-step').textContent='Step '+(cur+1)+' of '+STEPS.length;$('#ac-sso-cap').textContent=STEPS[cur];
+    $('#ac-flow').innerHTML=WHO.map(function(w,i){return '<li class="'+(i<cur?'past':i===cur?'now':'')+'">'+w+'</li>';}).join('');
+    $('#ac-sso-prev').setAttribute('aria-disabled',String(cur===0));$('#ac-sso-next').setAttribute('aria-disabled',String(cur===STEPS.length-1));
+  }
+  $('#ac-sso-prev').addEventListener('click',function(){set(cur-1);});
+  $('#ac-sso-next').addEventListener('click',function(){set(cur+1);});
+  set(0);
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1235,7 +1270,8 @@ mod('quiz',function(){
     {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'},
     {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'},
     {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'},
-    {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'}
+    {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'},
+    {q:'An editor tries to delete a document. Under RBAC, what decides whether it is allowed?',o:['Whether the editor is signed in','The permissions granted to the editor role','How old the document is','Whether the request uses HTTPS'],a:1,w:'Signing in proves who the editor is; that is authentication. RBAC then looks only at the permissions attached to the editor’s roles. If the editor role does not include delete, the answer is no, however trusted the person is.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1782,7 +1818,9 @@ mod('faq',function(){
   ['APIs and networking',0,'JSON or Protobuf: how should services serialize data?','JSON is readable, works in every browser and needs no schema, which makes it the usual choice for public APIs. Protobuf and Avro are binary and typed: messages are often several times smaller and faster to parse, and the schema is the contract.\nA common split is JSON at the edge and Protobuf between services. Whatever the format, readers should skip unknown fields and writers should never reuse a field number, so old and new versions keep talking.'],
   ['Security',1,'Sessions or JWTs for authentication?','A server session stores state in a database or cache and gives the browser a random ID in a cookie, which is easy to revoke.\nA JWT is a signed token that services verify without a lookup. It scales well but cannot easily be revoked before it expires, so keep it short-lived and pair it with refresh tokens. Use OAuth 2.0 and OpenID Connect for delegated login.'],
   ['Security',0,'How should passwords be stored?','Never in plain text, and never with fast hashes such as MD5 or SHA-256.\nUse a slow, salted password hashing function (Argon2id, bcrypt or scrypt) with a unique salt per user, rate limit login attempts, and offer multi-factor authentication.'],
-  ['Security',0,'How do you protect data in transit and at rest?','Use TLS everywhere, including mutual TLS between internal services.\nEncrypt disks and objects with keys held in a key management service, rotate keys, grant least privilege access, and keep audit logs of who read what.']
+  ['Security',0,'How do you protect data in transit and at rest?','Use TLS everywhere, including mutual TLS between internal services.\nEncrypt disks and objects with keys held in a key management service, rotate keys, grant least privilege access, and keep audit logs of who read what.'],
+  ['Security',0,'How does single sign on work?','The app you open has no session for you, so it redirects you to the company’s identity provider. You sign in there once, with a password and a second factor, and it sends you back with a signed token (SAML or an OpenID Connect ID token) that says who you are. The app checks the signature and creates its own session.\nThe next app does the same redirect, but the identity provider already has a session for you, so it returns a token at once with no password asked. Signing out or disabling an account in one place cuts access everywhere.'],
+  ['Security',0,'Where should secrets such as API keys live?','Not in the code: anything in a repository stays in its history forever. Environment variables are a step up but leak into process lists, crash dumps and logs, and rotating them needs a restart.\nIn production, keep them in a secrets manager such as Vault or AWS Secrets Manager: encrypted, readable only by the services that need each one, every read logged, and rotated automatically. Better still, use short lived credentials the manager issues per service, so a leaked one expires on its own.'],
   ].map(function(r){return {c:r[0],s:r[1],q:r[2],a:r[3]};});
 
   function rich(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
@@ -1949,12 +1987,15 @@ mod('glossary',function(){
   ['At-least-once delivery','Messaging','Messages are never lost but may arrive twice, so consumers must be idempotent.','queues'],
   ['Dead letter queue','Messaging','Where messages go after repeated failures, so they stop blocking the rest.','queues'],
   ['Fan-out','Messaging','One event triggering many deliveries, such as a post pushed to every follower’s feed.','c-feed'],
-  ['Authentication','Security','Proving who someone is: passwords, keys, tokens.','faq'],
-  ['Authorization','Security','Deciding what an authenticated identity is allowed to do.','faq'],
+  ['Authentication','Security','Proving who someone is: passwords, keys, tokens.','access'],
+  ['Authorization','Security','Deciding what an authenticated identity is allowed to do.','access'],
   ['Encryption in transit and at rest','Security','TLS on the wire; encrypted disks and objects with keys held in a key management service.','faq'],
   ['Hashing','Security','A one way fingerprint of data, used for passwords (with a slow, salted hash), checksums and partitioning.','faq'],
-  ['JWT','Security','A signed token carrying claims that services can verify without a database lookup.','faq'],
-  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','faq'],
+  ['JWT','Security','A signed token carrying claims that services can verify without a database lookup.','access'],
+  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','access'],
+  ['Role based access control (RBAC)','Security','Granting permissions to roles such as viewer, editor and admin, and giving people roles, so access is managed in one place.','access'],
+  ['Single sign on (SSO)','Security','Signing in once with a central identity provider and being let into every connected app, through SAML or OpenID Connect.','access'],
+  ['Secrets management','Security','Keeping API keys and passwords in a vault that encrypts them, controls and logs every read, and rotates them, instead of in code.','access'],
   ['Observability','Operations','How well you can understand what a system is doing from the metrics, logs and traces it gives off, including failures nobody predicted.','observe'],
   ['Logging','Operations','Writing a structured record of each important event, with the trace ID, so single requests can be investigated later.','observe'],
   ['Metrics','Operations','Numbers measured over time, such as request rate, error rate and p99 latency. Cheap to keep and the basis of dashboards and alerts.','observe'],
