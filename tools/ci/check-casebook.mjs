@@ -17,7 +17,7 @@ const CSS = "lab/system-design/casebook.css";
 const errors = [];
 const fail = (where, message) => r.error(where, message);
 const seg = (page, groupId, label) => page.locator(`#${groupId} button`, { hasText: new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`) }).first().click();
-const click = (page, id) => page.click(`#${id}`);
+const click = (page, id) => page.click(`#${id}`, { timeout: 5000 }).catch((e) => { throw new Error(`click #${id}: ${e.message.split("\n").slice(0, 8).join(" | ")}`); });
 const text = async (page, id) => ((await page.locator(`#${id}`).first().textContent()) || "").replace(/\s+/g, " ").trim();
 const tick = (page, id, on) => page.locator(`#${id}`).setChecked(on);
 const pick = (page, id, value) => page.selectOption(`#${id}`, value);
@@ -145,6 +145,38 @@ SECTIONS.push({
     for (let i = 0; i < 7; i++) await click(page, "ev-wd");
     await want("after seven withdrawals", "10 events, balance 0, read 120, 6 events behind");
     await expectContains(page, where, "ev-msg", "Rejected");
+  },
+});
+
+/* IV.11 Microservice plumbing: one request through the plumbing, then strangling a monolith */
+SECTIONS.push({
+  id: "services", code: "IV.11", title: "Microservice plumbing", level: "Intermediate",
+  terms: ["Monolith", "Microservices", "Backend for frontend (BFF)", "Service discovery", "Sidecar", "Service mesh", "Strangler pattern"],
+  glossary: [["Monolith", "Architecture"], ["Microservices", "Architecture"], ["Service discovery", "Architecture"], ["Sidecar", "Architecture"], ["Service mesh", "Architecture"], ["Backend for frontend (BFF)", "Architecture"], ["Strangler pattern", "Architecture"]],
+  faq: ["What is a service mesh, and do you need one?", "How do you move from a monolith to microservices without a big rewrite?"],
+  quiz: "What does a sidecar proxy add to a service", tradeoff: "Client library or service mesh",
+  sim: async (page, bad, where) => {
+    await expectText(page, where, "ms-step", "Step 1 of 6");
+    for (let i = 0; i < 5; i++) await click(page, "ms-next");
+    await expectText(page, where, "ms-step", "Step 6 of 6");
+    await expectContains(page, where, "ms-cap", "control plane");
+    /* the button is aria-disabled on the last step; a forced click must still change nothing */
+    await page.click("#ms-next", { force: true });
+    await expectText(page, where, "ms-step", "Step 6 of 6");
+    await click(page, "ms-prev");
+    await expectText(page, where, "ms-step", "Step 5 of 6");
+    const routes = ["ms-r-catalog", "ms-r-cart", "ms-r-checkout", "ms-r-account"];
+    await tick(page, "ms-r-catalog", true); await tick(page, "ms-r-cart", true);
+    await expectText(page, where, "ms-strangler", "2 of 4 routes moved. The monolith still serves /checkout and /account.");
+    for (const r of routes) await tick(page, r, true);
+    await expectText(page, where, "ms-strangler", "4 of 4 routes moved. The monolith can be switched off.");
+    for (const r of routes) await tick(page, r, false);
+    await expectText(page, where, "ms-strangler", "0 of 4 routes moved. The monolith still serves everything.");
+    /* the new Architecture area shows as a chip with its count */
+    await page.locator("#gl-cat button", { hasText: /^Architecture/ }).click();
+    const count = await text(page, "gl-count");
+    if (!count.startsWith("11 of")) bad(`Architecture chip shows "${count}", expected 11 entries`);
+    await page.locator("#gl-cat button", { hasText: /^All/ }).click();
   },
 });
 

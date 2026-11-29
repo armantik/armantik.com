@@ -590,3 +590,8 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .ev-list li.ev-new{color:var(--amber)}
 .ev-list b{color:var(--ink-2);font-weight:600}
 .ev-empty{margin:0;font-size:13px;color:var(--ink-2)}
+.btn[aria-disabled="true"]{opacity:.45;cursor:default}
+.ms-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.ms-route{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--r);font-size:12px;color:var(--ink-2)}
+.ms-route b{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.ms-route.moved{border-color:var(--green);background:var(--green-wash)}

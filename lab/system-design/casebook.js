@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -748,6 +748,52 @@ mod('events',function(){
   $('#ev-reset').addEventListener('click',reset);
   reset();
 });
+/* ---------- IV.11 Microservice plumbing ---------- */
+mod('services',function(){
+  var NODES=[
+    {id:'app',x:10,y:30,w:120,h:48,t:'Phone app',kind:'client'},
+    {id:'bff',x:165,y:30,w:130,h:48,t:'Mobile BFF',s:'one call per screen'},
+    {id:'gw',x:330,y:30,w:140,h:48,t:'API gateway',s:'auth, limits'},
+    {id:'reg',x:330,y:150,w:140,h:48,t:'Service discovery',s:'2 of 3 healthy',kind:'store'},
+    {id:'sc1',x:510,y:30,w:130,h:48,t:'Sidecar',s:'next to the gateway'},
+    {id:'sc2',x:730,y:30,w:130,h:48,t:'Sidecar',s:'next to orders'},
+    {id:'ord',x:730,y:150,w:130,h:48,t:'Orders',s:'3 instances'},
+    {id:'cp',x:510,y:240,w:350,h:44,t:'Mesh control plane',s:'routes, retries, certificates',kind:'ext'}];
+  var EDGES=[
+    {id:'e1',a:'app.r',b:'bff.l'},{id:'e2',a:'bff.r',b:'gw.l'},{id:'e3',a:'gw.b',b:'reg.t',label:'where is orders?',lp:[410,124],la:'start'},
+    {id:'e4',a:'gw.r',b:'sc1.l'},{id:'e5',a:'sc1.r',b:'sc2.l',label:'mutual TLS',lp:[685,46]},{id:'e6',a:'sc2.b',b:'ord.t'},
+    {id:'e7',pts:[[575,240],[575,78]],cls:'dash'},{id:'e8',pts:[[860,262],[890,262],[890,54],[860,54]],cls:'dash'}];
+  var STEPS=[
+    {n:['app','bff'],e:['e1'],c:'The phone app makes one call to its BFF, a backend shaped for this one screen.'},
+    {n:['bff','gw'],e:['e2'],c:'The BFF calls the API gateway, which checks the token, applies rate limits and picks the route.'},
+    {n:['gw','reg'],e:['e3'],c:'The gateway asks service discovery for orders instances. Three are registered, one failed its health check, so two come back.'},
+    {n:['gw','sc1','sc2'],e:['e4','e5'],c:'The call leaves through a sidecar proxy, which picks an instance, encrypts with mutual TLS and retries once on a timeout.'},
+    {n:['sc2','ord'],e:['e6'],c:'The orders sidecar checks the caller’s identity and hands the request to the orders service on localhost.'},
+    {n:['cp','sc1','sc2'],e:['e7','e8'],c:'The mesh control plane pushes routes, retry rules and certificates to every sidecar, so no service code changes.'}];
+  var d=buildDiagram($('#ms-svg'),{w:900,h:300,nodes:NODES,edges:EDGES}),cur=0;
+  function set(k){
+    cur=Math.max(0,Math.min(STEPS.length-1,k));var s=STEPS[cur];
+    Object.keys(d.nodes).forEach(function(id){d.nodes[id].classList.toggle('new',s.n.indexOf(id)>=0);});
+    Object.keys(d.edges).forEach(function(id){d.edges[id].classList.toggle('hot',s.e.indexOf(id)>=0);});
+    $('#ms-step').textContent='Step '+(cur+1)+' of '+STEPS.length;$('#ms-cap').textContent=s.c;
+    $('#ms-prev').setAttribute('aria-disabled',String(cur===0));$('#ms-next').setAttribute('aria-disabled',String(cur===STEPS.length-1));
+  }
+  $('#ms-prev').addEventListener('click',function(){set(cur-1);});
+  $('#ms-next').addEventListener('click',function(){set(cur+1);});
+  set(0);
+  var ROUTES=['catalog','cart','checkout','account'];
+  function strangle(){
+    var moved=ROUTES.filter(function(r){return $('#ms-r-'+r).checked;}),left=ROUTES.filter(function(r){return moved.indexOf(r)<0;});
+    var s=moved.length+' of 4 routes moved. ';
+    if(!moved.length)s+='The monolith still serves everything.';
+    else if(!left.length)s+='The monolith can be switched off.';
+    else{var names=left.map(function(r){return '/'+r;});s+='The monolith still serves '+(names.length===1?names[0]:names.slice(0,-1).join(', ')+' and '+names[names.length-1])+'.';}
+    $('#ms-strangler').textContent=s;
+    $('#ms-routes').innerHTML=ROUTES.map(function(r){var m=moved.indexOf(r)>=0;return '<span class="ms-route'+(m?' moved':'')+'"><b>/'+r+'</b>'+(m?'new service':'monolith')+'</span>';}).join('');
+  }
+  ROUTES.forEach(function(r){$('#ms-r-'+r).addEventListener('change',strangle);});
+  strangle();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1118,7 +1164,8 @@ mod('quiz',function(){
     {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'},
     {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'},
     {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'},
-    {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'}
+    {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'},
+    {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1608,6 +1655,8 @@ mod('faq',function(){
   ['Fundamentals',0,'Monolith or microservices?','A monolith is one deployable unit: simple calls, easy transactions, ideal for small teams. Microservices let teams deploy and scale independently and isolate failures, but every call becomes a network call, data is spread across services, and you need serious observability.\nSplit along business boundaries when team size or very different scaling needs make the monolith hurt.'],
   ['Fundamentals',0,'What makes a service stateless, and why does it matter?','A stateless service keeps nothing about a client between requests, so any instance can serve any request and you can add or remove instances freely. State lives in dedicated stores such as databases and caches.\nStateful components, like WebSocket servers or databases, need sticky routing, replication and careful failover.'],
   ['Fundamentals',0,'Reverse proxy, load balancer, API gateway: what is the difference?','A reverse proxy sits in front of servers and handles TLS, compression and caching. A load balancer is a reverse proxy whose job is spreading traffic over healthy instances. An API gateway adds API concerns: authentication, rate limiting, routing to many services and versioning.\nOne product, such as NGINX or Envoy, can play all three roles.'],
+  ['Fundamentals',0,'What is a service mesh, and do you need one?','A service mesh puts a proxy (a sidecar) next to every service instance and manages all of them from a control plane. Retries, timeouts, mutual TLS, traffic splitting and metrics then work the same for every service, in every language, without code changes.\nYou need one when you have many services in several languages and keep rebuilding that plumbing. With a handful of services, a shared client library and a good load balancer are simpler and cheaper to run.'],
+  ['Fundamentals',0,'How do you move from a monolith to microservices without a big rewrite?','Use the strangler pattern. Put a router or gateway in front of the monolith, build the new service for one route, and switch that route over, ideally behind a feature flag so you can switch back. Repeat until the monolith serves nothing.\nStart with a part that changes often and has clear boundaries, give the new service its own data, and sync data both ways only for as long as both sides need it.'],
   ['Databases',1,'SQL or NoSQL: how do you choose?','Relational databases give schemas, joins, ACID transactions and flexible queries, and scale out with some effort through replicas and sharding. NoSQL stores (key value, document, wide column, graph) trade some of that for built-in partitioning and huge scale on known access patterns.\nChoose from your access patterns and consistency needs: money and rich relationships lean SQL, massive simple lookups lean NoSQL.'],
   ['Databases',1,'What is sharding, and how do you pick a shard key?','Sharding splits rows across independent databases by a key. A good key has many distinct values, spreads load evenly, and keeps most queries on one shard, such as user_id in a user centric app.\nBad keys concentrate load: a timestamp sends every new write to the newest shard, and country makes a few shards huge. Resharding is painful, so start with many logical shards mapped onto fewer machines, or use consistent hashing.'],
   ['Databases',1,'Replication: leader-follower, multi-leader or leaderless?','Leader-follower sends all writes to one leader and reads to followers; it is simple, but followers lag and failover must be handled. Multi-leader accepts writes in several regions and must resolve conflicts. Leaderless systems such as Cassandra write to and read from quorums of replicas; they stay available but need conflict handling.\nSynchronous replication protects data at the cost of latency; asynchronous is fast but can lose the latest writes on failover.'],
@@ -1837,6 +1886,13 @@ mod('glossary',function(){
   ['Event sourcing','Architecture','Storing every change as an event in an append only log and rebuilding current state by replaying it, often from a snapshot.','events'],
   ['CQRS','Architecture','Command Query Responsibility Segregation: separate models for changing data and for reading it, so each can be shaped and scaled on its own.','events'],
   ['Materialized view','Architecture','A precomputed query result stored and kept up to date as the data changes, so reads are fast. CQRS read models are materialized views.','events'],
+  ['Monolith','Architecture','One deployable unit holding the whole application: simple to build and run, harder when many teams must ship parts of it on their own.','services'],
+  ['Microservices','Architecture','Small services that each own one business area and its data and are deployed independently, at the cost of network calls and more to operate.','services'],
+  ['Service discovery','Architecture','A registry of which healthy instances of each service are running, so callers find them by name instead of hard coded addresses.','services'],
+  ['Sidecar','Architecture','A helper process, usually a proxy, deployed next to each service instance to add retries, mutual TLS and metrics without code changes.','services'],
+  ['Service mesh','Architecture','Sidecar proxies next to every service plus a control plane that configures them, such as Istio or Linkerd.','services'],
+  ['Backend for frontend (BFF)','Architecture','A thin backend made for one client, such as the mobile app, that gathers and shapes what each screen needs in one call.','services'],
+  ['Strangler pattern','Architecture','Replacing a monolith gradually by routing one path at a time to new services until the old code serves nothing.','services'],
   ].map(function(r){return {t:r[0],c:r[1],d:r[2],l:r[3]};});
   var list=$('#gl-list'),cats=['All'],cat='All',q='';
   G.forEach(function(it){
