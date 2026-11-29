@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -634,6 +634,44 @@ mod('faults',function(){
   ['ft-timeout','ft-bulkhead','ft-shed'].forEach(function(id){$('#'+id).addEventListener('change',render);});
   render();
 });
+/* ---------- IV.8 API design ---------- */
+mod('apipage',function(){
+  var next,off,cur;
+  function reset(){next=31;off={pages:[],shown:{},dup:0,ended:false,loaded:0};cur={pages:[],shown:{},dup:0,ended:false,last:null};load();}
+  function feed(){var a=[];for(var i=next-1;i>=1;i--)a.push(i);return a;}
+  function keep(col,ids,label){
+    if(!ids.length){if(!col.ended){col.ended=true;col.pages.push({label:'',ids:[],end:true});}return;}
+    var row={label:label,ids:ids.map(function(id){var d=!!col.shown[id];if(d)col.dup++;col.shown[id]=true;return {id:id,dup:d};})};
+    col.pages.push(row);
+  }
+  function load(){
+    if(!off.ended){var f=feed(),ids=f.slice(off.loaded*5,off.loaded*5+5);if(ids.length)off.loaded++;keep(off,ids,'Page '+off.loaded);}
+    if(!cur.ended){var g=feed().filter(function(id){return cur.last===null||id<cur.last;}).slice(0,5);if(g.length)cur.last=g[g.length-1];keep(cur,g,'Page '+(cur.pages.length+1));}
+    render();
+  }
+  function list(el,col){
+    el.innerHTML=col.pages.map(function(p){
+      if(p.end)return '<li class="api-end">No more posts</li>';
+      return '<li><span class="api-pg">'+p.label+':</span> '+p.ids.map(function(x){return x.dup?'<span class="api-dup">'+x.id+'</span>':String(x.id);}).join(', ')+'</li>';
+    }).join('');
+  }
+  function render(){
+    list($('#api-offset-list'),off);list($('#api-cursor-list'),cur);
+    $('#api-offset-q').textContent=off.ended?'nothing left':'ORDER BY id DESC LIMIT 5 OFFSET '+off.loaded*5;
+    $('#api-cursor-q').textContent=cur.ended?'nothing left':(cur.last===null?'ORDER BY id DESC LIMIT 5':'WHERE id < '+cur.last+' ORDER BY id DESC LIMIT 5');
+    $('#api-offset-dup').textContent=off.dup;$('#api-cursor-dup').textContent=cur.dup;$('#api-total').textContent=next-1;
+    var note;
+    if(off.dup)note='<b>Offset showed '+off.dup+' post'+(off.dup===1?'':'s')+' twice.</b> New posts pushed every older post down, so the next page starts where the last one ended a moment ago. Cursor asks for posts older than the last one it showed, and new posts cannot move that.';
+    else if(next>31)note='New posts have arrived. Load the next page and compare the two columns.';
+    else if(off.ended)note='Both columns reached the end. Reset and let new posts arrive between pages.';
+    else note='Let two new posts arrive, then load the next page.';
+    $('#api-note').innerHTML=note;
+  }
+  $('#api-next').addEventListener('click',load);
+  $('#api-new').addEventListener('click',function(){next+=2;render();});
+  $('#api-reset').addEventListener('click',reset);
+  reset();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1001,7 +1039,8 @@ mod('quiz',function(){
     {q:'A user edits page 3 of a 40 MB file synced in 4 MB blocks. Roughly how much is uploaded?',o:['40 MB','About 4 MB','About 20 MB','Nothing until the next full sync'],a:1,w:'Only blocks whose hash changed are uploaded. A small edit usually touches one block, and content defined chunking keeps it that way even when bytes are inserted.'},
     {q:'What does adaptive bitrate streaming do?',o:['Compresses video harder on the server when traffic is high','Lets the player choose the quality of each segment from measured bandwidth','Sends every quality at once and the player discards the rest','Lowers the frame rate to save bandwidth'],a:1,w:'Each rendition is cut into short segments listed in a manifest. The player picks the next segment’s quality from its throughput and buffer, so quality drops instead of the video freezing.'},
     {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'},
-    {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'}
+    {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'},
+    {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1534,6 +1573,8 @@ mod('faq',function(){
   ['APIs and networking',0,'TCP or UDP?','TCP gives a reliable, ordered byte stream with congestion control, at the cost of a handshake and head-of-line blocking. UDP sends independent packets with no guarantees and minimal delay, which suits video calls, games and DNS.\nQUIC builds reliability on top of UDP to avoid TCP’s limits.'],
   ['APIs and networking',1,'Offset or cursor pagination?','`OFFSET n` makes the database read and discard n rows, so deep pages get slow, and new rows shift every page so items repeat or vanish.\nCursor pagination remembers the last key seen, as in `WHERE id < :cursor ORDER BY id DESC LIMIT 20`, which is fast at any depth and stable.'],
   ['APIs and networking',0,'How do you version an API?','Put the version in the path (/v1/), a header or the media type.\nPrefer additive, backward compatible changes such as new optional fields, and announce deprecations with a timeline before removing anything.'],
+  ['APIs and networking',0,'What makes a good REST API?','Plural nouns for resources (`/orders/42`), HTTP methods for actions, and status codes that tell the truth: 201 with a Location header for a create, 404 for a missing resource, 429 when the client must slow down. Errors come back in one consistent shape with a code a program can read.\nList endpoints use cursor pagination, POSTs that change state accept an idempotency key, and new fields are added without removing old ones, so existing clients keep working.'],
+  ['APIs and networking',0,'JSON or Protobuf: how should services serialize data?','JSON is readable, works in every browser and needs no schema, which makes it the usual choice for public APIs. Protobuf and Avro are binary and typed: messages are often several times smaller and faster to parse, and the schema is the contract.\nA common split is JSON at the edge and Protobuf between services. Whatever the format, readers should skip unknown fields and writers should never reuse a field number, so old and new versions keep talking.'],
   ['Security',1,'Sessions or JWTs for authentication?','A server session stores state in a database or cache and gives the browser a random ID in a cookie, which is easy to revoke.\nA JWT is a signed token that services verify without a lookup. It scales well but cannot easily be revoked before it expires, so keep it short-lived and pair it with refresh tokens. Use OAuth 2.0 and OpenID Connect for delegated login.'],
   ['Security',0,'How should passwords be stored?','Never in plain text, and never with fast hashes such as MD5 or SHA-256.\nUse a slow, salted password hashing function (Argon2id, bcrypt or scrypt) with a unique salt per user, rate limit login attempts, and offer multi-factor authentication.'],
   ['Security',0,'How do you protect data in transit and at rest?','Use TLS everywhere, including mutual TLS between internal services.\nEncrypt disks and objects with keys held in a key management service, rotate keys, grant least privilege access, and keep audit logs of who read what.']
@@ -1683,6 +1724,12 @@ mod('glossary',function(){
   ['WebSocket','Networking','A long lived, two way connection over which either side can send at any time.','f-comm'],
   ['Server-sent events','Networking','A one way stream of events from server to browser over plain HTTP.','f-comm'],
   ['Long polling','Networking','The server holds a request open until there is news, then the client asks again.','f-comm'],
+  ['API design','Networking','Choosing the resources, operations, fields and errors an API exposes. It is the contract clients build on, so it is hard to change later.','api'],
+  ['Client server','Networking','A model where clients send requests and servers own the data and answer them. Almost every system in this Casebook is built on it.','api'],
+  ['REST','Networking','An API style that names resources with URLs and acts on them with HTTP methods such as GET, POST, PUT and DELETE, usually with JSON.','api'],
+  ['GraphQL','Networking','An API style with one endpoint where the client asks for exactly the fields it needs, across resources, in one request.','api'],
+  ['gRPC','Networking','Remote procedure calls over HTTP/2 with typed contracts in Protobuf, popular between internal services.','api'],
+  ['Serialization','Networking','Turning an object into bytes to send or store, as JSON, Protobuf or Avro. Deserialization turns the bytes back into an object.','api'],
   ['Message queue','Messaging','A buffer where each message goes to one consumer and is deleted once acknowledged.','queues'],
   ['Pub/sub','Messaging','Every subscriber of a topic receives every message published to it.','queues'],
   ['Log or stream','Messaging','An ordered, durable sequence of messages that consumers read at their own offset and can replay, as in Kafka.','queues'],

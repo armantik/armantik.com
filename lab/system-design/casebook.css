@@ -572,3 +572,10 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 
 /* IV.7 to IV.16 */
 .plate .plate-lede{margin:0 0 12px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.api-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.api-col h5{margin:0 0 4px;font-size:13px;color:var(--ink)}
+.api-q{margin:0 0 8px;font-size:13px;color:var(--ink-2)}
+.api-pages{margin:0;padding-left:0;list-style:none;font-family:var(--f-mono);font-size:13px;line-height:1.7}
+.api-pg{color:var(--ink-2)}
+.api-dup{background:var(--red-wash);color:var(--red);font-weight:650;border-radius:3px;padding:0 3px}
+.api-end{color:var(--ink-2);font-style:italic}

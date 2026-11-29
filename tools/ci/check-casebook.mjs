@@ -71,6 +71,31 @@ SECTIONS.push({
   },
 });
 
+/* IV.8 API design: offset and cursor pagination while new posts arrive */
+SECTIONS.push({
+  id: "api", code: "IV.8", title: "API design", level: "Basic",
+  terms: ["Client server", "API design", "REST", "GraphQL", "gRPC", "Serialization", "Deserialization", "Idempotency key"],
+  glossary: [["API design", "Networking"], ["Client server", "Networking"], ["REST", "Networking"], ["GraphQL", "Networking"], ["gRPC", "Networking"], ["Serialization", "Networking"]],
+  faq: ["What makes a good REST API?", "JSON or Protobuf: how should services serialize data?"],
+  quiz: "A client pages through a feed with OFFSET while new posts arrive", tradeoff: "Offset or cursor pagination",
+  sim: async (page, bad) => {
+    const last = async (id) => ((await page.locator(`#${id} li`).last().textContent()) || "").replace(/\s+/g, " ").trim();
+    const has = async (id, part) => { const t = await text(page, id); if (!t.includes(part)) bad(`#${id} shows "${t}", expected "${part}"`); };
+    await has("api-offset-q", "LIMIT 5 OFFSET 5");
+    await has("api-cursor-q", "WHERE id < 26");
+    await click(page, "api-new"); await click(page, "api-next");
+    const off = await last("api-offset-list"), cur = await last("api-cursor-list");
+    if (!off.endsWith("27, 26, 25, 24, 23")) bad(`offset page 2 is "${off}", expected 27, 26, 25, 24, 23`);
+    if (!cur.endsWith("25, 24, 23, 22, 21")) bad(`cursor page 2 is "${cur}", expected 25, 24, 23, 22, 21`);
+    if ((await text(page, "api-offset-dup")) !== "2") bad(`offset duplicates "${await text(page, "api-offset-dup")}", expected 2`);
+    if ((await text(page, "api-cursor-dup")) !== "0") bad(`cursor duplicates "${await text(page, "api-cursor-dup")}", expected 0`);
+    await click(page, "api-reset");
+    for (let i = 0; i < 10; i++) await click(page, "api-next");
+    for (const id of ["api-offset-list", "api-cursor-list"]) if (!(await last(id)).includes("No more posts")) bad(`#${id} does not end with "No more posts" after the last page`);
+    for (const id of ["api-offset-dup", "api-cursor-dup"]) if ((await text(page, id)) !== "0") bad(`#${id} is "${await text(page, id)}" after a reset, expected 0`);
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();

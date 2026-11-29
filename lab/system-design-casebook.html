@@ -68,6 +68,7 @@
       <li><a href="#queues" data-sheet="queues"><span class="code">IV.5</span>Queues and streams<span class="tick">✓</span></a></li>
       <li><a href="#ratelimit" data-sheet="ratelimit"><span class="code">IV.6</span>Rate limiting<span class="tick">✓</span></a></li>
       <li><a href="#faults" data-sheet="faults"><span class="code">IV.7</span>Fault tolerance<span class="tick">✓</span></a></li>
+      <li><a href="#api" data-sheet="api"><span class="code">IV.8</span>API design<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -94,7 +95,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 37 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 38 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -982,6 +983,74 @@
   </ul>
 </section>
 
+<section class="sheet" id="api">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.8</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>API design</h2>
+    <p class="sub">An API is a promise to every client you will ever have. Good ones are a little boring: predictable names, honest status codes, pages that do not shift, and requests that are safe to send twice.</p>
+  </header>
+  <p>Most system design answers start by writing down the API, because it fixes what the system has to do. Get the nouns right first (the resources), then the verbs, then the edges: errors, paging, retries and versions. Changing any of them later breaks clients you do not control.</p>
+  <dl class="terms">
+    <div><dt>Client server</dt><dd>Clients (apps, browsers, other services) send requests; servers own the data and answer them. The client knows where the server is; the server does not need to know any client in advance.</dd></div>
+    <div><dt>API design</dt><dd>Choosing the resources, operations, fields and errors that clients see. It is the contract everyone builds on, so it is the decision to get right first.</dd></div>
+    <div><dt>REST</dt><dd>Resources named by URLs, such as <code>/users/42/orders</code>, acted on with HTTP methods: GET reads, POST creates, PUT replaces, PATCH changes, DELETE removes. Plain, cacheable and understood by every tool.</dd></div>
+    <div><dt>GraphQL</dt><dd>One endpoint where the client sends a query naming exactly the fields it wants, across several resources, in one round trip. Great for varied screens; harder to cache and to protect from expensive queries.</dd></div>
+    <div><dt>gRPC</dt><dd>Remote procedure calls over HTTP/2 with contracts written in Protobuf. Fast, typed and able to stream, a common choice between internal services. Browsers need a proxy to use it.</dd></div>
+    <div><dt>Serialization</dt><dd>Turning an object in memory into bytes to send or store, as JSON, Protobuf or Avro.</dd></div>
+    <div><dt>Deserialization</dt><dd>Reading those bytes back into an object. It should skip fields it does not know, so an old reader and a new writer can still talk.</dd></div>
+    <div><dt>Idempotency key</dt><dd>A unique ID the client sends with a request that changes something. The server stores the result under that key, so a retried request gets the first result back instead of acting twice.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: two ways to page through a feed</h4>
+    <p class="plate-lede">A feed holds posts 1 to 30, newest first, five per page. Both columns have loaded page 1. Let new posts arrive between pages and compare what each kind of paging shows next.</p>
+    <div class="controls">
+      <button class="btn primary" type="button" id="api-next">Load next page</button>
+      <button class="btn" type="button" id="api-new">2 new posts arrive</button>
+      <button class="btn" type="button" id="api-reset">Reset</button>
+    </div>
+    <div class="api-cols">
+      <div class="api-col">
+        <h5>Offset</h5>
+        <p class="api-q">Next query: <code id="api-offset-q"></code></p>
+        <ol class="api-pages" id="api-offset-list"></ol>
+      </div>
+      <div class="api-col">
+        <h5>Cursor</h5>
+        <p class="api-q">Next query: <code id="api-cursor-q"></code></p>
+        <ol class="api-pages" id="api-cursor-list"></ol>
+      </div>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Offset: posts shown twice</dt><dd id="api-offset-dup">0</dd></div>
+      <div><dt>Cursor: posts shown twice</dt><dd id="api-cursor-dup">0</dd></div>
+      <div><dt>Posts in the feed</dt><dd id="api-total">30</dd></div>
+    </dl>
+    <p class="sim-note" id="api-note">Let two new posts arrive, then load the next page.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Status</th><th>Means</th><th>For example</th></tr></thead>
+    <tbody>
+      <tr><td><b>200 OK</b></td><td>It worked; here is the result</td><td>GET <code>/orders/42</code></td></tr>
+      <tr><td><b>201 Created</b></td><td>A new resource exists; its URL is in the Location header</td><td>POST <code>/orders</code></td></tr>
+      <tr><td><b>204 No Content</b></td><td>It worked and there is nothing to send back</td><td>DELETE <code>/orders/42</code></td></tr>
+      <tr><td><b>400 Bad Request</b></td><td>The request is malformed or fails validation</td><td>A required field is missing</td></tr>
+      <tr><td><b>401 Unauthorized</b></td><td>No valid credentials: who are you?</td><td>An expired token</td></tr>
+      <tr><td><b>403 Forbidden</b></td><td>Known caller, not allowed to do this</td><td>Reading another user’s order</td></tr>
+      <tr><td><b>404 Not Found</b></td><td>No such resource</td><td>GET <code>/orders/999</code></td></tr>
+      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>An idempotency key reused with a different body</td></tr>
+      <tr><td><b>429 Too Many Requests</b></td><td>Slow down; the Retry-After header says when to try again</td><td>Over the rate limit</td></tr>
+      <tr><td><b>500 Internal Server Error</b></td><td>The server failed, not the client</td><td>An unhandled exception</td></tr>
+      <tr><td><b>503 Service Unavailable</b></td><td>Temporarily unable; try again later</td><td>Overloaded or shedding load</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Write the three or four core endpoints (method, path, request, response) before you draw any boxes. They decide the data model.</li>
+    <li>Use cursor pagination for anything that grows, accept an idempotency key on every POST that moves money or sends a message, and say how a field gets added without breaking old clients.</li>
+    <li>REST for public APIs, gRPC between services, GraphQL when many screens need different shapes of the same data.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1731,6 +1800,7 @@ operations  doc_id, version, author,
       <tr><td><b>301 or 302 redirect</b></td><td>You want minimal load</td><td>You need analytics or changeable links</td></tr>
       <tr><td><b>Long polling or WebSocket</b></td><td>Occasional updates, simple infrastructure</td><td>Real time, two way, high frequency</td></tr>
       <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
+      <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
     </tbody>
   </table></div>
 </section>
