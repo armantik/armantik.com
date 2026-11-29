@@ -597,6 +597,8 @@
   </section>
 </div>
 
+<p class="aa-prob" style="margin-top:32px;margin-bottom:0"><b>Related in the Lab</b> <a href="system-design-casebook.html#cache">Caching in the System Design Casebook</a> · <a href="java-collections.html">LinkedHashMap in the Java Collections Field Guide</a></p>
+
 <aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
   <div class="aa-hf-main">
     <p class="aa-hf-label">/help</p>
@@ -659,7 +661,7 @@
     '    if (values.size() == capacity) evict();',
     '    values.put(key, value);',
     '    counts.put(key, 1);',
-    '    keysByCount.get(1).add(key);',
+    '    keysByCount.computeIfAbsent(1, c -> new LinkedHashSet<>()).add(key);',
     '    minCount = 1;',
     '}',
     '',
@@ -667,7 +669,7 @@
     '    int count = counts.get(key);',
     '    counts.put(key, count + 1);',
     '    keysByCount.get(count).remove(key);',
-    '    keysByCount.get(count + 1).add(key);',
+    '    keysByCount.computeIfAbsent(count + 1, c -> new LinkedHashSet<>()).add(key);',
     '    if (count == minCount && keysByCount.get(count).isEmpty())',
     '        minCount++;',
     '}',

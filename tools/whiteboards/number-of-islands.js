@@ -71,10 +71,10 @@ const boards = {
     b.text(28, 238, 'queue: spreads out in rings from the start', { size: 15, anchor: 'start' });
     b.text(28, 262, 'stack: runs as deep as it can first', { size: 15, anchor: 'start' });
     b.text(28, 288, 'both sink a cell when it is added, so no cell goes in twice', { size: 14, c: 'm', anchor: 'start' });
-    return b.svg('BFS with a queue, or DFS with a stack, on island A. Cell (0,0) is added first. Taking it adds its land neighbours (1,0) and (0,1). The queue takes (1,0), the oldest, next; the stack takes (0,1), the newest. Both end empty once island A is sunk. Both sink a cell when it is added, so no cell is added twice.');
+    return b.svg('BFS with a queue, or DFS with a stack, on island A. Cell (0,0) is added first. Taking it adds its land neighbors (1,0) and (0,1). The queue takes (1,0), the oldest, next; the stack takes (0,1), the newest. Both end empty once island A is sunk. Both sink a cell when it is added, so no cell is added twice.');
   },
 
-  /* union-find: every land cell starts alone, neighbours merge */
+  /* union-find: every land cell starts alone, neighbors merge */
   uf() {
     const b = board(903);
     const at = map(b, 34, 44, 44, { label: () => '' });

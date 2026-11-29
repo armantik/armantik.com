@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { ROOT, Report, startStaticServer } from "./lib.mjs";
+import { ROOT, Report, startStaticServer, browserOptions } from "./lib.mjs";
 
 /* the 98 terms Arman listed, each mapped to the Core definitions entry that must answer it */
 const TERMS = JSON.parse(fs.readFileSync(new URL("./data/system-design-terms.json", import.meta.url), "utf8"));
@@ -283,7 +283,8 @@ SECTIONS.push({
   faq: ["What is a Bloom filter, and where is it used?", "How can you count unique visitors without storing every ID?"],
   quiz: "A Bloom filter says a URL is in the set", tradeoff: "Exact count or sketch",
   boards: {
-    "sketches-bloom": ["32 bits", "apple", "0, 6 and 17", "pear", "12, 3 and 25", "plum", "bit 8", "cherry", "0.5%"],
+    "bloomadd": ["32 bits", "apple", "0, 6 and 17", "pear", "12, 3 and 25", "cherry", "plum", "bit 8", "0.5%"],
+    "bloomsize": ["10%", "4.8", "1%", "9.6", "0.1%", "14.4", "100 GB", "1.2 GB"],
     "sketches-hll": ["64 registers", "1,000", "780", "2,000", "1,699"],
   },
   sim: async (page, bad, where) => {
@@ -349,7 +350,7 @@ SECTIONS.push({
 
 /* ---------- run ---------- */
 const server = await startStaticServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch(browserOptions());
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   await context.route((url) => !url.href.startsWith(server.base), (route) => route.abort());
@@ -449,7 +450,7 @@ try {
         if (!m) { fail(where, `board "${name}" is not drawn between <!-- wb:${name} --> and <!-- /wb:${name} -->`); continue; }
         const label = (m[1].match(/aria-label="([^"]*)"/) || [])[1] || "";
         for (const part of says) if (!label.includes(part)) fail(where, `board "${name}" does not say "${part}" (its picture should carry the section's own numbers)`);
-        if ((m[1].match(/<path /g) || []).length < 10) fail(where, `board "${name}" has almost nothing drawn on it`);
+        if ((m[1].match(/<(path|text|circle) /g) || []).length < 10) fail(where, `board "${name}" has almost nothing drawn on it`);
       }
       const wb = await page.evaluate((id) => {
         const sec = document.querySelector(`section.sheet#${id}`);

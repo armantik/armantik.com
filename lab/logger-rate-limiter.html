@@ -67,9 +67,9 @@
     --muted: #5a675e;
     --line: #d6ddd8;
     --line-strong: #9caaa1;
-    --accent: #2f6fd0;
+    --accent: #2d6bcb;
     --accent-soft: #e2ebfa;
-    --cool: rgba(47, 111, 208, 0.13);
+    --cool: rgba(45, 107, 203, 0.13);
     --ok: #1a774d;
     --ok-soft: #ddf2e6;
     --bad: #c23d2b;
@@ -361,7 +361,7 @@
       <span class="sub">set of recent messages</span>
       <div class="chips" id="qs"></div>
       <p class="how" id="h-q"></p>
-      <div class="cx"><span>time <b>O(1) amortised</b></span><span>space <b>O(printed in last 10 s)</b></span></div>
+      <div class="cx"><span>time <b>O(1) amortized</b></span><span>space <b>O(printed in last 10 s)</b></span></div>
     </div>
 
     <div class="card">
@@ -383,7 +383,7 @@
         <thead><tr><th>Version</th><th>Time per call</th><th>Space</th><th>Removes old entries</th><th>Trade-off</th></tr></thead>
         <tbody>
           <tr><td>HashMap</td><td class="mono">O(1)</td><td class="mono">O(distinct messages ever)</td><td>Never</td><td>Simplest; grows forever with unique messages</td></tr>
-          <tr><td>Queue + set</td><td class="mono">O(1) amortised</td><td class="mono">O(printed in last 10 s)</td><td>One by one, on each call</td><td>Tightest memory; two structures to keep in sync</td></tr>
+          <tr><td>Queue + set</td><td class="mono">O(1) amortized</td><td class="mono">O(printed in last 10 s)</td><td>One by one, on each call</td><td>Tightest memory; two structures to keep in sync</td></tr>
           <tr><td>Two maps</td><td class="mono">O(1)</td><td class="mono">O(printed in last ~20 s)</td><td>A whole map at once, every 10 s</td><td>Bounded memory with no per-entry cleanup</td></tr>
         </tbody>
       </table>
@@ -391,6 +391,8 @@
     <p class="how">Hashing a message costs O(length of the message), which every version pays. This is a rate limiter with a limit of 1, keyed by message instead of by client.</p>
   </div>
 </div>
+
+<p class="aa-prob" style="margin-top:32px;margin-bottom:0"><b>Related in the Lab</b> <a href="rate-limiter.html">Rate Limiter, the same idea per client</a> · <a href="hit-counter.html">Hit Counter</a></p>
 
 <aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
   <div class="aa-hf-main">

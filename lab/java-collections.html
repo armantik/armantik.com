@@ -219,7 +219,7 @@
       <span><span class="big fast">O(1)</span> constant</span>
       <span><span class="big mid">O(log n)</span> logarithmic</span>
       <span><span class="big slow">O(n)</span> linear: avoid in a loop</span>
-      <span>* amortised (occasional resize)</span>
+      <span>* amortized (occasional resize)</span>
     </div>
     <div class="card tscroll"><table id="ctable"></table></div>
   </section>
@@ -229,6 +229,8 @@
     <div class="tips" id="tips"></div>
   </section>
 </div>
+
+<p class="aa-prob" style="margin-top:32px;margin-bottom:0"><b>Related in the Lab</b> <a href="lru-lfu-cache.html">LRU and LFU Cache</a> · <a href="bfs-dfs.html">BFS and DFS</a> · <a href="kth-largest.html">Kth Largest Element</a> · <a href="two-sum.html">Two Sum</a></p>
 
 <aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
   <div class="aa-hf-main">
@@ -279,7 +281,7 @@
       what: 'A doubly linked list. O(1) at both ends, but O(n) to reach any position or find a value.',
       props: ['ordered', 'allows null', 'not thread-safe', 'implements Deque too'],
       ops: [['addFirst / addLast / removeFirst / removeLast', 'O(1)'], ['get(i)', 'O(n)'], ['remove(Object) / contains', 'O(n)'], ['iterator.remove()', 'O(1)']],
-      uses: ['Rarely the best choice: ArrayDeque is faster for queues and stacks', 'When you need List and Deque behaviour in one object', 'Removing many elements while iterating'],
+      uses: ['Rarely the best choice: ArrayDeque is faster for queues and stacks', 'When you need List and Deque behavior in one object', 'Removing many elements while iterating'],
       probs: ['Design Browser History (simple version)'],
       repo: ['LRUCache.java'],
       snip: 'Deque<Integer> dq = new LinkedList<>();\ndq.addFirst(1); dq.addLast(2);\nint x = dq.removeFirst();',
@@ -376,7 +378,7 @@
       pit: '<b>Arrays.asList(int[])</b> gives a list with one element (the array). For primitives use <code>Arrays.stream(a).boxed().toList()</code>. And <code>Arrays.asList(...)</code> is fixed-size: add() throws.' },
 
     { id: 'enummap', name: 'EnumMap / EnumSet / BitSet', fam: 'special', impl: 'array-backed',
-      what: 'Specialised array-backed collections: EnumMap and EnumSet for enum keys, BitSet for a large set of small non-negative ints.',
+      what: 'Specialized array-backed collections: EnumMap and EnumSet for enum keys, BitSet for a large set of small non-negative ints.',
       props: ['very compact', 'ordered by enum / index', 'not thread-safe'],
       ops: [['get / put / contains', 'O(1)'], ['BitSet and / or / xor', 'O(n / 64)']],
       uses: ['<b>State per enum value</b>: counters per status, per direction', '<b>Sieve of Eratosthenes</b> and huge visited flags with BitSet', '<b>Bitmask sets</b> without managing longs by hand'],
