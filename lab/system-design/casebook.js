@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -794,6 +794,40 @@ mod('services',function(){
   ROUTES.forEach(function(r){$('#ms-r-'+r).addEventListener('change',strangle);});
   strangle();
 });
+/* ---------- IV.12 Batch and stream processing ---------- */
+mod('dataproc',function(){
+  var lateness=0,svg=$('#bs-chart'),W=800,H=220,X0=40,X1=780,Y0=24,Y1=170;
+  function run(late,L){
+    var counts=[0,0,0,0,0,0];
+    for(var i=0;i<120;i++){var et=0.5*i+0.25,arr=late&&i===24?27:et,w=Math.floor(et/10);if(arr<=10*(w+1)+L)counts[w]++;}
+    var total=counts.reduce(function(a,b){return a+b;},0);
+    return {counts:counts,total:total,dropped:120-total};
+  }
+  function render(){
+    var late=$('#bs-late').checked,r=run(late,lateness);
+    $('#bs-counts').textContent=r.counts.join(', ');$('#bs-stream').textContent=r.total;$('#bs-dropped').textContent=r.dropped;$('#bs-batch').textContent=120;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var bw=(X1-X0)/6;
+    function y(v){return Y1-(Y1-Y0)*v/24;}
+    S('line',{x1:X0,x2:X1,y1:y(20),y2:y(20),'class':'grid'},svg);T('text',{x:X0-6,y:y(20)+4,'text-anchor':'end','class':'anno'},svg,'20');
+    r.counts.forEach(function(c,w){
+      var x=X0+w*bw+10,short=c<20;
+      S('rect',{x:x,y:y(c),width:bw-20,height:Y1-y(c),rx:3,fill:short?'var(--red-wash)':'var(--blue-wash)',stroke:short?'var(--red)':'var(--blue)','stroke-width':1.5},svg);
+      T('text',{x:x+(bw-20)/2,y:y(c)-6,'text-anchor':'middle','font-size':12,'font-weight':650,fill:short?'var(--red)':'var(--ink)'},svg,String(c));
+      T('text',{x:x+(bw-20)/2,y:Y1+16,'text-anchor':'middle','class':'anno'},svg,(w*10)+' to '+(w*10+10)+' s');
+    });
+    S('line',{x1:X0,x2:X1,y1:Y1,y2:Y1,'class':'axis'},svg);
+    if(late)T('text',{x:X0+bw+10,y:H-6,'font-size':11,'font-weight':650,fill:r.dropped?'var(--red)':'var(--green)'},svg,r.dropped?'the click from 12.25 s arrived at 27 s, after this window closed':'the click from 12.25 s arrived at 27 s, inside the allowed lateness');
+    var note;
+    if(!late)note='Every click arrives on time, so the stream and the batch job agree. The stream has each answer right after its window ends; the batch job has nothing until the minute is over.';
+    else if(r.dropped)note='<b>The click from 12.25 s arrived at 27 s, after its window closed at 20 s.</b> The stream dropped it, so its total is 119, while the batch job counts every stored click and gets 120. Allow 10 s of lateness to keep it, at the price of waiting longer for each final count.';
+    else note='<b>The late click is counted.</b> The window from 10 to 20 s stayed open until '+(20+lateness)+' s, so the click that arrived at 27 s made it. Every window’s final count now comes '+lateness+' s later.';
+    $('#bs-note').innerHTML=note;
+  }
+  $('#bs-late').addEventListener('change',render);
+  segInit('bs-lateness',function(v){lateness=+v;render();});
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1165,7 +1199,8 @@ mod('quiz',function(){
     {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'},
     {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'},
     {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'},
-    {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'}
+    {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'},
+    {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1667,6 +1702,7 @@ mod('faq',function(){
   ['Databases',1,'How do you stop two users booking the same seat, or spending the same money twice?','Let the database arbitrate. Use a conditional update such as `UPDATE … WHERE status = \'FREE\'` and check the rows affected, optimistic locking with a version column, or `SELECT … FOR UPDATE`.\nBack it with a unique constraint as the final guard. A distributed lock alone is not enough unless writes carry a fencing token.'],
   ['Databases',0,'What are transaction isolation levels?','Read committed hides uncommitted data; repeatable read or snapshot isolation gives each transaction a stable view; serializable makes transactions behave as if run one at a time.\nWeaker levels allow anomalies such as lost updates and write skew; stronger ones cost throughput. PostgreSQL defaults to read committed, MySQL InnoDB to repeatable read.'],
   ['Databases',0,'How would you build a real time leaderboard?','Keep scores in a Redis sorted set: `ZINCRBY` updates a score and `ZREVRANGE` returns the top players in logarithmic time. Shard by game or region when one set gets too big, and persist scores in a database for durability.\nFor top K over an endless stream, such as trending hashtags, use a count-min sketch with a small heap to approximate counts in bounded memory.'],
+  ['Databases',0,'Data lake or data warehouse?','A data lake is cheap object storage full of raw data in open formats (Parquet, JSON, logs), given structure only when someone reads it. A data warehouse holds cleaned, modeled tables in a columnar database built for fast SQL over billions of rows.\nMost companies keep both: raw data lands in the lake, pipelines clean it and load the useful parts into the warehouse, which analysts and dashboards query. Table formats such as Iceberg and Delta Lake blur the line.'],
   ['Caching',0,'Where can you cache?','At every layer: the browser or app, a CDN at the edge, the API gateway, an application cache such as Redis or Memcached, and the database’s own buffer pool.\nCache as close to the user as freshness allows, and always know how each layer is invalidated.'],
   ['Caching',1,'How do you keep a cache consistent with the database?','Set TTLs as a safety net. On writes, update the database and then delete the cache key (cache-aside), or use write-through when reads must see writes immediately.\nAcross services or regions, publish change events, often captured from the database log, to invalidate copies. Then state the staleness you accept, such as up to 30 seconds.'],
   ['Caching',0,'Redis or Memcached?','Memcached is a simple, multithreaded cache of strings. Redis adds data structures (lists, sets, sorted sets, streams, geo indexes), persistence, replication, Lua scripts and pub/sub, so it doubles as a leaderboard, rate limiter or lightweight queue.\nDefault to Redis unless you only need a plain cache.'],
@@ -1677,6 +1713,7 @@ mod('faq',function(){
   ['Messaging',1,'How do you get exactly-once processing?','Networks force at-least-once delivery, so make the effect idempotent: record each processed message ID in the same transaction as the side effect and skip IDs you have already seen.\nInside Kafka, transactions can make read, process and write atomic. In practice, exactly once means at-least-once delivery plus idempotent processing.'],
   ['Messaging',0,'What is backpressure?','A way for a slow consumer to slow down producers instead of being overwhelmed: bounded queues, rejecting work with 429 or 503, or letting consumers pull at their own pace.\nWithout it, buffers grow until something runs out of memory.'],
   ['Messaging',0,'What is the outbox pattern?','Write the business change and the event describing it in the same database transaction, using an outbox table. A relay, or change data capture from the database log, publishes the event afterwards.\nIt removes the classic bug where the database commit succeeds but publishing the event fails.'],
+  ['Messaging',0,'Batch or stream processing: how do you choose?','Start from how fresh the answer must be. A daily revenue report or a monthly bill is fine an hour late, and batch is simpler, exact and easy to rerun. Fraud checks, live dashboards and alerts need answers within seconds, which means stream processing.\nMany systems do both: a stream for fast numbers that may be slightly off, and a batch job over the stored raw events that produces the exact ones later.'],
   ['Distributed systems',1,'Explain the CAP theorem.','When a network partition splits a replicated system, each side must either refuse requests it cannot answer correctly (consistency) or answer with possibly stale data (availability).\nPartitions are unavoidable, so the real choice is which to give up during one. PACELC adds that even without partitions you trade latency against consistency.'],
   ['Distributed systems',1,'What is consistent hashing, and why use it?','Keys and nodes are hashed onto the same ring, and each key belongs to the next node clockwise. Adding or removing a node moves only about 1/N of the keys, where hash mod N would move almost all of them.\nVirtual nodes even out the load. Dynamo, Cassandra and most sharded caches use it.'],
   ['Distributed systems',0,'How do leader election and consensus work?','Protocols such as Raft and Paxos have nodes vote; a candidate with a majority becomes leader for a term, and an entry counts as committed once a majority has stored it.\nA cluster of 2f + 1 nodes tolerates f failures, so 3 nodes survive one failure and 5 survive two. Use etcd or ZooKeeper rather than building it yourself.'],
@@ -1831,6 +1868,13 @@ mod('glossary',function(){
   ['Write-ahead log','Data','Changes appended to a log before they are applied, for crash recovery and replication.','f-data'],
   ['Change data capture','Data','Streaming a database’s changes from its log to other systems, such as caches and search indexes.','faq'],
   ['LSM tree','Data','A storage engine that buffers writes in memory and flushes sorted files: fast writes, used by Cassandra and RocksDB.','c-kv'],
+  ['Batch processing','Data','Running a job over a large, bounded set of data at once, such as all of yesterday’s orders. Exact and easy to rerun, but late.','dataproc'],
+  ['Stream processing','Data','Processing events continuously as they arrive, in time windows, so results are seconds old. Flink and Kafka Streams are examples.','dataproc'],
+  ['MapReduce','Data','A batch model where map turns records into key value pairs and reduce combines the values for each key, spread across many machines.','dataproc'],
+  ['ETL','Data','Extract, transform, load: copying data out of source systems, cleaning it and loading it into a warehouse. ELT loads first and transforms later.','dataproc'],
+  ['Data pipeline','Data','The scheduled, monitored chain of steps that moves data from where it is produced to where it is used.','dataproc'],
+  ['Data lake','Data','Cheap object storage holding raw data of every kind in open formats, structured only when it is read.','dataproc'],
+  ['Data warehouse','Data','An analytics database of cleaned tables stored by column, built for SQL that scans and adds up billions of rows.','dataproc'],
   ['Strong consistency','Distributed','Every read sees the latest completed write, as if there were only one copy.','cap'],
   ['Eventual consistency','Distributed','Replicas may disagree for a while but converge once writes stop.','cap'],
   ['CAP theorem','Distributed','During a network partition, a replicated system must choose consistency or availability.','cap'],
