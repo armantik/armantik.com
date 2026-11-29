@@ -8,7 +8,8 @@
       links at the top of a guide are the ones in content.js; every "14 case studies" matches the casebook.
    3. About you: every "twenty years of ..." gives the same number, the job title is the same in every byline
       and in the structured data, and the card page leaves out what you asked to keep off it.
-   4. Dates: a page's "Updated" date, its structured data dateModified and its sitemap lastmod are the same day. */
+   4. Dates: a page's "Updated" date, its structured data dateModified, its article:modified_time and its
+      sitemap lastmod are the same day. */
 import path from "node:path";
 import { load } from "cheerio";
 import { SITE_URL, Report, listFiles, read, exists, loadSite } from "./lib.mjs";
@@ -268,6 +269,9 @@ for (const page of pages) {
     for (const d of found) if (String(d).slice(0, 10) !== shown) r.error(page, `the byline says updated ${shown}, but the structured data says dateModified ${d}`);
   });
   if (lastmod.has(page) && lastmod.get(page) !== shown) r.error(page, `the byline says updated ${shown}, but sitemap.xml says lastmod ${lastmod.get(page)}`);
+  /* the date link previews show */
+  const meta = $('meta[property="article:modified_time"]').attr("content");
+  if (meta && meta.slice(0, 10) !== shown) r.error(page, `the byline says updated ${shown}, but <meta property="article:modified_time"> says ${meta}`);
 }
 if (dated) r.note(`Dates: ${dated} pages with an "Updated" byline.`);
 

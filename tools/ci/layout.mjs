@@ -27,6 +27,7 @@ const FADED_ON_PURPOSE = [
   ".coord",      /* the small "row,column" labels on the grid cells (Number of Islands, Word Search) */
   ".chip.past",  /* intervals already merged (Merge Intervals) */
   ".box.done",   /* numbers already looked at (Two Sum) */
+  ".dp-skip",    /* stages a query never reaches (System Design Casebook, IV.16 Database performance) */
 ];
 
 /* the web fonts load, so text is measured as visitors see it; every other outside request is blocked */

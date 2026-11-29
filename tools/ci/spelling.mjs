@@ -27,6 +27,7 @@ const settings = {
     "/\\b[\\w.+-]+@[\\w-]+\\.[\\w.]+/g", /* email-like text */
     "/`[^`]*`/g",                    /* `code` in content.js and the Java guide */
     "/\\b[0-9a-f]{7,}\\b/gi",        /* hashes */
+    "/\\b[a-z]*\\d[a-z\\d]*\\b/gi",     /* codes that mix letters and digits, like the short code zn9edcu */
   ],
 };
 
