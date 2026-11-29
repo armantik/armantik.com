@@ -2,7 +2,7 @@
    A white board with marker colors in light mode, a dark glass board with bright markers in dark mode.
    The drawings are inline SVG from tools/whiteboards.js; the text is HTML in the Kalam handwriting font
    (each page adds family=Kalam:wght@400;700 to its Google Fonts link).
-   Markup: <div class="wb-grid"><article class="wb"><h3>..</h3><p class="wb-mem">..</p>
+   Markup: <div class="wb-grid"><article class="wb"><h3>..</h3> (or <h4> under a page's own h3)<p class="wb-mem">..</p>
    <!-- wb:name --><!-- /wb:name --><ol class="wb-steps">..</ol><p class="wb-catch">..</p></article></div> */
 
 /* The section around the boards. The heading classes use the page's own tokens (--display, --mono, --muted,
@@ -43,8 +43,8 @@
   box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
 }
 
-.wb h3 { margin: 0; font: 700 25px/1.15 "Kalam", "Comic Sans MS", cursive; color: var(--wb-b); display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; letter-spacing: normal; text-transform: none; }
-.wb h3 small { font: 400 15px/1.2 "Kalam", "Comic Sans MS", cursive; color: var(--wb-m); }
+.wb h3, .wb h4 { margin: 0; font: 700 25px/1.15 "Kalam", "Comic Sans MS", cursive; color: var(--wb-b); display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; letter-spacing: normal; text-transform: none; }
+.wb :is(h3, h4) small { font: 400 15px/1.2 "Kalam", "Comic Sans MS", cursive; color: var(--wb-m); }
 .wb p { margin: 0; color: inherit; font: inherit; max-width: none; }
 .wb b { font-weight: 700; }
 .wb-draw { display: block; width: 100%; height: auto; overflow: visible; max-width: none; }
@@ -68,7 +68,7 @@
 .wb-mini figcaption { font: 700 15px/1.2 "Kalam", "Comic Sans MS", cursive; color: var(--wb-b); }
 @media (max-width: 480px) {
   .wb { padding: 12px 12px 10px; font-size: 17px; border-width: 5px 5px 9px; }
-  .wb h3 { font-size: 23px; }
+  .wb h3, .wb h4 { font-size: 23px; }
   .wb-draw { width: calc(100% + 16px); margin: 0 -8px; }
   .wb.wb-mini { padding: 6px 8px 4px; }
   .wb-mini .wb-draw { width: 100%; margin: 0; }

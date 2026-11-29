@@ -193,7 +193,7 @@
 <div class="wrap">
   <header>
     <h1>Hit Counter Visualizer</h1>
-    <p class="lede"><code>HitCounterQueue</code> and <code>HitCounterBuckets</code> receive the same hits. To keep it watchable the window here is <span class="rule">WINDOW = 12 s</span>; the Java classes use 300 s, with exactly the same code.</p>
+    <p class="lede">Two counters receive the same hits. To keep it watchable the window here is <span class="rule">WINDOW = 12 s</span>; the problem asks for 300 s, and the code is exactly the same.</p>
   </header>
 
   <section class="pb" id="problem" aria-labelledby="pb-h">
@@ -320,7 +320,7 @@
       </div>
       <div class="chips" id="q-chips"></div>
       <p class="how" id="q-how"></p>
-      <div class="cx"><span>hit <b>O(1)</b></span><span>getHits <b>O(1) amortised</b></span><span>space <b>O(hits in window)</b>, grows with traffic</span></div>
+      <div class="cx"><span>hit <b>O(1)</b></span><span>getHits <b>O(1) amortized</b></span><span>space <b>O(hits in window)</b>, grows with traffic</span></div>
     </div>
 
     <div class="card">
@@ -348,7 +348,7 @@
       <table>
         <thead><tr><th>Algorithm</th><th>hit()</th><th>getHits()</th><th>Space</th><th>Precision</th><th>Best for</th></tr></thead>
         <tbody>
-          <tr><td>Queue of timestamps</td><td class="mono">O(1)</td><td class="mono">O(1) amortised</td><td class="mono">O(hits in window)</td><td>Exact timestamps</td><td>Low traffic</td></tr>
+          <tr><td>Queue of timestamps</td><td class="mono">O(1)</td><td class="mono">O(1) amortized</td><td class="mono">O(hits in window)</td><td>Exact timestamps</td><td>Low traffic</td></tr>
           <tr><td>Circle of buckets</td><td class="mono">O(1)</td><td class="mono">O(WINDOW)</td><td class="mono">O(WINDOW)</td><td>1-second buckets</td><td>High traffic, the usual follow-up answer</td></tr>
         </tbody>
       </table>
@@ -356,6 +356,8 @@
     <p class="how"><b>Versus a rate limiter:</b> a hit counter only records and reports; it never rejects anything. Add <code>if (getHits(now) &lt; limit) hit(now)</code> as one locked step and the queue version becomes <code>SlidingWindowLogRateLimiter</code>.</p>
   </div>
 </div>
+
+<p class="aa-prob" style="margin-top:32px;margin-bottom:0"><b>Related in the Lab</b> <a href="rate-limiter.html">Rate Limiter, a counter that also rejects</a> · <a href="logger-rate-limiter.html">Logger Rate Limiter</a></p>
 
 <aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
   <div class="aa-hf-main">

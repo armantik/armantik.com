@@ -89,6 +89,10 @@ export function dashInProse(text) {
   return null;
 }
 
+/* Browser launch options: CHROME_PATH runs the checks with a Chrome you already have instead of the one
+   Playwright downloads (handy on a computer where "npx playwright install" is not possible). */
+export const browserOptions = () => (process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+
 /* Collects findings, prints them, adds GitHub annotations and a job summary, and sets the exit code. */
 export class Report {
   constructor(title) { this.title = title; this.errors = []; this.warnings = []; this.notes = []; }

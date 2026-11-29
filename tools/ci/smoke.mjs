@@ -5,7 +5,7 @@
    External requests (fonts) are blocked so the run is fast and does not depend on other sites. */
 import path from "node:path";
 import { chromium } from "playwright";
-import { ROOT, Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE, startStaticServer } from "./lib.mjs";
+import { ROOT, Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE, startStaticServer, browserOptions } from "./lib.mjs";
 
 const r = new Report("Browser smoke test");
 const server = await startStaticServer();
@@ -17,7 +17,7 @@ const phoneRe = phone ? phonePattern(phone) : null;
 const idsByPage = new Map();
 const anchorLinks = [];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(browserOptions());
 try {
   for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
