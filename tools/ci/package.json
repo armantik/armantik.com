@@ -9,7 +9,8 @@
     "bank": "node check-bank.mjs",
     "html": "node html.mjs",
     "smoke": "node smoke.mjs",
-    "all": "node check-site.mjs && node check-guide.mjs && node check-bank.mjs && node html.mjs && node smoke.mjs"
+    "all": "node check-site.mjs && node check-guide.mjs && node check-bank.mjs && node html.mjs && node smoke.mjs && node check-casebook.mjs",
+    "casebook": "node check-casebook.mjs"
   },
   "devDependencies": {
     "cheerio": "1.2.0",
