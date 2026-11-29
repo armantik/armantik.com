@@ -43,7 +43,7 @@ armantik.com/
 ├── tools/
 │   ├── prerender.js           writes the lists from content.js into the HTML (see "After you edit content.js")
 │   ├── icons.js, icons.json   the hand-drawn icons
-│   ├── whiteboards.js         the whiteboard drawings in the Rate Limiter guide
+│   ├── whiteboards.js         redraws the whiteboards on the Lab guides; one file per page in tools/whiteboards/
 │   └── logo.py                draws the logo and the mark (see Logo and mark below)
 ├── CNAME                      tells GitHub Pages to serve this repo at armantik.com
 ├── .nojekyll                  tells GitHub Pages to serve files as they are (keep it)
@@ -120,7 +120,9 @@ To use an icon somewhere new, copy its SVG from `tools/icons.json` and wrap it, 
 
 ### Whiteboard drawings
 
-The Rate Limiter guide has an "On the whiteboard" section: one hand-drawn board per limiter, walking through the same boundary burst as the problem above it. The drawings are inline SVG made with rough.js by `tools/whiteboards.js`, which writes each one between `<!-- wb:fixed -->` and `<!-- /wb:fixed -->` (and `log`, `counter`, `bucket`) in `lab/rate-limiter.html`. To change a drawing: `npm install roughjs`, edit its shapes in `tools/whiteboards.js`, and run `node tools/whiteboards.js`. The heading, "Remembers", steps and "The catch" under each drawing are plain HTML in the page, in the Kalam handwriting font. The marker colors are CSS variables on `.wb` (`--wb-k`, `--wb-b`, `--wb-g`, `--wb-r` and so on), with a white board in light mode and a dark glass board in dark mode.
+Some Lab guides have a "Let's draw it by hand" section: hand-drawn boards that explain how each approach works, the way you would sketch it in an interview. Each board is an `<article class="wb">` with a heading, what the approach remembers, a drawing, a few handwritten steps and "The catch". The boards are styled in `assets/whiteboard.css` (a white board in light mode, a dark glass board in dark mode), and their text uses the Kalam handwriting font, so a page with boards links `assets/whiteboard.css` and adds `family=Kalam:wght@400;700` to its Google Fonts link.
+
+The drawings are inline SVG made with rough.js. `tools/whiteboards/kit.js` has the drawing pieces (arrows, boxes, array cells, tables, nodes and edges, grids, timelines, database cylinders, dots and crosses), and each page has its own file in `tools/whiteboards/` (for example `rate-limiter.js`) that says which page it draws on and what each board shows. The runner writes each drawing between `<!-- wb:NAME -->` and `<!-- /wb:NAME -->` in that page. To change or add a board: `npm install roughjs`, edit the page's file in `tools/whiteboards/`, and run `node tools/whiteboards.js` (every page) or `node tools/whiteboards.js rate-limiter` (one page). Everything else on a board is plain HTML in the page. Keep the numbers on a board the same as the page's own example, and check them against the page's code.
 
 ### Logo and mark
 
