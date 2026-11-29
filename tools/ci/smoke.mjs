@@ -5,10 +5,10 @@
    External requests (fonts) are blocked so the run is fast and does not depend on other sites. */
 import path from "node:path";
 import { chromium } from "playwright";
-import { Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE, startServer, browserOptions } from "./lib.mjs";
+import { ROOT, Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE, startStaticServer, browserOptions } from "./lib.mjs";
 
 const r = new Report("Browser smoke test");
-const server = await startServer();
+const server = await startStaticServer();
 const BASE = server.base;
 
 const pages = listFiles([".html"]);
@@ -116,7 +116,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  await server.close();
 }
 
 /* links to #anchors point at something that exists once the page has rendered */

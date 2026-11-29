@@ -30,6 +30,7 @@ armantik.com/
 │   ├── style.css              shared look; change a color once and every page follows
 │   ├── site.js                builds the lists from content.js (no need to edit)
 │   ├── theme.js               the light and dark switch (no need to edit)
+│   ├── help-foot.css          the "How can I help?" band with your contact ways, at the bottom of the Lab, Writing and Lab guides
 │   ├── icons/                 hand-drawn icons as separate SVG files (for print, slides and posts)
 │   ├── og-image.png           the 1200x630 image shown when a page is shared on LinkedIn, Slack and the like
 │   ├── logo.svg, logo-dark.svg  the Arman✓ logo with fixed colors, for slides and print
@@ -42,7 +43,7 @@ armantik.com/
 ├── tools/
 │   ├── prerender.js           writes the lists from content.js into the HTML (see "After you edit content.js")
 │   ├── icons.js, icons.json   the hand-drawn icons
-│   ├── whiteboards.js         the whiteboard drawings in the Rate Limiter guide
+│   ├── whiteboards.js         redraws the whiteboards on the Lab guides; one file per page in tools/whiteboards/
 │   └── logo.py                draws the logo and the mark (see Logo and mark below)
 ├── CNAME                      tells GitHub Pages to serve this repo at armantik.com
 ├── .nojekyll                  tells GitHub Pages to serve files as they are (keep it)
@@ -102,6 +103,15 @@ Write the phone number with country code and no spaces. Set `emailBytes` or `C` 
 
 Each page in `help/` has the same four parts: a one line summary, a "How I can help" paragraph with a short list, "The plan" (a numbered step diagram) and "Interested?" with the contact buttons. To change a step in the plan, edit its `<li>` inside `<ol class="plan">`: `s` is the step name, `d` what happens, `w` how long or when. Three to five steps fit best. `show.help: false` in `content.js` hides the links to these pages in the menus, on the home page and on the card.
 
+### The How can I help footer
+
+At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band. On the left: "Hard to understand?" and "Interview soon?", each with a tick. On the right: "Write to me" with the same contact ways as Let's talk on the home page (your email as an image, copy email, email me, LinkedIn, Medium), then Interview prep (with a tick) and All the ways I help. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
+
+- **Where it sits:** on site pages just above `<footer class="site-foot">`; on Lab guides after the guide. The Lab guides now load `content.js` and `assets/site.js` at the bottom, so Email me and Copy email work there too, and the two help links follow `show.help` everywhere.
+- **The System Design Casebook pages** add `aa-pad` to the class, like their bar on top.
+- **To change the words**, edit them in every page that has `id="help-foot"` (search for it). To add the band to a new page, link `assets/help-foot.css`, copy the `<aside class="aa-helpfoot">` block from a page of the same kind, and make sure the page loads `content.js` and `assets/site.js`.
+- The home page, the How I help pages and the card leave it out on purpose: each already ends with a way to reach you.
+
 ### Hand-drawn icons
 
 Every page uses the same marker style icons, drawn with rough.js: one per section in the left rail, a large one above the title of each inner page, and smaller ones on the Lab cards, the How I help tiles and rows, and the buttons. They are inline SVG, so their lines take the text color (dark on light, light on dark) and the scribble fill is petrol (styles: `.ico`, `.sec-ico`, `.page-ico` in `assets/style.css`). The Lab track icons on the home page and the Lab page come from `<template id="ico-...">` blocks near the bottom of those pages. All icons are shown on `/brand/`.
@@ -110,7 +120,9 @@ To use an icon somewhere new, copy its SVG from `tools/icons.json` and wrap it, 
 
 ### Whiteboard drawings
 
-The Rate Limiter guide has an "On the whiteboard" section: one hand-drawn board per limiter, walking through the same boundary burst as the problem above it. The drawings are inline SVG made with rough.js by `tools/whiteboards.js`, which writes each one between `<!-- wb:fixed -->` and `<!-- /wb:fixed -->` (and `log`, `counter`, `bucket`) in `lab/rate-limiter.html`. To change a drawing: `npm install roughjs`, edit its shapes in `tools/whiteboards.js`, and run `node tools/whiteboards.js`. The heading, "Remembers", steps and "The catch" under each drawing are plain HTML in the page, in the Kalam handwriting font. The marker colors are CSS variables on `.wb` (`--wb-k`, `--wb-b`, `--wb-g`, `--wb-r` and so on), with a white board in light mode and a dark glass board in dark mode.
+Some Lab guides have a "Let's draw it by hand" section: hand-drawn boards that explain how each approach works, the way you would sketch it in an interview. Each board is an `<article class="wb">` with a heading, what the approach remembers, a drawing, a few handwritten steps and "The catch". The boards are styled in `assets/whiteboard.css` (a white board in light mode, a dark glass board in dark mode), and their text uses the Kalam handwriting font, so a page with boards links `assets/whiteboard.css` and adds `family=Kalam:wght@400;700` to its Google Fonts link.
+
+The drawings are inline SVG made with rough.js. `tools/whiteboards/kit.js` has the drawing pieces (arrows, boxes, array cells, tables, nodes and edges, grids, timelines, database cylinders, dots and crosses), and each page has its own file in `tools/whiteboards/` (for example `rate-limiter.js`) that says which page it draws on and what each board shows. The runner writes each drawing between `<!-- wb:NAME -->` and `<!-- /wb:NAME -->` in that page. To change or add a board: `npm install roughjs`, edit the page's file in `tools/whiteboards/`, and run `node tools/whiteboards.js` (every page) or `node tools/whiteboards.js rate-limiter` (one page). Everything else on a board is plain HTML in the page. Keep the numbers on a board the same as the page's own example, and check them against the page's code.
 
 ### Logo and mark
 
@@ -133,7 +145,7 @@ Add a block to `talks: [` in `content.js` (title, date, event, href, summary). T
      { site: "NeetCode", href: "https://neetcode.io/problems/climbing-stairs" }
    ]
    ```
-3. Optional: copy three things from the top of any existing guide so the new one matches: the `<script src="../assets/theme.js">` line, the `<style>` block that starts with `/* armantik.com bar`, and the `<nav class="aa-labbar">` line (plus the `<p class="aa-prob">` line for an algorithm). System design guides should not link to other sites.
+3. Optional: copy three things from the top of any existing guide so the new one matches: the `<script src="../assets/theme.js">` line, the `<style>` block that starts with `/* armantik.com bar`, and the `<nav class="aa-labbar">` line (plus the `<p class="aa-prob">` line for an algorithm). For the "How can I help?" band at the end, also copy the `assets/help-foot.css` link and the `<aside class="aa-helpfoot">` block, and add the `content.js` and `assets/site.js` lines before `</body>` (see "The How can I help footer"). System design guides should not link to other sites.
 4. For an algorithm, start the page with the problem, step by step. Add `<link rel="stylesheet" href="../assets/problem.css">` under the `theme.js` line, then copy the `<section class="pb" id="problem">` block and the `<h2 class="pb-solve-h" id="solve">` line that follows it from any algorithm guide (for example `lab/two-sum.html`), right after the guide's `</header>`. Fill in the six steps in your own words, with your own example: what you get, what you return, the rules, try it by hand, edge cases to check, and the question behind the solutions. The section takes its colors from the guide, in light and dark. Small drawings are available: `pb-cells` for an array or a grid (classes `on`, `hl`, `w`), `pb-line` for ranges on a number line, `pb-table` for a short table of calls.
 
 ### The System Design Casebook and its case study pages
@@ -223,6 +235,7 @@ Every pull request, every push to `main` or a version branch (`v6`, `v7`, ...), 
 | Spelling | a word in the text people read (pages, titles, descriptions, alt text, `content.js`, the Java guide's questions and answers; not code) is not in the American English, software or company dictionaries, or in `tools/ci/words.txt`; or a name with inner capitals like GitHub also appears as "Github" |
 | HTML validation | the markup is broken: unclosed or misnested elements, duplicate ids, invalid attributes, images without alt text. Accessibility details are listed as warnings |
 | Browser smoke test | a page throws a JavaScript error, a local file fails to load, a page is wider than a 390px phone, a link points to a missing `#anchor`, the theme switch does nothing, or the Java guide does not render, filter and open all its questions |
+| System Design Casebook | a building block section (IV.7 on) lacks its structure, rail link, term definitions, glossary entries or Review additions; a simulator shows the wrong result for fixed inputs; the hero's topic count differs from the rail; a count word that would drift is back; the casebook CSS uses a color outside the theme's variables; or a JavaScript error happens while it clicks through the simulators |
 | Layout and contrast | in the light or the dark theme, at 390px, 768px or 1280px wide, with the real fonts: text overlaps other text or an icon, image or button; text is cut off by the box it sits in; text, an image or a control sticks out past the edge of the screen (code blocks and tables that scroll sideways are fine); text is fainter than WCAG AA allows against its background (4.5 to 1, or 3 to 1 for large text); or the page did not switch to the theme asked for |
 | Outside links | a link to another site is gone (404 or 410), the site no longer exists, or it keeps answering with a server error. Runs as its own job, also every Monday morning. Sites that refuse automated visitors (LinkedIn) are listed as warnings to open by hand |
 
@@ -240,7 +253,7 @@ Run them on your computer before pushing:
 cd tools/ci
 npm ci
 npx playwright install chromium   # once
-npm run all                       # or one at a time: static, facts, guide, bank, spelling, html, smoke, layout, links
+npm run all                       # or one at a time: static, facts, guide, bank, spelling, html, smoke, casebook, layout, links
 SCREENSHOTS=screenshots npm run layout   # also saves the pictures, in tools/ci/screenshots/
 ```
 

@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches","dbperf":"dbperf"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -573,6 +573,397 @@ mod('tokenbucket',function(){
   build();renderStrip();draw();setInterval(draw,100);
 });
 
+/* ---------- IV.7 Fault tolerance ---------- */
+mod('faults',function(){
+  /* the model is pinned by the Casebook check: 100 ms ticks, 30 s of arrivals, 60 s run, 40 threads */
+  function sim(o){
+    var POOL=40,BH=10,QCAP=20,ARR=300,END=600;
+    var raw=Math.ceil(o.latencyMs/100),dep=o.timeout?Math.min(raw,10):raw,fails=o.timeout&&raw>10;
+    var run=[],q=[],peak=0,busy=[],wait=[],st={b:{n:0,ok:0,lat:[]},c:{n:0,ok:0,lat:[]}};
+    function runningC(){var k=0;for(var i=0;i<run.length;i++)if(run[i].r==='c')k++;return k;}
+    for(var t=0;t<END;t++){
+      for(var i=0;i<run.length;i++){var j=run[i];if(j.end<=t){run.splice(i,1);i--;var l=(j.end-j.a)*100;st[j.r].lat.push(l);if(j.r==='b'?l<=1000:j.ok)st[j.r].ok++;}}
+      if(t<ARR)['b','b','c','c'].forEach(function(r){st[r].n++;
+        if(o.shed&&q.length>=QCAP){st[r].lat.push(0);return;}
+        if(r==='c'&&o.bulkhead&&runningC()>=BH){st[r].lat.push(0);return;}
+        q.push({a:t,r:r});});
+      while(q.length&&run.length<POOL){var x=q.shift();
+        if(x.r==='c'&&o.bulkhead&&runningC()>=BH){st.c.lat.push((t-x.a)*100);continue;}
+        run.push({a:x.a,r:x.r,end:t+(x.r==='b'?1:1+dep),ok:x.r==='b'||!fails});}
+      if(q.length>peak)peak=q.length;
+      busy.push(run.length);wait.push(q.length);
+    }
+    run.concat(q).forEach(function(j){st[j.r].lat.push((END-j.a)*100);});
+    var L=st.b.lat.slice().sort(function(a,b){return a-b;});
+    return {browseOk:Math.round(1000*st.b.ok/st.b.n)/10,checkoutOk:Math.round(1000*st.c.ok/st.c.n)/10,peakQueue:peak,browseP99:L[Math.ceil(0.99*L.length)-1],busy:busy,wait:wait};
+  }
+  var lat=100,svg=$('#ft-chart'),W=800,H=230,X0=56,X1=780,Y0=24,Y1=190;
+  function x(t){return X0+(X1-X0)*t/600;}
+  function draw(r){
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var wmax=Math.max(40,Math.max.apply(null,r.wait));
+    function yb(v){return Y1-(Y1-Y0)*v/40;}
+    function yw(v){return Y1-(Y1-Y0)*v/wmax;}
+    S('rect',{x:x(0),y:Y0,width:x(300)-x(0),height:Y1-Y0,fill:'var(--blue-wash)','fill-opacity':0.55},svg);
+    T('text',{x:x(150),y:Y0+14,'text-anchor':'middle','class':'anno'},svg,'requests arriving');
+    S('line',{x1:X0,x2:X1,y1:yb(40),y2:yb(40),stroke:'var(--amber)','stroke-width':1.5,'stroke-dasharray':'6 4'},svg);
+    T('text',{x:X1,y:yb(40)-5,'text-anchor':'end','font-size':11,'font-weight':650,fill:'var(--amber)'},svg,'40 threads');
+    var pw='',pb='';
+    for(var t=0;t<600;t++){pw+=(t?' L':'M')+x(t)+' '+yw(r.wait[t]);pb+=(t?' L':'M')+x(t)+' '+yb(r.busy[t]);}
+    S('path',{d:pw,fill:'none',stroke:'var(--red)','stroke-width':2},svg);
+    S('path',{d:pb,fill:'none',stroke:'var(--blue)','stroke-width':2.2},svg);
+    S('line',{x1:X0,x2:X1,y1:Y1,y2:Y1,'class':'axis'},svg);
+    for(var s=0;s<=60;s+=10)T('text',{x:x(s*10),y:Y1+16,'text-anchor':'middle','class':'anno'},svg,s+' s');
+    T('text',{x:X0,y:H-4,'font-size':11,'font-weight':650,fill:'var(--blue)'},svg,'busy threads');
+    T('text',{x:X0+110,y:H-4,'font-size':11,'font-weight':650,fill:'var(--red)'},svg,'waiting requests (up to '+nf.format(wmax)+')');
+  }
+  function render(){
+    var o={latencyMs:lat,timeout:$('#ft-timeout').checked,bulkhead:$('#ft-bulkhead').checked,shed:$('#ft-shed').checked};
+    var r=sim(o);
+    $('#ft-browse').textContent=r.browseOk+'%';$('#ft-checkout').textContent=r.checkoutOk+'%';
+    $('#ft-queue').textContent=nf.format(r.peakQueue);$('#ft-p99').textContent=fmtMs(r.browseP99);
+    var note;
+    if(r.browseOk===100&&r.checkoutOk===100)note='Every request is served: there are enough threads for the time each checkout holds one. Pick a slower provider.';
+    else if(r.browseOk===100)note='<b>The failure is contained.</b> Browse stays fast and only checkout suffers, which is the best anyone can do while the provider is slow.'+(o.timeout?' The timeout turns a long wait into a quick error after 1 s.':'')+(o.bulkhead?' The bulkhead caps checkout at 10 threads and leaves 30 for everything else.':'');
+    else if(o.shed&&r.peakQueue<=20)note='Shedding keeps the queue short, so the requests it accepts wait less, but the threads are still stuck on checkout. Shedding works best together with a timeout or a bulkhead.';
+    else note='<b>Browse is failing although it never calls the provider.</b> Checkout holds every thread while it waits, so browse requests queue behind it. Try a timeout or a bulkhead.';
+    $('#ft-note').innerHTML=note;
+    draw(r);
+  }
+  segInit('ft-lat',function(v){lat=+v;render();});
+  ['ft-timeout','ft-bulkhead','ft-shed'].forEach(function(id){$('#'+id).addEventListener('change',render);});
+  render();
+});
+/* ---------- IV.8 API design ---------- */
+mod('apipage',function(){
+  var next,off,cur;
+  function reset(){next=31;off={pages:[],shown:{},dup:0,ended:false,loaded:0};cur={pages:[],shown:{},dup:0,ended:false,last:null};load();}
+  function feed(){var a=[];for(var i=next-1;i>=1;i--)a.push(i);return a;}
+  function keep(col,ids,label){
+    if(!ids.length){if(!col.ended){col.ended=true;col.pages.push({label:'',ids:[],end:true});}return;}
+    var row={label:label,ids:ids.map(function(id){var d=!!col.shown[id];if(d)col.dup++;col.shown[id]=true;return {id:id,dup:d};})};
+    col.pages.push(row);
+  }
+  function load(){
+    if(!off.ended){var f=feed(),ids=f.slice(off.loaded*5,off.loaded*5+5);if(ids.length)off.loaded++;keep(off,ids,'Page '+off.loaded);}
+    if(!cur.ended){var g=feed().filter(function(id){return cur.last===null||id<cur.last;}).slice(0,5);if(g.length)cur.last=g[g.length-1];keep(cur,g,'Page '+(cur.pages.length+1));}
+    render();
+  }
+  function list(el,col){
+    el.innerHTML=col.pages.map(function(p){
+      if(p.end)return '<li class="api-end">No more posts</li>';
+      return '<li><span class="api-pg">'+p.label+':</span> '+p.ids.map(function(x){return x.dup?'<span class="api-dup">'+x.id+'</span>':String(x.id);}).join(', ')+'</li>';
+    }).join('');
+  }
+  function render(){
+    list($('#api-offset-list'),off);list($('#api-cursor-list'),cur);
+    $('#api-offset-q').textContent=off.ended?'nothing left':'ORDER BY id DESC LIMIT 5 OFFSET '+off.loaded*5;
+    $('#api-cursor-q').textContent=cur.ended?'nothing left':(cur.last===null?'ORDER BY id DESC LIMIT 5':'WHERE id < '+cur.last+' ORDER BY id DESC LIMIT 5');
+    $('#api-offset-dup').textContent=off.dup;$('#api-cursor-dup').textContent=cur.dup;$('#api-total').textContent=next-1;
+    var note;
+    if(off.dup)note='<b>Offset showed '+off.dup+' post'+(off.dup===1?'':'s')+' twice.</b> New posts pushed every older post down, so the next page starts where the last one ended a moment ago. Cursor asks for posts older than the last one it showed, and new posts cannot move that.';
+    else if(next>31)note='New posts have arrived. Load the next page and compare the two columns.';
+    else if(off.ended)note='Both columns reached the end. Reset and let new posts arrive between pages.';
+    else note='Let two new posts arrive, then load the next page.';
+    $('#api-note').innerHTML=note;
+  }
+  $('#api-next').addEventListener('click',load);
+  $('#api-new').addEventListener('click',function(){next+=2;render();});
+  $('#api-reset').addEventListener('click',reset);
+  reset();
+});
+/* ---------- IV.9 Observability ---------- */
+mod('observe',function(){
+  var TRACE='4bf92f3577b34da6',sel='gateway',showAll=false;
+  function spans(slow){var d=slow?800:0;return [
+    {n:'gateway',s:0,d:260+d,msg:function(x){return 'POST /checkout 200 in '+fmtMs(x.d);}},
+    {n:'orders',s:15,d:235+d,msg:function(){return 'order 7731 created with 2 items';}},
+    {n:'payments',s:60,d:130+d,msg:function(x){return 'card charged, provider answered in '+fmtMs(x.d);}},
+    {n:'inventory',s:195+d,d:45,msg:function(){return '2 items reserved';}},
+    {n:'notifications',s:255+d,d:50,async:true,msg:function(){return 'receipt email queued';}}];}
+  var svg=$('#ob-trace'),W=800,ROW=34,X0=130,X1=780,Y0=26;
+  function line(x){return x.n+' trace='+TRACE+' '+x.msg(x);}
+  function render(){
+    var slow=$('#ob-slow').checked,sp=spans(slow),total=sp[0].d,end=Math.max.apply(null,sp.map(function(x){return x.s+x.d;}));
+    var H=Y0+sp.length*ROW+26,max=Math.ceil(end*1.15/100)*100;
+    function x(ms){return X0+(X1-X0)*ms/max;}
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    for(var g=0;g<=4;g++){var v=max*g/4;S('line',{x1:x(v),x2:x(v),y1:Y0-6,y2:H-22,'class':'grid'},svg);T('text',{x:x(v),y:H-6,'text-anchor':'middle','class':'anno'},svg,fmtMs(v));}
+    sp.forEach(function(s,i){
+      var y=Y0+i*ROW,grp=S('g',{'data-span':s.n,tabindex:'0',role:'button','aria-label':s.n+' span, '+fmtMs(s.d)+(s.async?', after the response':''),'class':'ob-span'+(s.n===sel&&!showAll?' on':'')},svg);
+      T('text',{x:X0-10,y:y+17,'text-anchor':'end','font-size':12,'font-weight':650,fill:'var(--ink)'},grp,s.n);
+      var hot=s.n==='payments'&&slow;
+      S('rect',{x:x(s.s),y:y+4,width:Math.max(3,x(s.s+s.d)-x(s.s)),height:20,rx:4,fill:s.async?'var(--blue-wash)':(hot?'var(--red)':'var(--blue)'),stroke:s.async?'var(--blue)':'none','stroke-dasharray':s.async?'5 3':'none'},grp);
+      T('text',{x:x(s.s+s.d)+6,y:y+18,'font-size':11,fill:'var(--ink-2)'},grp,fmtMs(s.d)+(s.async?' (async)':''));
+      function pickIt(){sel=s.n;showAll=false;render();}
+      grp.addEventListener('click',pickIt);
+      grp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIt();var again=svg.querySelector('[data-span="'+s.n+'"]');if(again)again.focus();}});
+    });
+    T('text',{x:X0,y:14,'font-size':12,'font-weight':650,fill:'var(--ink)'},svg,'trace '+TRACE);
+    $('#ob-total').textContent=fmtMs(total);
+    $('#ob-alert').textContent=total>500?'Firing':'OK';
+    var slowest=sp.filter(function(s){return s.n!=='gateway'&&s.n!=='orders';}).sort(function(a,b){return b.d-a.d;})[0];
+    $('#ob-slowest').textContent=slowest.n+', '+fmtMs(slowest.d);
+    var rows=showAll?sp:sp.filter(function(s){return s.n===sel;});
+    $('#ob-logs-h').textContent=showAll?'Every log line with trace ID '+TRACE:'Logs for the '+sel+' span';
+    $('#ob-logs').innerHTML=rows.map(function(s){return '<li>'+esc(line(s))+'</li>';}).join('');
+    $('#ob-note').innerHTML=slow?'<b>The alert fires on the symptom users feel:</b> checkout takes '+fmtMs(total)+', over the 500 ms goal. The trace shows why at a glance: payments takes '+fmtMs(sp[2].d)+' and everything after it waits. Click the payments bar for its logs.':'Every span is quick and the whole checkout takes '+fmtMs(total)+'. Notifications runs after the response, so it does not count. Make payments slow and see which span grows.';
+  }
+  $('#ob-slow').addEventListener('change',render);
+  $('#ob-all').addEventListener('click',function(){showAll=true;render();});
+  render();
+});
+/* ---------- IV.10 Event driven architecture ---------- */
+mod('events',function(){
+  var SEED=[{t:'Opened',v:0},{t:'Deposited',v:100},{t:'Withdrew',v:30},{t:'Deposited',v:50}];
+  var log,projected,readBal,msg,replay;
+  function fold(evts){var b=0;evts.forEach(function(e){if(e.t==='Deposited')b+=e.v;else if(e.t==='Withdrew')b-=e.v;});return b;}
+  function name(e){return e.t==='Opened'?'Opened':e.t+' '+e.v;}
+  function reset(){log=SEED.map(function(e){return {t:e.t,v:e.v};});projected=log.length;readBal=fold(log);msg='Ready';replay=null;render();}
+  function render(){
+    $('#ev-log').innerHTML=log.map(function(e,i){return '<li'+(i>=projected?' class="ev-new"':'')+'>'+esc(name(e))+'</li>';}).join('');
+    var behind=log.length-projected;
+    $('#ev-balance').textContent=fold(log);$('#ev-read').textContent=readBal;
+    $('#ev-behind').textContent=behind+' event'+(behind===1?'':'s')+' behind';
+    $('#ev-msg').textContent=msg;
+    var out=$('#ev-replay-out');
+    if(replay){var b=0;out.innerHTML=replay.map(function(e){if(e.t==='Deposited')b+=e.v;else if(e.t==='Withdrew')b-=e.v;return '<li>'+esc(name(e))+' <b>balance '+b+'</b></li>';}).join('');}
+    else out.innerHTML='';
+    $('#ev-replay-empty').hidden=!!replay;
+    var note;
+    if(/^Rejected/.test(msg))note='<b>The command was rejected, so no event was written.</b> The write side checks the rules before it appends; an event records something that is already true.';
+    else if(behind)note='<b>The read model is '+behind+' event'+(behind===1?'':'s')+' behind.</b> A screen that reads it now shows '+readBal+', not '+fold(log)+'. This lag is the price of CQRS; run the projector to catch up.';
+    else note='The read model has caught up. Deposit or withdraw, then compare the two balances before you run the projector.';
+    $('#ev-note').innerHTML=note;
+  }
+  function cmd(t,v){
+    if(t==='Withdrew'&&fold(log)<v){msg='Rejected: not enough money';}
+    else{log.push({t:t,v:v});msg='Accepted: '+t+' '+v;}
+    replay=null;render();
+  }
+  $('#ev-dep').addEventListener('click',function(){cmd('Deposited',50);});
+  $('#ev-wd').addEventListener('click',function(){cmd('Withdrew',20);});
+  $('#ev-proj').addEventListener('click',function(){projected=log.length;readBal=fold(log);render();});
+  $('#ev-replay').addEventListener('click',function(){replay=log.slice();render();});
+  $('#ev-reset').addEventListener('click',reset);
+  reset();
+});
+/* ---------- IV.11 Microservice plumbing ---------- */
+mod('services',function(){
+  var NODES=[
+    {id:'app',x:10,y:30,w:120,h:48,t:'Phone app',kind:'client'},
+    {id:'bff',x:165,y:30,w:130,h:48,t:'Mobile BFF',s:'one call per screen'},
+    {id:'gw',x:330,y:30,w:140,h:48,t:'API gateway',s:'auth, limits'},
+    {id:'reg',x:330,y:150,w:140,h:48,t:'Service discovery',s:'2 of 3 healthy',kind:'store'},
+    {id:'sc1',x:510,y:30,w:130,h:48,t:'Sidecar',s:'next to the gateway'},
+    {id:'sc2',x:730,y:30,w:130,h:48,t:'Sidecar',s:'next to orders'},
+    {id:'ord',x:730,y:150,w:130,h:48,t:'Orders',s:'3 instances'},
+    {id:'cp',x:510,y:240,w:350,h:44,t:'Mesh control plane',s:'routes, retries, certificates',kind:'ext'}];
+  var EDGES=[
+    {id:'e1',a:'app.r',b:'bff.l'},{id:'e2',a:'bff.r',b:'gw.l'},{id:'e3',a:'gw.b',b:'reg.t',label:'where is orders?',lp:[410,124],la:'start'},
+    {id:'e4',a:'gw.r',b:'sc1.l'},{id:'e5',a:'sc1.r',b:'sc2.l',label:'mutual TLS',lp:[685,46]},{id:'e6',a:'sc2.b',b:'ord.t'},
+    {id:'e7',pts:[[575,240],[575,78]],cls:'dash'},{id:'e8',pts:[[860,262],[890,262],[890,54],[860,54]],cls:'dash'}];
+  var STEPS=[
+    {n:['app','bff'],e:['e1'],c:'The phone app makes one call to its BFF, a backend shaped for this one screen.'},
+    {n:['bff','gw'],e:['e2'],c:'The BFF calls the API gateway, which checks the token, applies rate limits and picks the route.'},
+    {n:['gw','reg'],e:['e3'],c:'The gateway asks service discovery for orders instances. Three are registered, one failed its health check, so two come back.'},
+    {n:['gw','sc1','sc2'],e:['e4','e5'],c:'The call leaves through a sidecar proxy, which picks an instance, encrypts with mutual TLS and retries once on a timeout.'},
+    {n:['sc2','ord'],e:['e6'],c:'The orders sidecar checks the caller’s identity and hands the request to the orders service on localhost.'},
+    {n:['cp','sc1','sc2'],e:['e7','e8'],c:'The mesh control plane pushes routes, retry rules and certificates to every sidecar, so no service code changes.'}];
+  var d=buildDiagram($('#ms-svg'),{w:900,h:300,nodes:NODES,edges:EDGES}),cur=0;
+  function set(k){
+    cur=Math.max(0,Math.min(STEPS.length-1,k));var s=STEPS[cur];
+    Object.keys(d.nodes).forEach(function(id){d.nodes[id].classList.toggle('new',s.n.indexOf(id)>=0);});
+    Object.keys(d.edges).forEach(function(id){d.edges[id].classList.toggle('hot',s.e.indexOf(id)>=0);});
+    $('#ms-step').textContent='Step '+(cur+1)+' of '+STEPS.length;$('#ms-cap').textContent=s.c;
+    $('#ms-prev').setAttribute('aria-disabled',String(cur===0));$('#ms-next').setAttribute('aria-disabled',String(cur===STEPS.length-1));
+  }
+  $('#ms-prev').addEventListener('click',function(){set(cur-1);});
+  $('#ms-next').addEventListener('click',function(){set(cur+1);});
+  set(0);
+  var ROUTES=['catalog','cart','checkout','account'];
+  function strangle(){
+    var moved=ROUTES.filter(function(r){return $('#ms-r-'+r).checked;}),left=ROUTES.filter(function(r){return moved.indexOf(r)<0;});
+    var s=moved.length+' of 4 routes moved. ';
+    if(!moved.length)s+='The monolith still serves everything.';
+    else if(!left.length)s+='The monolith can be switched off.';
+    else{var names=left.map(function(r){return '/'+r;});s+='The monolith still serves '+(names.length===1?names[0]:names.slice(0,-1).join(', ')+' and '+names[names.length-1])+'.';}
+    $('#ms-strangler').textContent=s;
+    $('#ms-routes').innerHTML=ROUTES.map(function(r){var m=moved.indexOf(r)>=0;return '<span class="ms-route'+(m?' moved':'')+'"><b>/'+r+'</b>'+(m?'new service':'monolith')+'</span>';}).join('');
+  }
+  ROUTES.forEach(function(r){$('#ms-r-'+r).addEventListener('change',strangle);});
+  strangle();
+});
+/* ---------- IV.12 Batch and stream processing ---------- */
+mod('dataproc',function(){
+  var lateness=0,svg=$('#bs-chart'),W=800,H=220,X0=40,X1=780,Y0=24,Y1=170;
+  function run(late,L){
+    var counts=[0,0,0,0,0,0];
+    for(var i=0;i<120;i++){var et=0.5*i+0.25,arr=late&&i===24?27:et,w=Math.floor(et/10);if(arr<=10*(w+1)+L)counts[w]++;}
+    var total=counts.reduce(function(a,b){return a+b;},0);
+    return {counts:counts,total:total,dropped:120-total};
+  }
+  function render(){
+    var late=$('#bs-late').checked,r=run(late,lateness);
+    $('#bs-counts').textContent=r.counts.join(', ');$('#bs-stream').textContent=r.total;$('#bs-dropped').textContent=r.dropped;$('#bs-batch').textContent=120;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var bw=(X1-X0)/6;
+    function y(v){return Y1-(Y1-Y0)*v/24;}
+    S('line',{x1:X0,x2:X1,y1:y(20),y2:y(20),'class':'grid'},svg);T('text',{x:X0-6,y:y(20)+4,'text-anchor':'end','class':'anno'},svg,'20');
+    r.counts.forEach(function(c,w){
+      var x=X0+w*bw+10,short=c<20;
+      S('rect',{x:x,y:y(c),width:bw-20,height:Y1-y(c),rx:3,fill:short?'var(--red-wash)':'var(--blue-wash)',stroke:short?'var(--red)':'var(--blue)','stroke-width':1.5},svg);
+      T('text',{x:x+(bw-20)/2,y:y(c)-6,'text-anchor':'middle','font-size':12,'font-weight':650,fill:short?'var(--red)':'var(--ink)'},svg,String(c));
+      T('text',{x:x+(bw-20)/2,y:Y1+16,'text-anchor':'middle','class':'anno'},svg,(w*10)+' to '+(w*10+10)+' s');
+    });
+    S('line',{x1:X0,x2:X1,y1:Y1,y2:Y1,'class':'axis'},svg);
+    if(late)T('text',{x:X0+bw+10,y:H-6,'font-size':11,'font-weight':650,fill:r.dropped?'var(--red)':'var(--green)'},svg,r.dropped?'the click from 12.25 s arrived at 27 s, after this window closed':'the click from 12.25 s arrived at 27 s, inside the allowed lateness');
+    var note;
+    if(!late)note='Every click arrives on time, so the stream and the batch job agree. The stream has each answer right after its window ends; the batch job has nothing until the minute is over.';
+    else if(r.dropped)note='<b>The click from 12.25 s arrived at 27 s, after its window closed at 20 s.</b> The stream dropped it, so its total is 119, while the batch job counts every stored click and gets 120. Allow 10 s of lateness to keep it, at the price of waiting longer for each final count.';
+    else note='<b>The late click is counted.</b> The window from 10 to 20 s stayed open until '+(20+lateness)+' s, so the click that arrived at 27 s made it. Every window’s final count now comes '+lateness+' s later.';
+    $('#bs-note').innerHTML=note;
+  }
+  $('#bs-late').addEventListener('change',render);
+  segInit('bs-lateness',function(v){lateness=+v;render();});
+  render();
+});
+/* ---------- IV.13 Deploying safely ---------- */
+mod('deploy',function(){
+  var strat='canary',bug=10,PER=100000;
+  var UNDO={bg:'Switch traffic back to the old environment: seconds, no deploy',canary:'Send the canary’s share back to version 1: seconds',flag:'Turn the flag off: seconds, the code stays deployed'};
+  function run(){
+    var shares=strat==='bg'?[100]:[1,5,25,100],stages=[],hit=0,stopped=null;
+    for(var i=0;i<shares.length;i++){
+      var onV2=PER*shares[i]/100,bad=Math.round(onV2*bug/100);hit+=bad;
+      var fail=bug>1.1;
+      stages.push({share:shares[i],onV2:onV2,bad:bad,fail:fail});
+      if(fail){stopped=i;break;}
+    }
+    var stop=stopped===null?'Rolled out to 100%':(strat==='bg'?'Rolled back after switching all traffic':'Rolled back after the '+shares[stopped]+'% stage');
+    return {stages:stages,hit:hit,stop:stop,all:shares};
+  }
+  function render(){
+    var r=run();
+    $('#dp-hit').textContent=nf.format(r.hit);$('#dp-stop').textContent=r.stop;$('#dp-undo').textContent=UNDO[strat];
+    var who=strat==='flag'?'users with the flag on':'traffic';
+    $('#dp-stages').innerHTML=r.all.map(function(sh,i){
+      var s=r.stages[i];
+      if(!s)return '<li class="dp-skip"><b>'+sh+'% of '+who+'</b><span>not reached</span></li>';
+      return '<li class="'+(s.fail?'dp-fail':'dp-ok')+'"><b>'+sh+'% of '+who+'</b><span>'+nf.format(s.onV2)+' requests on version 2, '+nf.format(s.bad)+' hit the bug</span><span>'+(s.fail?'check failed: roll back':'check passed')+'</span></li>';
+    }).join('');
+    var note;
+    if(!r.hit)note='Version 2 is healthy, so every stage passes its check and it reaches all traffic.';
+    else if(strat==='bg')note='<b>Everyone met the bug before the check could run:</b> '+nf.format(r.hit)+' failed requests. Blue green makes the switch back instant, but not smaller.';
+    else note='<b>Only '+nf.format(r.hit)+' requests hit the bug</b>, because the first stage was small and its check stopped the rollout. '+(strat==='flag'?'With a flag, the fix for users is one click, and the code can stay deployed while you debug.':'Compare blue green, where all traffic switches at once.');
+    $('#dp-note').innerHTML=note;
+  }
+  segInit('dp-strat',function(v){strat=v;render();});
+  segInit('dp-bug',function(v){bug=+v;render();});
+  render();
+});
+/* ---------- IV.14 Identity and secrets ---------- */
+mod('access',function(){
+  var ROLES={viewer:['read'],editor:['read','edit'],admin:['read','edit','delete','users']};
+  var NAMES={omar:'Omar',sara:'Sara',lin:'Lin'},ACT={read:'read documents',edit:'edit documents',delete:'delete documents',users:'manage users'};
+  var role={omar:'viewer',sara:'editor',lin:'admin'};
+  function render(){
+    var u=$('#ac-user').value,a=$('#ac-action').value,r=role[u],ok=ROLES[r].indexOf(a)>=0;
+    $('#ac-result').textContent=ok?'Allowed':'Denied';
+    $('#ac-why').textContent=NAMES[u]+' is '+(r==='admin'?'an ':'a ')+r+', and '+r+'s may '+ROLES[r].map(function(x){return ACT[x];}).join(', ').replace(/, ([^,]*)$/,' and $1')+(ok?'.':', but not '+ACT[a]+'.');
+    $('#ac-result').className=ok?'ac-ok':'ac-no';
+    $('#ac-promote').textContent=role.omar==='viewer'?'Make Omar an editor':'Make Omar a viewer again';
+    $('#ac-user').options[0].textContent='Omar, '+role.omar;
+  }
+  ['ac-user','ac-action'].forEach(function(id){$('#'+id).addEventListener('change',render);});
+  $('#ac-promote').addEventListener('click',function(){role.omar=role.omar==='viewer'?'editor':'viewer';render();});
+  render();
+  var STEPS=[
+    'You open the wiki. It has no session for you, so it sends you to the company’s identity provider.',
+    'The identity provider asks for your password and a second factor. This is the only time you type them.',
+    'It sends you back to the wiki with a signed token that says who you are and which groups you are in.',
+    'The wiki checks the token’s signature, creates its own session and maps your groups to roles.',
+    'Later you open the ticket tracker. It also sends you to the identity provider.',
+    'The identity provider already knows you, so it returns a token right away, with no password asked.'];
+  var WHO=['Wiki → identity provider','You → identity provider','Identity provider → wiki','Wiki','Ticket tracker → identity provider','Identity provider → ticket tracker'];
+  var cur=0;
+  function set(k){
+    cur=Math.max(0,Math.min(STEPS.length-1,k));
+    $('#ac-sso-step').textContent='Step '+(cur+1)+' of '+STEPS.length;$('#ac-sso-cap').textContent=STEPS[cur];
+    $('#ac-flow').innerHTML=WHO.map(function(w,i){return '<li class="'+(i<cur?'past':i===cur?'now':'')+'">'+w+'</li>';}).join('');
+    $('#ac-sso-prev').setAttribute('aria-disabled',String(cur===0));$('#ac-sso-next').setAttribute('aria-disabled',String(cur===STEPS.length-1));
+  }
+  $('#ac-sso-prev').addEventListener('click',function(){set(cur-1);});
+  $('#ac-sso-next').addEventListener('click',function(){set(cur+1);});
+  set(0);
+});
+/* ---------- IV.15 Probabilistic data structures ---------- */
+mod('sketches',function(){
+  var enc=new TextEncoder();
+  function fnv(s){var x=0x811c9dc5,b=enc.encode(s);for(var i=0;i<b.length;i++){x^=b[i];x=Math.imul(x,0x01000193)>>>0;}return x>>>0;}
+  function mix(x){x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return x>>>0;}
+  function hash(s){return mix(fnv(s));}
+  /* Bloom filter: 32 bits, 3 hashes */
+  var M=32,K=3,bits,seen,mark;
+  function idx(w){var a=[];for(var i=0;i<K;i++)a.push(hash(w+'#'+i)%M);return a;}
+  function word(){return $('#pd-word').value.trim().toLowerCase();}
+  function bloomRender(){
+    var n=Object.keys(seen).length,p=Math.pow(1-Math.exp(-K*n/M),K);
+    $('#pd-bits').innerHTML=bits.map(function(b,i){return '<span class="pd-bit'+(b?' on':'')+(mark.indexOf(i)>=0?' hit':'')+'">'+i+'</span>';}).join('');
+    $('#pd-n').textContent=n;$('#pd-fp').textContent=trim(p*100)+'%';
+  }
+  function bloomReset(){bits=[];for(var i=0;i<M;i++)bits.push(0);seen={};mark=[];$('#pd-result').textContent='Nothing checked yet';$('#pd-note').textContent='Add a word to see which three bits it sets.';bloomRender();}
+  $('#pd-add').addEventListener('click',function(){
+    var w=word();if(!w){$('#pd-note').textContent='Type a word first.';return;}
+    mark=idx(w);mark.forEach(function(i){bits[i]=1;});seen[w]=true;
+    $('#pd-note').innerHTML='“'+esc(w)+'” set bits '+mark.join(', ')+'.';bloomRender();});
+  $('#pd-check').addEventListener('click',function(){
+    var w=word();if(!w){$('#pd-note').textContent='Type a word first.';return;}
+    mark=idx(w);var all=mark.every(function(i){return bits[i];}),zero=mark.filter(function(i){return !bits[i];});
+    $('#pd-result').textContent=all?'Maybe in the set':'Definitely not in the set';
+    var note;
+    if(!all)note='Bit '+zero[0]+' is 0, so “'+esc(w)+'” was never added. A no from a Bloom filter is always right.';
+    else if(seen[w])note='Bits '+mark.join(', ')+' are all set, and “'+esc(w)+'” was added, so maybe is right this time.';
+    else note='<b>A false positive.</b> “'+esc(w)+'” was never added, but other words already set bits '+mark.join(', ')+'. A yes from a Bloom filter only means probably.';
+    $('#pd-note').innerHTML=note;bloomRender();});
+  $('#pd-reset').addEventListener('click',function(){$('#pd-word').value='';bloomReset();});
+  $('#pd-word').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#pd-add').click();}});
+  bloomReset();
+  /* HyperLogLog: 64 registers */
+  var R,next,lastStart;
+  function hllAdd(from){for(var i=from;i<from+1000;i++){var x=hash('visitor-'+i),j=x>>>26,w=x&0x3ffffff,r=1;while(r<=26&&!(w&(1<<(26-r))))r++;if(r>R[j])R[j]=r;}}
+  function estimate(){var z=0,zeros=0;R.forEach(function(r){z+=Math.pow(2,-r);if(!r)zeros++;});var E=0.709*64*64/z;if(E<=160&&zeros>0)E=64*Math.log(64/zeros);return Math.round(E);}
+  function hllRender(){
+    var est=estimate(),err=next?Math.abs(est-next)/next*100:0;
+    $('#pd-true').textContent=nf.format(next);$('#pd-est').textContent=nf.format(est);$('#pd-err').textContent=trim(err)+'%';
+    $('#pd-regs').innerHTML=R.map(function(r){return '<span style="height:'+Math.min(100,4+r*7)+'%" title="'+r+'"></span>';}).join('');
+  }
+  function hllReset(){R=[];for(var i=0;i<64;i++)R.push(0);next=0;lastStart=null;hllRender();}
+  $('#pd-hll-new').addEventListener('click',function(){hllAdd(next);lastStart=next;next+=1000;hllRender();});
+  $('#pd-hll-again').addEventListener('click',function(){if(lastStart===null)return;hllAdd(lastStart);hllRender();});
+  $('#pd-hll-reset').addEventListener('click',hllReset);
+  hllReset();
+});
+/* ---------- IV.16 Database performance ---------- */
+mod('dbperf',function(){
+  var PLANS={
+    none:{plan:'Seq scan',rows:1000000,time:'about 400 ms',note:'<b>Every one of the million rows is read</b> to find 10. Fine once; on every page view it keeps the database busy and gets slower as the table grows.'},
+    one:{plan:'Index scan, then filter',rows:100,time:'about 2 ms',note:'The index finds customer 42’s 100 orders at once, then the database reads each one and throws 90 away because they are older than 30 days.'},
+    two:{plan:'Index range scan',rows:10,time:'about 0.3 ms',note:'<b>The composite index matches the whole filter:</b> it jumps to customer 42 and then straight to the last 30 days, so only the 10 rows that are returned are read.'}};
+  var cur='none';
+  function render(){
+    var p=PLANS[cur];
+    $('#db-plan').textContent=p.plan;$('#db-rows').textContent=nf.format(p.rows);$('#db-time').textContent=p.time;
+    $('#db-fill').style.width=(Math.log(p.rows)/Math.log(1000000)*100)+'%';
+    $('#db-note').innerHTML=p.note;
+    var n1=$('#db-n1').checked;
+    $('#db-queries').textContent=n1?'51 queries':'1 query';$('#db-qtime').textContent=n1?'about 51 ms':'about 1 ms';
+    $('#db-n1-note').innerHTML=n1?'<b>1 query for the 50 orders, then 50 more</b>, one per customer. Each is quick, but the round trips add up, and the count grows with the page size.':'One query with a join brings each order and its customer back together. Tick the box to see what lazy loading in an ORM does instead.';
+  }
+  segInit('db-index',function(v){cur=v;render();});
+  $('#db-n1').addEventListener('change',render);
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -939,7 +1330,17 @@ mod('quiz',function(){
     {q:'Why does each trie node in an autocomplete service store its top 5 completions?',o:['To save memory','So a lookup is a walk down the prefix, with no search of the subtree','Because tries cannot be sharded otherwise','To support typo correction'],a:1,w:'Precomputing the answer at every node makes serving cost proportional to the prefix length. The ranking happens offline in the builder.'},
     {q:'A user edits page 3 of a 40 MB file synced in 4 MB blocks. Roughly how much is uploaded?',o:['40 MB','About 4 MB','About 20 MB','Nothing until the next full sync'],a:1,w:'Only blocks whose hash changed are uploaded. A small edit usually touches one block, and content defined chunking keeps it that way even when bytes are inserted.'},
     {q:'What does adaptive bitrate streaming do?',o:['Compresses video harder on the server when traffic is high','Lets the player choose the quality of each segment from measured bandwidth','Sends every quality at once and the player discards the rest','Lowers the frame rate to save bandwidth'],a:1,w:'Each rendition is cut into short segments listed in a manifest. The player picks the next segment’s quality from its throughput and buffer, so quality drops instead of the video freezing.'},
-    {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'}
+    {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'},
+    {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'},
+    {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'},
+    {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'},
+    {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'},
+    {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'},
+    {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'},
+    {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'},
+    {q:'An editor tries to delete a document. Under RBAC, what decides whether it is allowed?',o:['Whether the editor is signed in','The permissions granted to the editor role','How old the document is','Whether the request uses HTTPS'],a:1,w:'Signing in proves who the editor is; that is authentication. RBAC then looks only at the permissions attached to the editor’s roles. If the editor role does not include delete, the answer is no, however trusted the person is.'},
+    {q:'A Bloom filter says a URL is in the set. What do you know?',o:['The URL is definitely in the set','It is probably in the set, and may be a false positive','The URL was never added','The filter is full and must be rebuilt'],a:1,w:'All of the URL’s bits are set, which happens when it was added, or when other items happened to set those same bits. A no from a Bloom filter is certain; a yes only means probably.'},
+    {q:'A query filters orders on customer_id and created_at over a million rows. Which index helps most?',o:['An index on created_at alone','An index on customer_id alone','A composite index on (customer_id, created_at)','No index; add a read replica instead'],a:2,w:'The composite index jumps straight to customer 42 and then to the date range inside it, so only the 10 matching rows are read. An index on customer_id alone still reads all 100 of that customer’s orders and filters them.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1429,6 +1830,8 @@ mod('faq',function(){
   ['Fundamentals',0,'Monolith or microservices?','A monolith is one deployable unit: simple calls, easy transactions, ideal for small teams. Microservices let teams deploy and scale independently and isolate failures, but every call becomes a network call, data is spread across services, and you need serious observability.\nSplit along business boundaries when team size or very different scaling needs make the monolith hurt.'],
   ['Fundamentals',0,'What makes a service stateless, and why does it matter?','A stateless service keeps nothing about a client between requests, so any instance can serve any request and you can add or remove instances freely. State lives in dedicated stores such as databases and caches.\nStateful components, like WebSocket servers or databases, need sticky routing, replication and careful failover.'],
   ['Fundamentals',0,'Reverse proxy, load balancer, API gateway: what is the difference?','A reverse proxy sits in front of servers and handles TLS, compression and caching. A load balancer is a reverse proxy whose job is spreading traffic over healthy instances. An API gateway adds API concerns: authentication, rate limiting, routing to many services and versioning.\nOne product, such as NGINX or Envoy, can play all three roles.'],
+  ['Fundamentals',0,'What is a service mesh, and do you need one?','A service mesh puts a proxy (a sidecar) next to every service instance and manages all of them from a control plane. Retries, timeouts, mutual TLS, traffic splitting and metrics then work the same for every service, in every language, without code changes.\nYou need one when you have many services in several languages and keep rebuilding that plumbing. With a handful of services, a shared client library and a good load balancer are simpler and cheaper to run.'],
+  ['Fundamentals',0,'How do you move from a monolith to microservices without a big rewrite?','Use the strangler pattern. Put a router or gateway in front of the monolith, build the new service for one route, and switch that route over, ideally behind a feature flag so you can switch back. Repeat until the monolith serves nothing.\nStart with a part that changes often and has clear boundaries, give the new service its own data, and sync data both ways only for as long as both sides need it.'],
   ['Databases',1,'SQL or NoSQL: how do you choose?','Relational databases give schemas, joins, ACID transactions and flexible queries, and scale out with some effort through replicas and sharding. NoSQL stores (key value, document, wide column, graph) trade some of that for built-in partitioning and huge scale on known access patterns.\nChoose from your access patterns and consistency needs: money and rich relationships lean SQL, massive simple lookups lean NoSQL.'],
   ['Databases',1,'What is sharding, and how do you pick a shard key?','Sharding splits rows across independent databases by a key. A good key has many distinct values, spreads load evenly, and keeps most queries on one shard, such as user_id in a user centric app.\nBad keys concentrate load: a timestamp sends every new write to the newest shard, and country makes a few shards huge. Resharding is painful, so start with many logical shards mapped onto fewer machines, or use consistent hashing.'],
   ['Databases',1,'Replication: leader-follower, multi-leader or leaderless?','Leader-follower sends all writes to one leader and reads to followers; it is simple, but followers lag and failover must be handled. Multi-leader accepts writes in several regions and must resolve conflicts. Leaderless systems such as Cassandra write to and read from quorums of replicas; they stay available but need conflict handling.\nSynchronous replication protects data at the cost of latency; asynchronous is fast but can lose the latest writes on failover.'],
@@ -1439,6 +1842,11 @@ mod('faq',function(){
   ['Databases',1,'How do you stop two users booking the same seat, or spending the same money twice?','Let the database arbitrate. Use a conditional update such as `UPDATE … WHERE status = \'FREE\'` and check the rows affected, optimistic locking with a version column, or `SELECT … FOR UPDATE`.\nBack it with a unique constraint as the final guard. A distributed lock alone is not enough unless writes carry a fencing token.'],
   ['Databases',0,'What are transaction isolation levels?','Read committed hides uncommitted data; repeatable read or snapshot isolation gives each transaction a stable view; serializable makes transactions behave as if run one at a time.\nWeaker levels allow anomalies such as lost updates and write skew; stronger ones cost throughput. PostgreSQL defaults to read committed, MySQL InnoDB to repeatable read.'],
   ['Databases',0,'How would you build a real time leaderboard?','Keep scores in a Redis sorted set: `ZINCRBY` updates a score and `ZREVRANGE` returns the top players in logarithmic time. Shard by game or region when one set gets too big, and persist scores in a database for durability.\nFor top K over an endless stream, such as trending hashtags, use a count-min sketch with a small heap to approximate counts in bounded memory.'],
+  ['Databases',0,'Data lake or data warehouse?','A data lake is cheap object storage full of raw data in open formats (Parquet, JSON, logs), given structure only when someone reads it. A data warehouse holds cleaned, modeled tables in a columnar database built for fast SQL over billions of rows.\nMost companies keep both: raw data lands in the lake, pipelines clean it and load the useful parts into the warehouse, which analysts and dashboards query. Table formats such as Iceberg and Delta Lake blur the line.'],
+  ['Databases',0,'What is a Bloom filter, and where is it used?','A Bloom filter is a bit array and a few hash functions that answer “have I seen this item?” in a few bits per item. It can say yes for an item it never saw (a false positive) but never says no for one it did, and its false positive rate is set by its size.\nIt sits in front of slower lookups: a crawler skips URLs it has already fetched, an LSM tree database skips files that cannot hold a key, and a cache avoids storing items requested only once.'],
+  ['Databases',0,'How can you count unique visitors without storing every ID?','Use a HyperLogLog. It hashes each visitor ID and keeps, for each of a few thousand registers, the longest run of leading zero bits it has seen; long runs are rare, so they mean many distinct IDs. With 12 KB it counts billions of distinct values within about 1%, and a visitor seen twice changes nothing.\nRedis has it built in (`PFADD`, `PFCOUNT`), and the sketches for each day can be merged to count unique visitors over a week.'],
+  ['Databases',0,'How do you find out why a query is slow?','Run it with `EXPLAIN ANALYZE`, or your database’s equivalent, and read the plan: a sequential scan on a big table, an index scan followed by a filter that throws most rows away, or a sort spilling to disk each points to its fix. Compare the rows the planner expected with the rows it found; a big gap means its statistics are stale.\nChoose which queries to look at from the slow query log or a statement statistics view such as `pg_stat_statements`, sorted by total time rather than by the slowest single run.'],
+  ['Databases',0,'What is the N+1 query problem?','Code loads a list with one query, then loops over it and loads each item’s related row with another query: 1 query for 50 orders plus 50 for their customers. Each is quick, but the 51 round trips add up, and the pattern often hides inside an ORM’s lazy loading.\nLoad the related rows together instead, with a join or one query using `IN (...)`, which ORMs call eager loading. Counting queries per request in tests or traces catches it early.'],
   ['Caching',0,'Where can you cache?','At every layer: the browser or app, a CDN at the edge, the API gateway, an application cache such as Redis or Memcached, and the database’s own buffer pool.\nCache as close to the user as freshness allows, and always know how each layer is invalidated.'],
   ['Caching',1,'How do you keep a cache consistent with the database?','Set TTLs as a safety net. On writes, update the database and then delete the cache key (cache-aside), or use write-through when reads must see writes immediately.\nAcross services or regions, publish change events, often captured from the database log, to invalidate copies. Then state the staleness you accept, such as up to 30 seconds.'],
   ['Caching',0,'Redis or Memcached?','Memcached is a simple, multithreaded cache of strings. Redis adds data structures (lists, sets, sorted sets, streams, geo indexes), persistence, replication, Lua scripts and pub/sub, so it doubles as a leaderboard, rate limiter or lightweight queue.\nDefault to Redis unless you only need a plain cache.'],
@@ -1449,6 +1857,7 @@ mod('faq',function(){
   ['Messaging',1,'How do you get exactly-once processing?','Networks force at-least-once delivery, so make the effect idempotent: record each processed message ID in the same transaction as the side effect and skip IDs you have already seen.\nInside Kafka, transactions can make read, process and write atomic. In practice, exactly once means at-least-once delivery plus idempotent processing.'],
   ['Messaging',0,'What is backpressure?','A way for a slow consumer to slow down producers instead of being overwhelmed: bounded queues, rejecting work with 429 or 503, or letting consumers pull at their own pace.\nWithout it, buffers grow until something runs out of memory.'],
   ['Messaging',0,'What is the outbox pattern?','Write the business change and the event describing it in the same database transaction, using an outbox table. A relay, or change data capture from the database log, publishes the event afterwards.\nIt removes the classic bug where the database commit succeeds but publishing the event fails.'],
+  ['Messaging',0,'Batch or stream processing: how do you choose?','Start from how fresh the answer must be. A daily revenue report or a monthly bill is fine an hour late, and batch is simpler, exact and easy to rerun. Fraud checks, live dashboards and alerts need answers within seconds, which means stream processing.\nMany systems do both: a stream for fast numbers that may be slightly off, and a batch job over the stored raw events that produces the exact ones later.'],
   ['Distributed systems',1,'Explain the CAP theorem.','When a network partition splits a replicated system, each side must either refuse requests it cannot answer correctly (consistency) or answer with possibly stale data (availability).\nPartitions are unavoidable, so the real choice is which to give up during one. PACELC adds that even without partitions you trade latency against consistency.'],
   ['Distributed systems',1,'What is consistent hashing, and why use it?','Keys and nodes are hashed onto the same ring, and each key belongs to the next node clockwise. Adding or removing a node moves only about 1/N of the keys, where hash mod N would move almost all of them.\nVirtual nodes even out the load. Dynamo, Cassandra and most sharded caches use it.'],
   ['Distributed systems',0,'How do leader election and consensus work?','Protocols such as Raft and Paxos have nodes vote; a candidate with a majority becomes leader for a term, and an entry counts as committed once a majority has stored it.\nA cluster of 2f + 1 nodes tolerates f failures, so 3 nodes survive one failure and 5 survive two. Use etcd or ZooKeeper rather than building it yourself.'],
@@ -1457,6 +1866,8 @@ mod('faq',function(){
   ['Distributed systems',0,'Why not order events by wall clock time?','Clocks on different machines drift and jump when NTP corrects them, so timestamps can disagree about what happened first.\nUse a single sequencer, logical clocks (Lamport or vector clocks), or clocks with bounded uncertainty such as Spanner’s TrueTime.'],
   ['Distributed systems',0,'What is split brain?','After a partition, two nodes both believe they are the leader and accept conflicting writes.\nPrevent it with majority quorums, leader leases that expire, and fencing tokens: increasing numbers attached to writes, so storage rejects anything from a deposed leader.'],
   ['Distributed systems',0,'How do you generate unique IDs at scale?','Auto increment is simple but needs one authority. Random UUIDs need no coordination but are 128 bits, unsortable and scatter index writes.\nTime ordered IDs such as UUIDv7, ULID or Snowflake (timestamp, machine and sequence in 64 bits) sort by creation time with no coordination; prefer them for time ordered data.'],
+  ['Distributed systems',0,'What is event sourcing, and when is it worth it?','Instead of updating a row in place, you append an event for every change (Deposited 100, Withdrew 30) and compute the current state by replaying them, usually from a recent snapshot. The log is the source of truth and never loses history.\nIt is worth it when history matters: ledgers, audit trails, undo, or building a new view over everything that ever happened. The costs are replay time, snapshots to manage and old event formats you must be able to read forever.'],
+  ['Distributed systems',0,'What is CQRS?','Command Query Responsibility Segregation splits the model that changes data from the models that read it. Commands go to a write model that checks the rules and records the change; queries go to read models, often materialized views, shaped for each screen.\nReads and writes can then scale and change independently, at the cost of read models that lag the writes a little. Use it when read and write needs really differ, not by default.'],
   ['Reliability',1,'What is a circuit breaker?','A wrapper around calls to a dependency. After too many failures it opens and fails fast for a cooldown period, then lets a few trial calls through, and closes again if they succeed.\nIt stops one failing service from tying up every caller’s threads. Pair it with timeouts, limited retries and a fallback.'],
   ['Reliability',1,'How should clients retry?','Retry only errors that may succeed later (timeouts, 503, 429), and only operations that are idempotent or carry an idempotency key.\nUse exponential backoff with random jitter, cap the number of attempts, and keep a retry budget for the whole service. Unlimited retries turn a small outage into a big one.'],
   ['Reliability',0,'SLI, SLO and SLA: what is the difference?','An SLI is a measurement, such as the share of requests served under 300 ms. An SLO is your internal target for it, such as 99.9% over 30 days. An SLA is a contract with customers, with penalties, and is usually looser than the SLO.\nThe error budget, one minus the SLO, is what you may spend on releases and incidents.'],
@@ -1464,15 +1875,25 @@ mod('faq',function(){
   ['Reliability',0,'What are RPO and RTO?','The recovery point objective is how much data you can afford to lose, such as five minutes, which sets how often you replicate or back up. The recovery time objective is how long you can be down.\nPushing both toward zero needs multi-region active-active setups and costs much more.'],
   ['Reliability',0,'What are the three pillars of observability?','Metrics are cheap aggregated numbers for dashboards and alerts. Logs are detailed records of individual events. Traces follow one request across services with timings for each hop.\nTie them together with a trace ID passed along with every call.'],
   ['Reliability',0,'How would you design metrics and monitoring?','Agents on each host push metrics, or a collector pulls them as Prometheus does, into a time series database built for heavy appends. Keep recent data at full resolution and downsample older data.\nAlert on symptoms users feel, such as error rate and latency against SLOs, rather than on every CPU spike.'],
+  ['Reliability',0,'How do you stop one slow dependency from taking down the whole service?','Put a timeout on every call to it, a little above its normal p99, so a hung call frees its thread. Give it its own bulkhead, a capped pool of threads or connections, so it can only use up its own share.\nAdd a circuit breaker so that once most calls fail, the service stops calling for a while and answers from a fallback. Retry only idempotent calls, with backoff and a retry budget.'],
+  ['Reliability',0,'What is load shedding, and when should a service do it?','Load shedding is turning requests away on purpose, with a fast 503 and a `Retry-After` header, once a service has more work than it can finish in time. A request answered after the client gave up is wasted work that delays everyone else.\nShed early and cheaply, at the load balancer or the first middleware, and shed the least important traffic first: background sync before checkout.'],
+  ['Reliability',0,'What is a correlation ID, and how do you pass it along?','An ID created once, at the first service a request reaches, and carried on every call it causes: in an HTTP header such as `traceparent`, in the headers of queued messages, and in every log line. Searching for that ID finds everything one request touched.\nTracing libraries such as OpenTelemetry create and pass it for you, and the same ID becomes the trace ID that joins the spans.'],
+  ['Reliability',0,'What should you alert on?','Symptoms users feel: error rate, latency above the SLO, an error budget burning too fast. Every alert should need a human now and come with a runbook.\nCauses such as high CPU or a filling disk belong on dashboards or in low urgency tickets, unless they will soon become a symptom. Too many pages teach people to ignore them.'],
+  ['Reliability',0,'Blue green or canary: which should you use?','Blue green runs two full environments and switches all traffic at once, so it is simple and the switch back is instant, but every user meets a bad version until then. A canary sends a small share of traffic first and compares metrics, so a bug reaches few users, but it needs good metrics and automation.\nMany teams combine them: deploy to a green environment, send it a canary share, then switch the rest.'],
+  ['Reliability',0,'What are feature flags, and what do they cost?','A feature flag is a runtime switch around new code: on for staff, for 5% of users, or off for everyone, changed without a deploy. It separates deploying code from releasing a feature, and turning a flag off is the fastest rollback there is.\nThe cost is debt: every flag doubles the paths through the code. Give each flag an owner and an end date, and delete it once the feature is fully on.'],
   ['APIs and networking',1,'What happens when you type a URL and press Enter?','The browser checks its cache, then resolves the name through DNS: browser, operating system, resolver, then root, top level and authoritative servers. It opens a TCP connection, or QUIC for HTTP/3, negotiates TLS, and sends the HTTP request, which passes load balancers on its way to a server.\nThe HTML response is parsed, further assets are fetched, often from a CDN, and the page is rendered.'],
   ['APIs and networking',0,'REST, gRPC or GraphQL?','REST exposes resources over HTTP, usually with JSON; it is universal and cacheable, ideal for public APIs. gRPC sends compact Protobuf messages over HTTP/2 with typed contracts and streaming, ideal between internal services.\nGraphQL lets clients ask for exactly the fields they need in one round trip, which suits many different clients, but makes caching and rate limiting harder.'],
   ['APIs and networking',1,'Long polling, server-sent events or WebSockets?','Long polling holds a normal request open until data arrives: simple, and it works everywhere. Server-sent events stream one way from server to client over HTTP and reconnect automatically, good for feeds and notifications.\nWebSockets are full duplex with little overhead per message, needed for chat, games and collaborative editing.'],
   ['APIs and networking',0,'TCP or UDP?','TCP gives a reliable, ordered byte stream with congestion control, at the cost of a handshake and head-of-line blocking. UDP sends independent packets with no guarantees and minimal delay, which suits video calls, games and DNS.\nQUIC builds reliability on top of UDP to avoid TCP’s limits.'],
   ['APIs and networking',1,'Offset or cursor pagination?','`OFFSET n` makes the database read and discard n rows, so deep pages get slow, and new rows shift every page so items repeat or vanish.\nCursor pagination remembers the last key seen, as in `WHERE id < :cursor ORDER BY id DESC LIMIT 20`, which is fast at any depth and stable.'],
   ['APIs and networking',0,'How do you version an API?','Put the version in the path (/v1/), a header or the media type.\nPrefer additive, backward compatible changes such as new optional fields, and announce deprecations with a timeline before removing anything.'],
+  ['APIs and networking',0,'What makes a good REST API?','Plural nouns for resources (`/orders/42`), HTTP methods for actions, and status codes that tell the truth: 201 with a Location header for a create, 404 for a missing resource, 429 when the client must slow down. Errors come back in one consistent shape with a code a program can read.\nList endpoints use cursor pagination, POSTs that change state accept an idempotency key, and new fields are added without removing old ones, so existing clients keep working.'],
+  ['APIs and networking',0,'JSON or Protobuf: how should services serialize data?','JSON is readable, works in every browser and needs no schema, which makes it the usual choice for public APIs. Protobuf and Avro are binary and typed: messages are often several times smaller and faster to parse, and the schema is the contract.\nA common split is JSON at the edge and Protobuf between services. Whatever the format, readers should skip unknown fields and writers should never reuse a field number, so old and new versions keep talking.'],
   ['Security',1,'Sessions or JWTs for authentication?','A server session stores state in a database or cache and gives the browser a random ID in a cookie, which is easy to revoke.\nA JWT is a signed token that services verify without a lookup. It scales well but cannot easily be revoked before it expires, so keep it short-lived and pair it with refresh tokens. Use OAuth 2.0 and OpenID Connect for delegated login.'],
   ['Security',0,'How should passwords be stored?','Never in plain text, and never with fast hashes such as MD5 or SHA-256.\nUse a slow, salted password hashing function (Argon2id, bcrypt or scrypt) with a unique salt per user, rate limit login attempts, and offer multi-factor authentication.'],
-  ['Security',0,'How do you protect data in transit and at rest?','Use TLS everywhere, including mutual TLS between internal services.\nEncrypt disks and objects with keys held in a key management service, rotate keys, grant least privilege access, and keep audit logs of who read what.']
+  ['Security',0,'How do you protect data in transit and at rest?','Use TLS everywhere, including mutual TLS between internal services.\nEncrypt disks and objects with keys held in a key management service, rotate keys, grant least privilege access, and keep audit logs of who read what.'],
+  ['Security',0,'How does single sign on work?','The app you open has no session for you, so it redirects you to the company’s identity provider. You sign in there once, with a password and a second factor, and it sends you back with a signed token (SAML or an OpenID Connect ID token) that says who you are. The app checks the signature and creates its own session.\nThe next app does the same redirect, but the identity provider already has a session for you, so it returns a token at once with no password asked. Signing out or disabling an account in one place cuts access everywhere.'],
+  ['Security',0,'Where should secrets such as API keys live?','Not in the code: anything in a repository stays in its history forever. Environment variables are a step up but leak into process lists, crash dumps and logs, and rotating them needs a restart.\nIn production, keep them in a secrets manager such as Vault or AWS Secrets Manager: encrypted, readable only by the services that need each one, every read logged, and rotated automatically. Better still, use short lived credentials the manager issues per service, so a leaked one expires on its own.'],
   ].map(function(r){return {c:r[0],s:r[1],q:r[2],a:r[3]};});
 
   function rich(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
@@ -1557,6 +1978,8 @@ mod('glossary',function(){
   ['Utilization','Performance','The share of time a resource is busy. Latency climbs steeply as it approaches 100%.','f-load'],
   ['Little’s law','Performance','Items in a system equal arrival rate times the time each spends inside: L = λ × W.','f-load'],
   ['Bottleneck','Performance','The one resource that limits the throughput of the whole system. Scaling anything else does not help.','scale'],
+  ['Capacity planning','Performance','Working out the compute, storage and bandwidth a system needs for its expected load, plus headroom, before it runs out.','estimate'],
+  ['Data compression','Performance','Encoding data in fewer bytes, such as gzip or zstd for text and columnar compression for analytics, trading CPU for less storage and bandwidth.','f-units'],
   ['Availability','Reliability','The share of time a system serves requests correctly, such as 99.9%.','f-avail'],
   ['MTBF and MTTR','Reliability','Mean time between failures and mean time to recovery. Availability ≈ MTBF ÷ (MTBF + MTTR).','f-avail'],
   ['SLI, SLO and SLA','Reliability','The measured indicator, your internal target for it, and the customer contract with penalties.','faq'],
@@ -1565,25 +1988,34 @@ mod('glossary',function(){
   ['Redundancy','Reliability','Extra copies of a component so one can fail without an outage.','f-avail'],
   ['Failover','Reliability','Moving traffic to a standby when the primary fails, automatically or by hand.','lb'],
   ['Health check','Reliability','A periodic probe, such as GET /healthz, that decides whether an instance receives traffic.','lb'],
-  ['Graceful degradation','Reliability','Serving a reduced experience, such as cached or partial results, instead of failing completely.','faq'],
-  ['Circuit breaker','Reliability','Stops calling a failing dependency for a cooldown so one failure does not cascade.','faq'],
-  ['Retry with backoff','Reliability','Retrying after growing, randomized waits so retries do not stampede a struggling service.','c-pay'],
+  ['Graceful degradation','Reliability','Serving a reduced experience, such as cached or partial results, instead of failing completely.','faults'],
+  ['Circuit breaker','Reliability','Stops calling a failing dependency for a cooldown so one failure does not cascade.','faults'],
+  ['Retry with backoff','Reliability','Retrying after growing, randomized waits so retries do not stampede a struggling service. Keep retry logic in one layer, with a budget.','faults'],
   ['Idempotency','Reliability','Doing an operation twice has the same effect as doing it once, which makes retries safe.','c-pay'],
+  ['Fault tolerance','Reliability','Keeping a service useful while one of its parts has failed, through redundancy, timeouts, bulkheads and graceful degradation.','faults'],
+  ['Timeout','Reliability','The longest a caller waits for an answer before giving up. Every network call needs one, set a little above the dependency’s p99.','faults'],
+  ['Bulkhead','Reliability','A separate, capped pool of threads or connections for each dependency, so one slow dependency cannot use up everything.','faults'],
+  ['Load shedding','Reliability','Turning new requests away on purpose with a fast 503 when a service is full, so the requests it accepts are still answered in time.','faults'],
+  ['Reliability','Reliability','A system doing the right thing over time, even while parts of it fail. Measured with availability, error rates and how fast it recovers.','f-avail'],
+  ['High availability','Reliability','Designing a service to keep answering through failures, with redundant copies, automatic failover and no single point of failure, often to 99.99% or better.','f-avail'],
   ['Vertical scaling','Scaling','Making one machine bigger: more CPU, memory or disk. Simple, with a hard ceiling.','scale'],
   ['Horizontal scaling','Scaling','Adding machines behind a load balancer. Needs stateless services and partitioned data.','scale'],
   ['Stateless service','Scaling','Keeps nothing about a client between requests, so any instance can serve any request.','scale'],
-  ['Load balancer','Scaling','Spreads incoming requests across healthy servers.','lb'],
-  ['Cache','Scaling','A fast copy of data that is slow to fetch or compute, usually held in memory.','cache'],
-  ['CDN','Scaling','Edge servers around the world that cache content close to users.','f-request'],
+  ['Load balancer','Scaling','Spreads incoming requests across healthy servers. Load balancing can be round robin, least connections or by a hash of the client.','lb'],
+  ['Cache','Scaling','A fast copy of data that is slow to fetch or compute, usually held in memory. Caching trades freshness for speed.','cache'],
+  ['CDN','Scaling','Edge servers around the world that cache content close to users. CDN caching follows each file’s TTL, and versioned file names make updates instant.','f-request'],
   ['Replication','Scaling','Keeping copies of the same data on several machines for read capacity and failover.','scale'],
   ['Sharding','Scaling','Splitting data across machines by a key so each holds one part. Also called partitioning.','scale'],
   ['Hot spot','Scaling','A key or shard that gets far more traffic than the rest, such as a celebrity’s profile.','c-feed'],
   ['Autoscaling','Scaling','Adding and removing instances automatically based on load or queue depth.','queues'],
   ['Backpressure','Scaling','Slowing producers down when consumers cannot keep up, instead of buffering forever.','queues'],
   ['Rate limiting','Scaling','Capping how many requests a client may make in a time window.','ratelimit'],
+  ['Scalability','Scaling','How well a system handles more load by adding resources: up, with a bigger machine, or out, with more machines. Good designs can scale out.','scale'],
+  ['Cache invalidation','Scaling','Removing or updating cached data when the source changes: by TTL, by deleting the key on every write, or with versioned keys. Getting it wrong serves stale data.','cache'],
+  ['Cache stampede','Scaling','Many requests missing the same expired key at once and all hitting the database. Prevented with a lock per key, early refresh or jittered TTLs.','cache'],
   ['ACID','Data','Atomic, consistent, isolated, durable: the guarantees of a database transaction.','f-data'],
   ['Transaction','Data','A group of operations that succeed or fail together.','f-data'],
-  ['Index','Data','A sorted structure that finds rows without a full scan. Speeds reads, slows writes.','f-data'],
+  ['Index','Data','A sorted structure, usually a B-tree, that finds rows without a full scan. Indexing speeds reads and slows writes.','dbperf'],
   ['Normalization','Data','Keeping one copy of each fact. Denormalization copies data to make reads faster.','faq'],
   ['SQL and NoSQL','Data','Relational databases with schemas and joins, versus key value, document, wide column and graph stores built for specific access patterns.','f-data'],
   ['OLTP and OLAP','Data','Many small transactional reads and writes, versus large analytical scans over history.','f-data'],
@@ -1591,6 +2023,26 @@ mod('glossary',function(){
   ['Write-ahead log','Data','Changes appended to a log before they are applied, for crash recovery and replication.','f-data'],
   ['Change data capture','Data','Streaming a database’s changes from its log to other systems, such as caches and search indexes.','faq'],
   ['LSM tree','Data','A storage engine that buffers writes in memory and flushes sorted files: fast writes, used by Cassandra and RocksDB.','c-kv'],
+  ['Batch processing','Data','Running a job over a large, bounded set of data at once, such as all of yesterday’s orders. Exact and easy to rerun, but late.','dataproc'],
+  ['Stream processing','Data','Processing events continuously as they arrive, in time windows, so results are seconds old. Flink and Kafka Streams are examples.','dataproc'],
+  ['MapReduce','Data','A batch model where map turns records into key value pairs and reduce combines the values for each key, spread across many machines.','dataproc'],
+  ['ETL','Data','Extract, transform, load: copying data out of source systems, cleaning it and loading it into a warehouse. ELT loads first and transforms later.','dataproc'],
+  ['Data pipeline','Data','The scheduled, monitored chain of steps that moves data from where it is produced to where it is used.','dataproc'],
+  ['Data lake','Data','Cheap object storage holding raw data of every kind in open formats, structured only when it is read.','dataproc'],
+  ['Data warehouse','Data','An analytics database of cleaned tables stored by column, built for SQL that scans and adds up billions of rows.','dataproc'],
+  ['Bloom filter','Data','A bit array and a few hash functions that answer “have I seen this?” in a few bits per item: no means no, yes means probably.','sketches'],
+  ['HyperLogLog','Data','A sketch that counts distinct items in fixed memory, about 1% off with 12 KB, by tracking runs of leading zeros in hashes.','sketches'],
+  ['Query optimization','Data','Making a query cheaper by reading its plan and fixing what it shows: a matching index, fewer columns, no functions on indexed columns.','dbperf'],
+  ['Connection pooling','Data','Reusing a small set of open database connections across requests instead of opening a new one each time.','dbperf'],
+  ['Cache warming','Data','Filling a cache with hot keys before it takes traffic, so a restart does not send every read to the database at once.','dbperf'],
+  ['N+1 queries','Data','One query for a list and one more per item for its related rows. A join or a single IN query replaces them.','dbperf'],
+  ['Database','Data','An organized store of data with a safe way to query and change it. Relational, key value, document, wide column, graph and search databases each trade different things.','f-data'],
+  ['BASE','Data','Basically available, soft state, eventually consistent: the looser guarantee many NoSQL stores give instead of ACID, trading immediate consistency for availability.','faq'],
+  ['Full text search','Data','Searching for words inside text with an inverted index that maps each word to the documents containing it, ranked by relevance. Elasticsearch is the usual example.','f-data'],
+  ['Vector database','Data','A vector DB stores embeddings, lists of numbers that capture meaning, and finds the nearest ones to a query quickly, for semantic search and retrieval for LLMs.','f-data'],
+  ['B-tree','Data','The balanced tree behind most database indexes: a few page reads find any key and range scans are fast, while each write updates pages in place.','dbperf'],
+  ['Checksum','Data','A small value computed from data, such as a CRC or a hash, stored with it so corruption or exact duplicates can be detected later.','c-crawl'],
+  ['Erasure coding','Data','Splitting data into pieces plus parity pieces so that any k of the n pieces rebuild it: as durable as three copies at about half the storage. Object stores use it.','f-data'],
   ['Strong consistency','Distributed','Every read sees the latest completed write, as if there were only one copy.','cap'],
   ['Eventual consistency','Distributed','Replicas may disagree for a while but converge once writes stop.','cap'],
   ['CAP theorem','Distributed','During a network partition, a replicated system must choose consistency or availability.','cap'],
@@ -1604,6 +2056,8 @@ mod('glossary',function(){
   ['Gossip protocol','Distributed','Nodes share state with a few random peers each round until everyone knows.','c-kv'],
   ['Two-phase commit','Distributed','A coordinator asks all participants to prepare, then to commit. Atomic but blocking.','faq'],
   ['Saga','Distributed','A chain of local transactions, each with a compensating action that undoes it.','faq'],
+  ['Consistency models','Distributed','The promises a distributed store makes about what reads see after writes, from strong (linearizable) through causal and read your writes to eventual.','cap'],
+  ['Merkle tree','Distributed','A tree of hashes in which each parent hashes its children, so two replicas can find which key ranges differ by comparing a few hashes instead of all the data.','c-kv'],
   ['DNS','Networking','Turns names into IP addresses, with answers cached at every level for each record’s TTL.','f-request'],
   ['TCP and UDP','Networking','TCP is a reliable, ordered stream with a handshake. UDP sends independent packets with no guarantees.','faq'],
   ['TLS','Networking','Encrypts a connection and proves the server’s identity. HTTPS is HTTP over TLS.','f-request'],
@@ -1615,6 +2069,14 @@ mod('glossary',function(){
   ['WebSocket','Networking','A long lived, two way connection over which either side can send at any time.','f-comm'],
   ['Server-sent events','Networking','A one way stream of events from server to browser over plain HTTP.','f-comm'],
   ['Long polling','Networking','The server holds a request open until there is news, then the client asks again.','f-comm'],
+  ['API design','Networking','Choosing the resources, operations, fields and errors an API exposes. It is the contract clients build on, so it is hard to change later.','api'],
+  ['Client server','Networking','A model where clients send requests and servers own the data and answer them. Almost every system in this Casebook is built on it.','api'],
+  ['REST','Networking','An API style that names resources with URLs and acts on them with HTTP methods such as GET, POST, PUT and DELETE, usually with JSON.','api'],
+  ['GraphQL','Networking','An API style with one endpoint where the client asks for exactly the fields it needs, across resources, in one request.','api'],
+  ['gRPC','Networking','Remote procedure calls over HTTP/2 with typed contracts in Protobuf, popular between internal services.','api'],
+  ['Serialization','Networking','Turning an object into bytes to send or store, as JSON, Protobuf or Avro. Deserialization turns the bytes back into an object.','api'],
+  ['Synchronous and asynchronous','Networking','A synchronous call waits for the answer before moving on; asynchronous work is handed off, through a queue or a callback, and finished later.','f-comm'],
+  ['WebRTC','Networking','A browser standard for real time audio, video and data sent directly between peers; servers only set up the call and relay when no direct path works.','f-comm'],
   ['Message queue','Messaging','A buffer where each message goes to one consumer and is deleted once acknowledged.','queues'],
   ['Pub/sub','Messaging','Every subscriber of a topic receives every message published to it.','queues'],
   ['Log or stream','Messaging','An ordered, durable sequence of messages that consumers read at their own offset and can replay, as in Kafka.','queues'],
@@ -1622,12 +2084,38 @@ mod('glossary',function(){
   ['At-least-once delivery','Messaging','Messages are never lost but may arrive twice, so consumers must be idempotent.','queues'],
   ['Dead letter queue','Messaging','Where messages go after repeated failures, so they stop blocking the rest.','queues'],
   ['Fan-out','Messaging','One event triggering many deliveries, such as a post pushed to every follower’s feed.','c-feed'],
-  ['Authentication','Security','Proving who someone is: passwords, keys, tokens.','faq'],
-  ['Authorization','Security','Deciding what an authenticated identity is allowed to do.','faq'],
+  ['Authentication','Security','Proving who someone is: passwords, keys, tokens.','access'],
+  ['Authorization','Security','Deciding what an authenticated identity is allowed to do.','access'],
   ['Encryption in transit and at rest','Security','TLS on the wire; encrypted disks and objects with keys held in a key management service.','faq'],
   ['Hashing','Security','A one way fingerprint of data, used for passwords (with a slow, salted hash), checksums and partitioning.','faq'],
-  ['JWT','Security','A signed token carrying claims that services can verify without a database lookup.','faq'],
-  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','faq']
+  ['JWT','Security','A signed token carrying claims that services can verify without a database lookup.','access'],
+  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','access'],
+  ['Role based access control (RBAC)','Security','Granting permissions to roles such as viewer, editor and admin, and giving people roles, so access is managed in one place.','access'],
+  ['Single sign on (SSO)','Security','Signing in once with a central identity provider and being let into every connected app, through SAML or OpenID Connect.','access'],
+  ['Secrets management','Security','Keeping API keys and passwords in a vault that encrypts them, controls and logs every read, and rotates them, instead of in code.','access'],
+  ['Observability','Operations','How well you can understand what a system is doing from the metrics, logs and traces it gives off, including failures nobody predicted.','observe'],
+  ['Logging','Operations','Writing a structured record of each important event, with the trace ID, so single requests can be investigated later.','observe'],
+  ['Metrics','Operations','Numbers measured over time, such as request rate, error rate and p99 latency. Cheap to keep and the basis of dashboards and alerts.','observe'],
+  ['Distributed tracing','Operations','Following one request across services as a tree of timed spans, to see where its time went.','observe'],
+  ['Correlation ID','Operations','An ID created where a request enters and passed along on every call and log line, so everything one request touched can be found.','observe'],
+  ['Monitoring','Operations','Watching known signals such as latency, traffic, errors and saturation against expectations, on dashboards and with outside probes.','observe'],
+  ['Alerting','Operations','Paging a human when users are hurt or soon will be. Alert on symptoms tied to the SLO, not on every cause.','observe'],
+  ['Time series database','Operations','A database built for timestamped numbers, with fast appends, strong compression and time window queries. Prometheus is one.','observe'],
+  ['Blue green deployment','Operations','Running two full environments and switching all traffic from the old (blue) to the new (green) at once, with an equally fast switch back.','deploy'],
+  ['Canary release','Operations','Sending a small share of traffic to a new version first and comparing its metrics with the old one before widening the rollout.','deploy'],
+  ['Feature flags','Operations','Runtime switches that turn a feature on or off for chosen users without a deploy, separating shipping code from releasing it.','deploy'],
+  ['Rolling deploy','Operations','Replacing instances a few at a time, each passing its health check before the next, with no extra environment.','deploy'],
+  ['Event driven architecture','Architecture','Services publish events about what happened and react to the events of others, instead of calling each other and waiting.','events'],
+  ['Event sourcing','Architecture','Storing every change as an event in an append only log and rebuilding current state by replaying it, often from a snapshot.','events'],
+  ['CQRS','Architecture','Command Query Responsibility Segregation: separate models for changing data and for reading it, so each can be shaped and scaled on its own.','events'],
+  ['Materialized view','Architecture','A precomputed query result stored and kept up to date as the data changes, so reads are fast. CQRS read models are materialized views.','events'],
+  ['Monolith','Architecture','One deployable unit holding the whole application: simple to build and run, harder when many teams must ship parts of it on their own.','services'],
+  ['Microservices','Architecture','Small services that each own one business area and its data and are deployed independently, at the cost of network calls and more to operate.','services'],
+  ['Service discovery','Architecture','A registry of which healthy instances of each service are running, so callers find them by name instead of hard coded addresses.','services'],
+  ['Sidecar','Architecture','A helper process, usually a proxy, deployed next to each service instance to add retries, mutual TLS and metrics without code changes.','services'],
+  ['Service mesh','Architecture','Sidecar proxies next to every service plus a control plane that configures them, such as Istio or Linkerd.','services'],
+  ['Backend for frontend (BFF)','Architecture','A thin backend made for one client, such as the mobile app, that gathers and shapes what each screen needs in one call.','services'],
+  ['Strangler pattern','Architecture','Replacing a monolith gradually by routing one path at a time to new services until the old code serves nothing.','services'],
   ].map(function(r){return {t:r[0],c:r[1],d:r[2],l:r[3]};});
   var list=$('#gl-list'),cats=['All'],cat='All',q='';
   G.forEach(function(it){

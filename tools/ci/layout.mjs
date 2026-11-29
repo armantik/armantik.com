@@ -12,10 +12,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { Report, listFiles, read, startServer, browserOptions } from "./lib.mjs";
+import { Report, listFiles, read, startStaticServer, browserOptions } from "./lib.mjs";
 
 const r = new Report("Layout and contrast");
-const server = await startServer();
+const server = await startStaticServer();
 const BASE = server.base;
 const SHOTS = process.env.SCREENSHOTS ? path.resolve(process.env.SCREENSHOTS) : null;
 const PER_KIND = 4; /* problems of one kind shown per page and view; the rest are counted */
@@ -260,7 +260,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  await server.close();
 }
 
 r.note(`Checked ${pages.length} pages in ${THEMES.length} themes at ${WIDTHS.map((w) => w[1] + "px").join(", ")}: ${views} views.`);
