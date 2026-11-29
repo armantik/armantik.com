@@ -278,6 +278,10 @@ SECTIONS.push({
   glossary: [["Bloom filter", "Data"], ["HyperLogLog", "Data"]],
   faq: ["What is a Bloom filter, and where is it used?", "How can you count unique visitors without storing every ID?"],
   quiz: "A Bloom filter says a URL is in the set", tradeoff: "Exact count or sketch",
+  boards: {
+    "sketches-bloom": ["32 bits", "apple", "0, 6 and 17", "pear", "12, 3 and 25", "plum", "bit 8", "cherry", "0.5%"],
+    "sketches-hll": ["64 registers", "1,000", "780", "2,000", "1,699"],
+  },
   sim: async (page, bad, where) => {
     const add = async (w) => { await type(page, "pd-word", w); await click(page, "pd-add"); };
     const check = async (w, want) => { await type(page, "pd-word", w); await click(page, "pd-check"); const got = await text(page, "pd-result"); if (got !== want) bad(`checking "${w}" says "${got}", expected "${want}"`); };
