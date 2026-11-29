@@ -159,6 +159,7 @@
   .uses b { font-weight: 600; }
   .probs { display: flex; flex-wrap: wrap; gap: 5px; }
   .prob { font: 500 12px var(--body); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
+  a.prob { color: var(--accent); border-color: var(--accent); }
   pre.snip { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; font: 400 12.5px/1.55 var(--mono); overflow-x: auto; white-space: pre; }
   .pit { margin: 0; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: var(--slow-soft); border-left: 3px solid var(--slow); }
   .pit b { color: var(--slow); }
@@ -409,6 +410,12 @@
       pit: '<b>Interviewers notice.</b> Writing <code>new Stack&lt;&gt;()</code> is a common small red flag; ArrayDeque is the modern answer.' }
   ];
 
+  /* classic problems that have a guide of their own in the Lab */
+  const GUIDE = { 'Two Sum': 'two-sum.html', 'Merge Intervals': 'merge-intervals.html', 'Kth Largest Element': 'kth-largest.html',
+    'Kth Largest (counting)': 'kth-largest.html', 'Number of Islands': 'number-of-islands.html', 'Word Search (pruning)': 'word-search.html',
+    'LRU Cache': 'lru-lfu-cache.html', 'LFU Cache': 'lru-lfu-cache.html', 'Logger Rate Limiter': 'logger-rate-limiter.html',
+    'Design Hit Counter': 'hit-counter.html', 'Design Rate Limiter': 'rate-limiter.html' };
+
   const NEEDS = [
     ['Look something up by key, fast', 'hashmap', 'Two Sum, caches, memo'],
     ['Count how often things appear', 'hashmap', 'merge(x, 1, Integer::sum), or int[26] for letters'],
@@ -502,7 +509,7 @@
       <div class="ops">${ops}</div>
       <span class="label">Good for</span>
       <ul class="uses">${c.uses.map(u => `<li>${u}</li>`).join('')}</ul>
-      ${c.probs.length ? `<span class="label">Classic problems</span><div class="probs">${c.probs.map(p => `<span class="prob">${p}</span>`).join('')}</div>` : ''}
+      ${c.probs.length ? `<span class="label">Classic problems</span><div class="probs">${c.probs.map(p => GUIDE[p] ? `<a class="prob" href="${GUIDE[p]}">${p}</a>` : `<span class="prob">${p}</span>`).join('')}</div>` : ''}
       <pre class="snip">${esc(c.snip)}</pre>
       <p class="pit">${c.pit}</p>
     </article>`;
