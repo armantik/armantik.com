@@ -103,9 +103,19 @@ Write the phone number with country code and no spaces. Set `emailBytes` or `C` 
 
 Each page in `help/` has the same four parts: a one line summary, a "How I can help" paragraph with a short list, "The plan" (a numbered step diagram) and "Interested?" with the contact buttons. To change a step in the plan, edit its `<li>` inside `<ol class="plan">`: `s` is the step name, `d` what happens, `w` how long or when. Three to five steps fit best. `show.help: false` in `content.js` hides the links to these pages in the menus, on the home page and on the card.
 
+### The Ask me form
+
+The **Ask me** buttons open a Google Form, **Ask Arman**, in your Google Drive. Answers land in the sheet **Ask Arman (Responses)**, and Google emails you for each new one. The form asks for a name, an email, the topic, a few lines, a timeline, the preferred language (English or Persian), a LinkedIn or CV link, and consent to keep the details only for replying.
+
+- **Where the buttons are:** under "Interested?" on each How I help page, under "Not sure which one?" on the How I help hub, in Let's talk on the home page (plus its "Something else? Ask me" link), as "ask me" in the contact row of the footer band, and in the keep in touch row on the card.
+- **The address** is `links.ask` in `content.js`. Set it to `""` to hide every Ask me button.
+- **A button can open the form with its topic already ticked:** `data-ask-topic="Interview prep"` on the link, written exactly as the option in the form. That needs `links.askTopicField`, the id of the topic question, which **Get pre-filled link** in the form shows (`entry.` followed by digits). `assets/site.js` and `tools/prerender.js` both build these links, so the HTML matches.
+- **To change the questions**, edit the form in Google Forms. The site needs no change unless you rename a topic; then change `data-ask-topic` on that help page too.
+- The line beside the help page buttons promises a reply within two working days. Change it in the six `ask-note` lines if that changes.
+
 ### The How can I help footer
 
-At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band. On the left: "Hard to understand?" and "Interview soon?", each with a tick. On the right: "Write to me" with the same contact ways as Let's talk on the home page (your email as an image, copy email, email me, LinkedIn, Medium), then Interview prep (with a tick) and All the ways I help. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
+At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band. On the left: "Hard to understand?" and "Interview soon?", each with a tick. On the right: "Write to me" with the same contact ways as Let's talk on the home page (your email as an image, ask me, copy email, email me, LinkedIn, Medium), then Interview prep (with a tick) and All the ways I help. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
 
 - **Where it sits:** on site pages just above `<footer class="site-foot">`; on Lab guides after the guide. The Lab guides now load `content.js` and `assets/site.js` at the bottom, so Email me and Copy email work there too, and the two help links follow `show.help` everywhere.
 - **The System Design Casebook pages** add `aa-pad` to the class, like their bar on top.
