@@ -30,6 +30,7 @@ armantik.com/
 │   ├── style.css              shared look; change a color once and every page follows
 │   ├── site.js                builds the lists from content.js (no need to edit)
 │   ├── theme.js               the light and dark switch (no need to edit)
+│   ├── help-foot.css          the "How can I help?" band at the bottom of the Lab, Writing and Lab guides
 │   ├── icons/                 hand-drawn icons as separate SVG files (for print, slides and posts)
 │   ├── og-image.png           the 1200x630 image shown when a page is shared on LinkedIn, Slack and the like
 │   ├── logo.svg, logo-dark.svg  the Arman✓ logo with fixed colors, for slides and print
@@ -102,6 +103,15 @@ Write the phone number with country code and no spaces. Set `emailBytes` or `C` 
 
 Each page in `help/` has the same four parts: a one line summary, a "How I can help" paragraph with a short list, "The plan" (a numbered step diagram) and "Interested?" with the contact buttons. To change a step in the plan, edit its `<li>` inside `<ol class="plan">`: `s` is the step name, `d` what happens, `w` how long or when. Three to five steps fit best. `show.help: false` in `content.js` hides the links to these pages in the menus, on the home page and on the card.
 
+### The How can I help footer
+
+At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band: "Hard to understand?" and "Interview soon?" with a tick each, then Write to me, Interview prep and All the ways I help. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
+
+- **Site pages** (they load `assets/site.js`): the band sits just above `<footer class="site-foot">`. Write to me opens a mail to you, and the two help links follow `show.help`.
+- **Lab guides** (they don't load `site.js`): the band sits after the guide, before the scripts at the bottom. Write to me goes to Let's talk on the home page, where Email me and Copy email are. The System Design Casebook pages add `aa-pad` to the class, like their bar on top.
+- **To change the words**, edit them in every page that has `id="help-foot"` (search for it). To add the band to a new page, link `assets/help-foot.css` and copy the `<aside class="aa-helpfoot">` block from a page of the same kind.
+- The home page, the How I help pages and the card leave it out on purpose: each already ends with a way to reach you.
+
 ### Hand-drawn icons
 
 Every page uses the same marker style icons, drawn with rough.js: one per section in the left rail, a large one above the title of each inner page, and smaller ones on the Lab cards, the How I help tiles and rows, and the buttons. They are inline SVG, so their lines take the text color (dark on light, light on dark) and the scribble fill is petrol (styles: `.ico`, `.sec-ico`, `.page-ico` in `assets/style.css`). The Lab track icons on the home page and the Lab page come from `<template id="ico-...">` blocks near the bottom of those pages. All icons are shown on `/brand/`.
@@ -133,7 +143,7 @@ Add a block to `talks: [` in `content.js` (title, date, event, href, summary). T
      { site: "NeetCode", href: "https://neetcode.io/problems/climbing-stairs" }
    ]
    ```
-3. Optional: copy three things from the top of any existing guide so the new one matches: the `<script src="../assets/theme.js">` line, the `<style>` block that starts with `/* armantik.com bar`, and the `<nav class="aa-labbar">` line (plus the `<p class="aa-prob">` line for an algorithm). System design guides should not link to other sites.
+3. Optional: copy three things from the top of any existing guide so the new one matches: the `<script src="../assets/theme.js">` line, the `<style>` block that starts with `/* armantik.com bar`, and the `<nav class="aa-labbar">` line (plus the `<p class="aa-prob">` line for an algorithm). For the "How can I help?" band at the end, also copy the `assets/help-foot.css` link and the `<aside class="aa-helpfoot">` block (see "The How can I help footer"). System design guides should not link to other sites.
 4. For an algorithm, start the page with the problem, step by step. Add `<link rel="stylesheet" href="../assets/problem.css">` under the `theme.js` line, then copy the `<section class="pb" id="problem">` block and the `<h2 class="pb-solve-h" id="solve">` line that follows it from any algorithm guide (for example `lab/two-sum.html`), right after the guide's `</header>`. Fill in the six steps in your own words, with your own example: what you get, what you return, the rules, try it by hand, edge cases to check, and the question behind the solutions. The section takes its colors from the guide, in light and dark. Small drawings are available: `pb-cells` for an array or a grid (classes `on`, `hl`, `w`), `pb-line` for ranges on a number line, `pb-table` for a short table of calls.
 
 ### The System Design Casebook and its case study pages

@@ -1,0 +1,51 @@
+/* "How can I help?" band at the bottom of a page.
+   One file for every page that shows it: the site pages (just above the copyright line) and the Lab guides
+   (after the guide). Like the armantik.com bar, it carries its own colors and spacing, so it looks the same
+   whatever the page's own styles are, in light and dark. The markup to copy is in README.md,
+   "The How can I help footer". Add aa-pad to the class on pages whose body has no side padding. */
+.aa-helpfoot {
+  --hf-ink: #16211F; --hf-muted: #4A5855; --hf-line: #DCE3E0; --hf-accent: #0F5C55;
+  --hf-mono: "JetBrains Mono", "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --logo-tick: var(--hf-accent);
+  box-sizing: border-box; max-width: 1160px; margin: 72px auto 0; padding: 28px 0 34px;
+  border-top: 1px solid var(--hf-line); color: var(--hf-ink);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 22px 36px;
+  font-size: 16px; line-height: 1.55; text-align: left;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aa-helpfoot { --hf-ink: #E3EAE7; --hf-muted: #A3B1AD; --hf-line: #2B3633; --hf-accent: #5BB8AA; } }
+:root[data-theme="dark"] .aa-helpfoot { --hf-ink: #E3EAE7; --hf-muted: #A3B1AD; --hf-line: #2B3633; --hf-accent: #5BB8AA; }
+.aa-helpfoot.aa-pad {
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin-top: 8px;
+}
+.aa-helpfoot *, .aa-helpfoot *::before, .aa-helpfoot *::after { box-sizing: border-box; }
+.aa-helpfoot [hidden] { display: none !important; }
+
+.aa-helpfoot .aa-hf-main { flex: 1 1 440px; min-width: 0; display: grid; gap: 10px; }
+.aa-helpfoot .aa-hf-label { margin: 0; font: 500 13px/1.4 var(--hf-mono); color: var(--hf-accent); letter-spacing: 0; text-transform: none; }
+.aa-helpfoot .aa-hf-h {
+  margin: 0; padding: 0; border: 0; color: var(--hf-ink);
+  font-family: var(--display, var(--f-display, inherit)); font-size: clamp(25px, 3.6vw, 34px); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em;
+}
+.aa-helpfoot .aa-hf-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; max-width: 64ch; }
+.aa-helpfoot .aa-hf-list li {
+  margin: 0; padding: 0; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; align-items: start;
+  color: var(--hf-muted); font-size: 16.5px; line-height: 1.55;
+}
+.aa-helpfoot .aa-hf-list li::before, .aa-helpfoot .aa-hf-list li::marker { content: none; }
+.aa-helpfoot .aa-hf-list svg { width: 10px; height: 15px; margin-top: 0.3em; }
+.aa-helpfoot .aa-hf-list b { color: var(--hf-ink); font-weight: 600; }
+
+.aa-helpfoot .aa-hf-cta {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
+  font: 500 14px/1.4 var(--hf-mono);
+}
+.aa-helpfoot .aa-hf-cta a {
+  color: var(--hf-muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; border: 0; background: none;
+}
+.aa-helpfoot .aa-hf-cta a:hover { color: var(--hf-accent); }
+.aa-helpfoot .aa-hf-cta .aa-hf-write {
+  color: var(--hf-accent); font-size: 17px; font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+.aa-helpfoot .aa-hf-cta .aa-hf-write:hover { color: var(--hf-ink); }
