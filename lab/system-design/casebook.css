@@ -617,3 +617,7 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .pd-regs{display:flex;align-items:flex-end;gap:2px;height:100px;margin-top:14px;border-bottom:1px solid var(--rule)}
 .pd-regs span{flex:1;min-width:2px;background:var(--blue);border-radius:2px 2px 0 0}
 @media (max-width:560px){.pd-bits{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.db-sql{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);font-size:13px;overflow-wrap:anywhere}
+.db-sql code{white-space:normal}
+.db-bar{height:10px;margin-top:14px;border-radius:5px;background:var(--rule);overflow:hidden}
+.db-bar span{display:block;height:100%;background:var(--amber);border-radius:5px;transition:width .3s}

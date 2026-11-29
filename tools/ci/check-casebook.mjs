@@ -9,6 +9,11 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { ROOT, Report, startStaticServer } from "./lib.mjs";
 
+/* the 98 terms Arman listed, each mapped to the Core definitions entry that must answer it */
+const TERMS = JSON.parse(fs.readFileSync(new URL("./data/system-design-terms.json", import.meta.url), "utf8"));
+/* "Pub/Sub" becomes "pub sub", "SQL vs NoSQL" becomes "sql nosql", "LSM Trees" becomes "lsm tree" */
+const termQuery = (t) => t.toLowerCase().replace(/[\/-]/g, " ").split(/\s+/).filter((w) => w && w !== "vs").map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)).join(" ");
+
 const r = new Report("System Design Casebook");
 const PAGE = "lab/system-design-casebook.html";
 const CSS = "lab/system-design/casebook.css";
@@ -296,6 +301,32 @@ SECTIONS.push({
   },
 });
 
+/* IV.16 Database performance: one slow query, three index choices, and N+1 */
+SECTIONS.push({
+  id: "dbperf", code: "IV.16", title: "Database performance", level: "Intermediate",
+  terms: ["Query plan", "Query optimization", "N+1 queries", "Connection pooling", "Cache warming"],
+  glossary: [["Query optimization", "Data"], ["Connection pooling", "Data"], ["Cache warming", "Data"], ["N+1 queries", "Data"], ["Index", "Data"]],
+  faq: ["How do you find out why a query is slow?", "What is the N+1 query problem?"],
+  quiz: "A query filters orders on customer_id and created_at", tradeoff: "Add an index or not",
+  sim: async (page, bad) => {
+    for (const [choice, plan, rows, time] of [
+      ["No index", "Seq scan", "1,000,000", "about 400 ms"],
+      ["(customer_id)", "Index scan, then filter", "100", "about 2 ms"],
+      ["(customer_id, created_at)", "Index range scan", "10", "about 0.3 ms"],
+    ]) {
+      await seg(page, "db-index", choice);
+      const got = [await text(page, "db-plan"), await text(page, "db-rows"), await text(page, "db-time")].join(" | ");
+      const want = [plan, rows, time].join(" | ");
+      if (got !== want) bad(`${choice}: "${got}", expected "${want}"`);
+    }
+    await tick(page, "db-n1", true);
+    if ((await text(page, "db-queries")) !== "51 queries") bad(`N+1 on shows "${await text(page, "db-queries")}"`);
+    await tick(page, "db-n1", false);
+    if ((await text(page, "db-queries")) !== "1 query") bad(`N+1 off shows "${await text(page, "db-queries")}"`);
+    await seg(page, "db-index", "No index");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();
@@ -388,6 +419,19 @@ try {
       catch (e) { fail(where, `simulator check stopped: ${e.message.split("\n")[0]}`); }
     }
   }
+
+  /* every term on the list finds its entry in the Core definitions search */
+  let found = 0;
+  for (const [term, title] of TERMS) {
+    await page.fill("#gl-q", termQuery(term));
+    const titles = await page.evaluate(() => [...document.querySelectorAll("#gl-list .g-item")].filter((it) => !it.hidden && it.offsetParent !== null).map((it) => it.querySelector("dt").firstChild.textContent));
+    if (titles.includes(title)) found++;
+    else fail("Core definitions", `searching "${termQuery(term)}" (for ${term}) does not show "${title}"`);
+  }
+  await page.fill("#gl-q", "");
+  r.note(`Core definitions: ${found} of ${TERMS.length} listed terms found.`);
+  const partIv = await page.evaluate(() => ((document.querySelector("#part-3 p") || {}).textContent || "").trim());
+  if (!partIv.startsWith("The components and patterns")) fail(PAGE, `the Part IV intro still reads "${partIv.slice(0, 60)}"`);
 
   for (const e of new Set(errors)) fail(PAGE, e);
   r.note(`Checked ${SECTIONS.length} new section(s) on the Casebook.`);

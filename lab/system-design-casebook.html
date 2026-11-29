@@ -77,6 +77,7 @@
       <li><a href="#deploy" data-sheet="deploy"><span class="code">IV.13</span>Deploying safely<span class="tick">✓</span></a></li>
       <li><a href="#access" data-sheet="access"><span class="code">IV.14</span>Identity and secrets<span class="tick">✓</span></a></li>
       <li><a href="#sketches" data-sheet="sketches"><span class="code">IV.15</span>Probabilistic data structures<span class="tick">✓</span></a></li>
+      <li><a href="#dbperf" data-sheet="dbperf"><span class="code">IV.16</span>Database performance<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -103,14 +104,14 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 45 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 46 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
     <li><a href="#glossary"><span class="rn">Part I</span><span class="rt">Foundations</span><span class="rd">Core definitions, request anatomy, percentiles, availability, queueing, data models</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
     <li><a href="#plan"><span class="rn">Part II</span><span class="rt">Method</span><span class="rd">The 45 minute plan, envelope math, latency numbers</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
     <li><a href="#scale"><span class="rn">Part III</span><span class="rt">Scaling</span><span class="rd">From one box to millions of users in nine steps</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span></a></li>
-    <li><a href="#lb"><span class="rn">Part IV</span><span class="rt">Building blocks</span><span class="rd">Load balancers, caches, hashing, CAP, queues, rate limits</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span></a></li>
+    <li><a href="#lb"><span class="rn">Part IV</span><span class="rt">Building blocks</span><span class="rd">Load balancers, caches, CAP, queues, rate limits, fault tolerance, APIs, observability, events and data pipelines</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span></a></li>
     <li><a href="#usecases"><span class="rn">Part V</span><span class="rt">Case studies</span><span class="rd">Fourteen full designs, URL shortener to payments, plus a use case map</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Basic to advanced</span></a></li>
     <li><a href="#tradeoffs"><span class="rn">Part VI</span><span class="rt">Review</span><span class="rd">The most asked questions, a tradeoff sheet and a quiz</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Mixed</span></a></li>
   </ol>
@@ -643,7 +644,7 @@
 <div class="part-head" id="part-3">
   <span class="pn">Part IV</span>
   <h2>Building blocks</h2>
-  <p>The six components that appear in nearly every design. Learn what each one buys you and what it breaks.</p>
+  <p>The components and patterns that appear in nearly every design. Learn what each one buys you and what it breaks.</p>
 </div>
 
 <section class="sheet" id="lb">
@@ -1450,6 +1451,70 @@
   </ul>
 </section>
 
+<section class="sheet" id="dbperf">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.16</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Database performance</h2>
+    <p class="sub">Many slow systems are a few slow queries. Learn to read what the database is actually doing, reuse its connections, and fill the cache before users arrive.</p>
+  </header>
+  <p>Before adding replicas or shards, look at the query. The database’s planner decides how to run each one, and a missing index can turn a lookup of 10 rows into a scan of a million. Two other everyday culprits sit outside the query: code that sends one query per row, and connections opened from scratch for every request.</p>
+  <dl class="terms">
+    <div><dt>Query plan</dt><dd>The steps the database chose to run a query: which index, which join order, how many rows it expects. <code>EXPLAIN</code> shows the plan; <code>EXPLAIN ANALYZE</code> runs the query and shows the real timings.</dd></div>
+    <div><dt>Query optimization</dt><dd>Making a query cheaper: an index that matches its filters and sort order, selecting only the columns you need, no functions wrapped around indexed columns, and a fresh look at the plan after each change.</dd></div>
+    <div><dt>N+1 queries</dt><dd>Loading a list with one query and then each item’s related row with one more query each: 51 round trips for 50 orders. A join or a single <code>IN</code> query does it in one or two.</dd></div>
+    <div><dt>Connection pooling</dt><dd>Keeping a set of open database connections and lending one to each request, instead of paying for a new TCP and TLS handshake, a login and a server process every time.</dd></div>
+    <div><dt>Cache warming</dt><dd>Filling a cache before it takes traffic, from a list of hot keys or by replaying recent reads, so a restart or a new cluster does not send every read to the database at once.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one slow query</h4>
+    <p class="plate-lede">The orders table has 1,000,000 rows: 100 per customer, 10 of them from the last 30 days. This query runs every time a customer opens their recent orders.</p>
+    <p class="db-sql"><code>SELECT * FROM orders WHERE customer_id = 42 AND created_at &gt; now() - interval '30 days'</code></p>
+    <div class="controls">
+      <span class="inline-field">Index</span>
+      <div class="seg" id="db-index" role="group" aria-label="Index on the orders table">
+        <button type="button" data-v="none" aria-pressed="true">No index</button>
+        <button type="button" data-v="one" aria-pressed="false">(customer_id)</button>
+        <button type="button" data-v="two" aria-pressed="false">(customer_id, created_at)</button>
+      </div>
+    </div>
+    <div class="db-bar" aria-hidden="true"><span id="db-fill"></span></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Plan</dt><dd id="db-plan">Seq scan</dd></div>
+      <div><dt>Rows examined</dt><dd id="db-rows">1,000,000</dd></div>
+      <div><dt>Time</dt><dd id="db-time">about 400 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="db-note"></p>
+    <h4 style="margin-top:22px">Simulator: fifty orders and their customers</h4>
+    <div class="controls">
+      <label class="check" for="db-n1"><input type="checkbox" id="db-n1">Load each order’s customer one by one</label>
+    </div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Queries for one page</dt><dd id="db-queries">1 query</dd></div>
+      <div><dt>Round trips at 1 ms each</dt><dd id="db-qtime">about 1 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="db-n1-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Problem</th><th>How it shows</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><b>Missing index</b></td><td>A seq scan on a big table in the plan</td><td>An index that matches the filter</td></tr>
+      <tr><td><b>Index in the wrong shape</b></td><td>An index scan, then a filter that throws most rows away</td><td>A composite index covering the filter and the sort</td></tr>
+      <tr><td><b>N+1 queries</b></td><td>Dozens of identical small queries per page</td><td>A join, or one <code>IN</code> query for the related rows</td></tr>
+      <tr><td><b>No connection pool</b></td><td>Time spent connecting; the database runs out of connections</td><td>A pool of about 10 to 20 per instance, or a pooler such as PgBouncer</td></tr>
+      <tr><td><b>Cold cache after a restart</b></td><td>Database load jumps right after every deploy</td><td>Warm the cache from a list of hot keys before taking traffic</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Connections and cold caches</h3>
+  <p>Opening a database connection costs a TCP handshake, often TLS, a login and, on PostgreSQL, a whole server process: several milliseconds and a few MB each. A pool of about 10 to 20 connections per application instance, reused by every request, usually beats more connections, because the database can only run about as many queries at once as it has cores; the rest just wait and use memory. When many instances share one database, put a pooler such as PgBouncer in between.</p>
+  <p>After a restart, or when a new cache cluster comes up, every read misses and goes to the database at once. Warm the cache first, from a list of the hottest keys or by replaying recent reads, and move traffic over gradually.</p>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Before scaling the database, ask for the plans of the slowest queries. A missing index is the cheapest fix there is.</li>
+    <li>Indexes cost writes and storage, so index for the queries you actually run, not every column.</li>
+    <li>Say how the application talks to the database: a connection pool, no N+1 on hot paths, and a warm cache before traffic arrives.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -2207,6 +2272,7 @@ operations  doc_id, version, author,
       <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
       <tr><td><b>Secrets in environment variables or a secrets manager</b></td><td>A prototype or a few internal keys with nothing sensitive behind them</td><td>Production credentials: encrypted, every read logged, rotated automatically</td></tr>
       <tr><td><b>Exact count or sketch</b></td><td>The numbers are money or must match exactly: billing, payouts</td><td>Approximate is fine and the data is huge: unique visitors, trending items, seen before checks</td></tr>
+      <tr><td><b>Add an index or not</b></td><td>A frequent query filters or sorts on the column, and reads far outnumber writes</td><td>The table is written far more than it is read, or the column has only a few distinct values</td></tr>
     </tbody>
   </table></div>
 </section>
