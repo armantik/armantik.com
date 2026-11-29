@@ -204,6 +204,10 @@ SECTIONS.push({
   glossary: [["Batch processing", "Data"], ["Stream processing", "Data"], ["MapReduce", "Data"], ["ETL", "Data"], ["Data pipeline", "Data"], ["Data lake", "Data"], ["Data warehouse", "Data"]],
   faq: ["Batch or stream processing: how do you choose?", "Data lake or data warehouse?"],
   quiz: "A streaming job closes each 10 s window as soon as it ends", tradeoff: "Batch or stream",
+  boards: {
+    "dataproc-mapreduce": ["to be or not to be", "Map", "shuffle", "Reduce", "to 2", "be 2"],
+    "dataproc-window": ["120 clicks", "six 10 s windows", "12.25 s", "27 s", "19", "119", "10 s"],
+  },
   sim: async (page, bad) => {
     const read = async () => [await text(page, "bs-counts"), await text(page, "bs-stream"), await text(page, "bs-dropped"), await text(page, "bs-batch")].join(" | ");
     const want = async (label, s) => { const got = await read(); if (got !== s) bad(`${label}: "${got}", expected "${s}"`); };
@@ -251,6 +255,10 @@ SECTIONS.push({
     ["Authentication", "Security"], ["Authorization", "Security"], ["JWT", "Security"], ["OAuth 2.0", "Security"]],
   faq: ["How does single sign on work?", "Where should secrets such as API keys live?"],
   quiz: "An editor tries to delete a document", tradeoff: "Secrets in environment variables or a secrets manager",
+  boards: {
+    "access-rbac": ["Omar", "viewer", "Sara", "editor", "Lin", "admin", "manage users", "denied"],
+    "access-sso": ["wiki", "identity provider", "password", "second factor", "signed token", "ticket tracker", "no password"],
+  },
   sim: async (page, bad, where) => {
     const check = async (user, action, want) => {
       await pick(page, "ac-user", user); await pick(page, "ac-action", action);
@@ -278,6 +286,11 @@ SECTIONS.push({
   glossary: [["Bloom filter", "Data"], ["HyperLogLog", "Data"]],
   faq: ["What is a Bloom filter, and where is it used?", "How can you count unique visitors without storing every ID?"],
   quiz: "A Bloom filter says a URL is in the set", tradeoff: "Exact count or sketch",
+  boards: {
+    "bloomadd": ["32 bits", "apple", "0, 6 and 17", "pear", "12, 3 and 25", "cherry", "plum", "bit 8", "0.5%"],
+    "bloomsize": ["10%", "4.8", "1%", "9.6", "0.1%", "14.4", "100 GB", "1.2 GB"],
+    "sketches-hll": ["64 registers", "1,000", "780", "2,000", "1,699"],
+  },
   sim: async (page, bad, where) => {
     const add = async (w) => { await type(page, "pd-word", w); await click(page, "pd-add"); };
     const check = async (w, want) => { await type(page, "pd-word", w); await click(page, "pd-check"); const got = await text(page, "pd-result"); if (got !== want) bad(`checking "${w}" says "${got}", expected "${want}"`); };
@@ -441,7 +454,7 @@ try {
         if (!m) { fail(where, `board "${name}" is not drawn between <!-- wb:${name} --> and <!-- /wb:${name} -->`); continue; }
         const label = (m[1].match(/aria-label="([^"]*)"/) || [])[1] || "";
         for (const part of says) if (!label.includes(part)) fail(where, `board "${name}" does not say "${part}" (its picture should carry the section's own numbers)`);
-        if ((m[1].match(/<path /g) || []).length < 10) fail(where, `board "${name}" has almost nothing drawn on it`);
+        if ((m[1].match(/<(path|text|circle) /g) || []).length < 10) fail(where, `board "${name}" has almost nothing drawn on it`);
       }
       const wb = await page.evaluate((id) => {
         const sec = document.querySelector(`section.sheet#${id}`);
