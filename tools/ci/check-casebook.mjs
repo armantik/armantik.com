@@ -36,6 +36,41 @@ const expectContains = async (page, where, id, part) => {
 /* ---------- one entry per new section, in rail order ---------- */
 const SECTIONS = [];
 
+/* IV.7 Fault tolerance: the slow payment provider model, pinned by the plan's table */
+SECTIONS.push({
+  id: "faults", code: "IV.7", title: "Fault tolerance", level: "Intermediate",
+  terms: ["Fault tolerance", "Timeout", "Retry budget", "Bulkhead", "Load shedding", "Graceful degradation"],
+  glossary: [["Fault tolerance", "Reliability"], ["Timeout", "Reliability"], ["Bulkhead", "Reliability"], ["Load shedding", "Reliability"],
+    ["Circuit breaker", "Reliability"], ["Graceful degradation", "Reliability"], ["Retry with backoff", "Reliability"]],
+  faq: ["How do you stop one slow dependency from taking down the whole service?", "What is load shedding, and when should a service do it?"],
+  quiz: "A payment provider starts taking 30 s to answer", tradeoff: "Fail fast or wait",
+  sim: async (page, bad, where) => {
+    const rows = [
+      ["100 ms", false, false, false, "100%", "100%", "0", "100 ms"],
+      ["5 s", false, false, false, "6.7%", "73.3%", "720", "35.7 s"],
+      ["5 s", true, false, false, "100%", "0%", "0", "100 ms"],
+      ["5 s", false, true, false, "100%", "10%", "0", "100 ms"],
+      ["5 s", false, false, true, "35.7%", "41.7%", "20", "3.6 s"],
+      ["30 s", true, true, true, "100%", "0%", "0", "100 ms"],
+    ];
+    for (const [lat, to, bh, sh, browse, checkout, queue, p99] of rows) {
+      await seg(page, "ft-lat", lat); await tick(page, "ft-timeout", to); await tick(page, "ft-bulkhead", bh); await tick(page, "ft-shed", sh);
+      const label = `${lat}${to ? " timeout" : ""}${bh ? " bulkhead" : ""}${sh ? " shed" : ""}`;
+      const got = [await text(page, "ft-browse"), await text(page, "ft-checkout"), await text(page, "ft-queue"), await text(page, "ft-p99")];
+      const want = [browse, checkout, queue, p99];
+      if (got.join("|") !== want.join("|")) bad(`${label}: shows ${got.join(", ")}, expected ${want.join(", ")}`);
+    }
+    /* Mark done survives a reload and the progress total matches the rail */
+    await page.click("#faults .done-btn");
+    await page.reload({ waitUntil: "load" });
+    const done = ((await page.locator("#faults .done-btn").textContent()) || "").trim();
+    if (!/Done/.test(done)) bad(`Mark done did not survive a reload (button says "${done}")`);
+    const total = await text(page, "prog-total"), rail = await page.locator(".toc a[data-sheet]").count();
+    if (Number(total) !== rail) bad(`progress total ${total} does not match ${rail} rail links`);
+    await page.click("#faults .done-btn");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();

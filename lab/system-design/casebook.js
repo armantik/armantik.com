@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -573,6 +573,67 @@ mod('tokenbucket',function(){
   build();renderStrip();draw();setInterval(draw,100);
 });
 
+/* ---------- IV.7 Fault tolerance ---------- */
+mod('faults',function(){
+  /* the model is pinned by the Casebook check: 100 ms ticks, 30 s of arrivals, 60 s run, 40 threads */
+  function sim(o){
+    var POOL=40,BH=10,QCAP=20,ARR=300,END=600;
+    var raw=Math.ceil(o.latencyMs/100),dep=o.timeout?Math.min(raw,10):raw,fails=o.timeout&&raw>10;
+    var run=[],q=[],peak=0,busy=[],wait=[],st={b:{n:0,ok:0,lat:[]},c:{n:0,ok:0,lat:[]}};
+    function runningC(){var k=0;for(var i=0;i<run.length;i++)if(run[i].r==='c')k++;return k;}
+    for(var t=0;t<END;t++){
+      for(var i=0;i<run.length;i++){var j=run[i];if(j.end<=t){run.splice(i,1);i--;var l=(j.end-j.a)*100;st[j.r].lat.push(l);if(j.r==='b'?l<=1000:j.ok)st[j.r].ok++;}}
+      if(t<ARR)['b','b','c','c'].forEach(function(r){st[r].n++;
+        if(o.shed&&q.length>=QCAP){st[r].lat.push(0);return;}
+        if(r==='c'&&o.bulkhead&&runningC()>=BH){st[r].lat.push(0);return;}
+        q.push({a:t,r:r});});
+      while(q.length&&run.length<POOL){var x=q.shift();
+        if(x.r==='c'&&o.bulkhead&&runningC()>=BH){st.c.lat.push((t-x.a)*100);continue;}
+        run.push({a:x.a,r:x.r,end:t+(x.r==='b'?1:1+dep),ok:x.r==='b'||!fails});}
+      if(q.length>peak)peak=q.length;
+      busy.push(run.length);wait.push(q.length);
+    }
+    run.concat(q).forEach(function(j){st[j.r].lat.push((END-j.a)*100);});
+    var L=st.b.lat.slice().sort(function(a,b){return a-b;});
+    return {browseOk:Math.round(1000*st.b.ok/st.b.n)/10,checkoutOk:Math.round(1000*st.c.ok/st.c.n)/10,peakQueue:peak,browseP99:L[Math.ceil(0.99*L.length)-1],busy:busy,wait:wait};
+  }
+  var lat=100,svg=$('#ft-chart'),W=800,H=230,X0=56,X1=780,Y0=24,Y1=190;
+  function x(t){return X0+(X1-X0)*t/600;}
+  function draw(r){
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var wmax=Math.max(40,Math.max.apply(null,r.wait));
+    function yb(v){return Y1-(Y1-Y0)*v/40;}
+    function yw(v){return Y1-(Y1-Y0)*v/wmax;}
+    S('rect',{x:x(0),y:Y0,width:x(300)-x(0),height:Y1-Y0,fill:'var(--blue-wash)','fill-opacity':0.55},svg);
+    T('text',{x:x(150),y:Y0+14,'text-anchor':'middle','class':'anno'},svg,'requests arriving');
+    S('line',{x1:X0,x2:X1,y1:yb(40),y2:yb(40),stroke:'var(--amber)','stroke-width':1.5,'stroke-dasharray':'6 4'},svg);
+    T('text',{x:X1,y:yb(40)-5,'text-anchor':'end','font-size':11,'font-weight':650,fill:'var(--amber)'},svg,'40 threads');
+    var pw='',pb='';
+    for(var t=0;t<600;t++){pw+=(t?' L':'M')+x(t)+' '+yw(r.wait[t]);pb+=(t?' L':'M')+x(t)+' '+yb(r.busy[t]);}
+    S('path',{d:pw,fill:'none',stroke:'var(--red)','stroke-width':2},svg);
+    S('path',{d:pb,fill:'none',stroke:'var(--blue)','stroke-width':2.2},svg);
+    S('line',{x1:X0,x2:X1,y1:Y1,y2:Y1,'class':'axis'},svg);
+    for(var s=0;s<=60;s+=10)T('text',{x:x(s*10),y:Y1+16,'text-anchor':'middle','class':'anno'},svg,s+' s');
+    T('text',{x:X0,y:H-4,'font-size':11,'font-weight':650,fill:'var(--blue)'},svg,'busy threads');
+    T('text',{x:X0+110,y:H-4,'font-size':11,'font-weight':650,fill:'var(--red)'},svg,'waiting requests (up to '+nf.format(wmax)+')');
+  }
+  function render(){
+    var o={latencyMs:lat,timeout:$('#ft-timeout').checked,bulkhead:$('#ft-bulkhead').checked,shed:$('#ft-shed').checked};
+    var r=sim(o);
+    $('#ft-browse').textContent=r.browseOk+'%';$('#ft-checkout').textContent=r.checkoutOk+'%';
+    $('#ft-queue').textContent=nf.format(r.peakQueue);$('#ft-p99').textContent=fmtMs(r.browseP99);
+    var note;
+    if(r.browseOk===100&&r.checkoutOk===100)note='Every request is served: there are enough threads for the time each checkout holds one. Pick a slower provider.';
+    else if(r.browseOk===100)note='<b>The failure is contained.</b> Browse stays fast and only checkout suffers, which is the best anyone can do while the provider is slow.'+(o.timeout?' The timeout turns a long wait into a quick error after 1 s.':'')+(o.bulkhead?' The bulkhead caps checkout at 10 threads and leaves 30 for everything else.':'');
+    else if(o.shed&&r.peakQueue<=20)note='Shedding keeps the queue short, so the requests it accepts wait less, but the threads are still stuck on checkout. Shedding works best together with a timeout or a bulkhead.';
+    else note='<b>Browse is failing although it never calls the provider.</b> Checkout holds every thread while it waits, so browse requests queue behind it. Try a timeout or a bulkhead.';
+    $('#ft-note').innerHTML=note;
+    draw(r);
+  }
+  segInit('ft-lat',function(v){lat=+v;render();});
+  ['ft-timeout','ft-bulkhead','ft-shed'].forEach(function(id){$('#'+id).addEventListener('change',render);});
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -939,7 +1000,8 @@ mod('quiz',function(){
     {q:'Why does each trie node in an autocomplete service store its top 5 completions?',o:['To save memory','So a lookup is a walk down the prefix, with no search of the subtree','Because tries cannot be sharded otherwise','To support typo correction'],a:1,w:'Precomputing the answer at every node makes serving cost proportional to the prefix length. The ranking happens offline in the builder.'},
     {q:'A user edits page 3 of a 40 MB file synced in 4 MB blocks. Roughly how much is uploaded?',o:['40 MB','About 4 MB','About 20 MB','Nothing until the next full sync'],a:1,w:'Only blocks whose hash changed are uploaded. A small edit usually touches one block, and content defined chunking keeps it that way even when bytes are inserted.'},
     {q:'What does adaptive bitrate streaming do?',o:['Compresses video harder on the server when traffic is high','Lets the player choose the quality of each segment from measured bandwidth','Sends every quality at once and the player discards the rest','Lowers the frame rate to save bandwidth'],a:1,w:'Each rendition is cut into short segments listed in a manifest. The player picks the next segment’s quality from its throughput and buffer, so quality drops instead of the video freezing.'},
-    {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'}
+    {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'},
+    {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1464,6 +1526,8 @@ mod('faq',function(){
   ['Reliability',0,'What are RPO and RTO?','The recovery point objective is how much data you can afford to lose, such as five minutes, which sets how often you replicate or back up. The recovery time objective is how long you can be down.\nPushing both toward zero needs multi-region active-active setups and costs much more.'],
   ['Reliability',0,'What are the three pillars of observability?','Metrics are cheap aggregated numbers for dashboards and alerts. Logs are detailed records of individual events. Traces follow one request across services with timings for each hop.\nTie them together with a trace ID passed along with every call.'],
   ['Reliability',0,'How would you design metrics and monitoring?','Agents on each host push metrics, or a collector pulls them as Prometheus does, into a time series database built for heavy appends. Keep recent data at full resolution and downsample older data.\nAlert on symptoms users feel, such as error rate and latency against SLOs, rather than on every CPU spike.'],
+  ['Reliability',0,'How do you stop one slow dependency from taking down the whole service?','Put a timeout on every call to it, a little above its normal p99, so a hung call frees its thread. Give it its own bulkhead, a capped pool of threads or connections, so it can only use up its own share.\nAdd a circuit breaker so that once most calls fail, the service stops calling for a while and answers from a fallback. Retry only idempotent calls, with backoff and a retry budget.'],
+  ['Reliability',0,'What is load shedding, and when should a service do it?','Load shedding is turning requests away on purpose, with a fast 503 and a `Retry-After` header, once a service has more work than it can finish in time. A request answered after the client gave up is wasted work that delays everyone else.\nShed early and cheaply, at the load balancer or the first middleware, and shed the least important traffic first: background sync before checkout.'],
   ['APIs and networking',1,'What happens when you type a URL and press Enter?','The browser checks its cache, then resolves the name through DNS: browser, operating system, resolver, then root, top level and authoritative servers. It opens a TCP connection, or QUIC for HTTP/3, negotiates TLS, and sends the HTTP request, which passes load balancers on its way to a server.\nThe HTML response is parsed, further assets are fetched, often from a CDN, and the page is rendered.'],
   ['APIs and networking',0,'REST, gRPC or GraphQL?','REST exposes resources over HTTP, usually with JSON; it is universal and cacheable, ideal for public APIs. gRPC sends compact Protobuf messages over HTTP/2 with typed contracts and streaming, ideal between internal services.\nGraphQL lets clients ask for exactly the fields they need in one round trip, which suits many different clients, but makes caching and rate limiting harder.'],
   ['APIs and networking',1,'Long polling, server-sent events or WebSockets?','Long polling holds a normal request open until data arrives: simple, and it works everywhere. Server-sent events stream one way from server to client over HTTP and reconnect automatically, good for feeds and notifications.\nWebSockets are full duplex with little overhead per message, needed for chat, games and collaborative editing.'],
@@ -1565,10 +1629,14 @@ mod('glossary',function(){
   ['Redundancy','Reliability','Extra copies of a component so one can fail without an outage.','f-avail'],
   ['Failover','Reliability','Moving traffic to a standby when the primary fails, automatically or by hand.','lb'],
   ['Health check','Reliability','A periodic probe, such as GET /healthz, that decides whether an instance receives traffic.','lb'],
-  ['Graceful degradation','Reliability','Serving a reduced experience, such as cached or partial results, instead of failing completely.','faq'],
-  ['Circuit breaker','Reliability','Stops calling a failing dependency for a cooldown so one failure does not cascade.','faq'],
-  ['Retry with backoff','Reliability','Retrying after growing, randomized waits so retries do not stampede a struggling service.','c-pay'],
+  ['Graceful degradation','Reliability','Serving a reduced experience, such as cached or partial results, instead of failing completely.','faults'],
+  ['Circuit breaker','Reliability','Stops calling a failing dependency for a cooldown so one failure does not cascade.','faults'],
+  ['Retry with backoff','Reliability','Retrying after growing, randomized waits so retries do not stampede a struggling service.','faults'],
   ['Idempotency','Reliability','Doing an operation twice has the same effect as doing it once, which makes retries safe.','c-pay'],
+  ['Fault tolerance','Reliability','Keeping a service useful while one of its parts has failed, through redundancy, timeouts, bulkheads and graceful degradation.','faults'],
+  ['Timeout','Reliability','The longest a caller waits for an answer before giving up. Every network call needs one, set a little above the dependency’s p99.','faults'],
+  ['Bulkhead','Reliability','A separate, capped pool of threads or connections for each dependency, so one slow dependency cannot use up everything.','faults'],
+  ['Load shedding','Reliability','Turning new requests away on purpose with a fast 503 when a service is full, so the requests it accepts are still answered in time.','faults'],
   ['Vertical scaling','Scaling','Making one machine bigger: more CPU, memory or disk. Simple, with a hard ceiling.','scale'],
   ['Horizontal scaling','Scaling','Adding machines behind a load balancer. Needs stateless services and partitioned data.','scale'],
   ['Stateless service','Scaling','Keeps nothing about a client between requests, so any instance can serve any request.','scale'],

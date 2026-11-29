@@ -67,6 +67,7 @@
       <li><a href="#cap" data-sheet="cap"><span class="code">IV.4</span>CAP and consistency<span class="tick">✓</span></a></li>
       <li><a href="#queues" data-sheet="queues"><span class="code">IV.5</span>Queues and streams<span class="tick">✓</span></a></li>
       <li><a href="#ratelimit" data-sheet="ratelimit"><span class="code">IV.6</span>Rate limiting<span class="tick">✓</span></a></li>
+      <li><a href="#faults" data-sheet="faults"><span class="code">IV.7</span>Fault tolerance<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -93,7 +94,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 36 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 37 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -921,6 +922,66 @@
   <p>Put the limiter in the API gateway or as middleware, keyed by user ID, API key or IP. Counters live in Redis so every gateway node sees the same numbers; wrap check and decrement in a Lua script (or use <code>INCR</code> with <code>EXPIRE</code>) so two nodes cannot both spend the last token. Rejected calls get <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, and well behaved clients back off exponentially.</p>
 </section>
 
+<section class="sheet" id="faults">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Fault tolerance</h2>
+    <p class="sub">Every dependency will be slow or down at some point. A fault tolerant service notices quickly, limits how much of itself the failure can reach, and keeps doing the parts that still work.</p>
+  </header>
+  <p>The dangerous failure is rarely a dependency that is down: that one answers with an error in a millisecond. It is the dependency that is slow. Every request waiting on it holds a thread, the threads run out, and requests that never touch the slow dependency start to queue behind them. Many outages that spread from one service to the next start exactly like this.</p>
+  <dl class="terms">
+    <div><dt>Fault tolerance</dt><dd>Keeping a service useful while one of its parts has failed. It comes from redundancy plus the patterns below, not from hoping nothing breaks.</dd></div>
+    <div><dt>Timeout</dt><dd>The longest a caller waits for an answer before giving up. Every network call needs one, set a little above the dependency’s p99. Many client libraries wait forever by default.</dd></div>
+    <div><dt>Retry budget</dt><dd>A cap on retries, such as at most 10% extra traffic. Without one, a struggling dependency gets retried into the ground just when it needs less load.</dd></div>
+    <div><dt>Bulkhead</dt><dd>A separate, capped pool of threads or connections for each dependency, named after the walls that keep one flooded compartment from sinking a ship. A slow dependency can fill its own pool but nobody else’s.</dd></div>
+    <div><dt>Load shedding</dt><dd>Turning new work away on purpose, with a fast 503, once the service already has more than it can finish in time. An answer the client has stopped waiting for is wasted work.</dd></div>
+    <div><dt>Graceful degradation</dt><dd>Serving a smaller version of the page when a part fails: cached prices, no recommendations, “we will email your receipt”. Users get something useful instead of an error page.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one server, a slow payment provider</h4>
+    <p class="plate-lede">One server with 40 threads gets 20 browse and 20 checkout requests a second for 30 seconds. Browse needs a thread for 100 ms. Checkout also waits for the payment provider while it holds its thread.</p>
+    <div class="controls">
+      <span class="inline-field">Payment provider answers in</span>
+      <div class="seg" id="ft-lat" role="group" aria-label="Payment provider response time">
+        <button type="button" data-v="100" aria-pressed="true">100 ms</button>
+        <button type="button" data-v="1000" aria-pressed="false">1 s</button>
+        <button type="button" data-v="5000" aria-pressed="false">5 s</button>
+        <button type="button" data-v="30000" aria-pressed="false">30 s</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="check" for="ft-timeout"><input type="checkbox" id="ft-timeout">Timeout the provider call at 1 s</label>
+      <label class="check" for="ft-bulkhead"><input type="checkbox" id="ft-bulkhead">Bulkhead: at most 10 threads for checkout</label>
+      <label class="check" for="ft-shed"><input type="checkbox" id="ft-shed">Shed load when 20 requests are waiting</label>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="ft-chart" role="img" aria-label="Busy threads and waiting requests over the 60 second run"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Browse answered within 1 s</dt><dd id="ft-browse">100%</dd></div>
+      <div><dt>Checkouts that succeeded</dt><dd id="ft-checkout">100%</dd></div>
+      <div><dt>Longest queue</dt><dd id="ft-queue">0</dd></div>
+      <div><dt>Browse p99</dt><dd id="ft-p99">100 ms</dd></div>
+    </dl>
+    <p class="sim-note" id="ft-note">Pick a slower provider and watch browse fail, even though browse never calls it.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Pattern</th><th>What it stops</th><th>What it costs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Timeout</b></td><td>Threads held forever by a hung call</td><td>A fast error instead of a slow success; pick the value from the p99</td></tr>
+      <tr><td><b>Retry with backoff</b></td><td>A brief blip failing the request</td><td>Extra load; retry only idempotent calls and cap retries with a budget</td></tr>
+      <tr><td><b>Circuit breaker</b></td><td>Calling a dependency that is clearly down</td><td>While open it also fails calls that might have worked</td></tr>
+      <tr><td><b>Bulkhead</b></td><td>One dependency using every thread</td><td>Capacity reserved per dependency sits idle on a good day</td></tr>
+      <tr><td><b>Load shedding</b></td><td>A queue so long that every answer is late</td><td>Some requests get a 503 at once</td></tr>
+      <tr><td><b>Graceful degradation</b></td><td>A whole page failing for one missing part</td><td>A fallback to build and test for each feature</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>For every arrow in your diagram, say what happens when the box at the other end is slow, not only when it is down, and name the timeout.</li>
+    <li>Retries multiply: three layers that each retry three times turn one failed call into 27. Retry at one layer, with backoff, jitter and a budget.</li>
+    <li>Say which features may degrade and which may not. A receipt email can wait; showing the wrong balance cannot.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1669,6 +1730,7 @@ operations  doc_id, version, author,
       <tr><td><b>Hash or range sharding</b></td><td>Even spread, point lookups</td><td>Range scans such as “orders from last week”</td></tr>
       <tr><td><b>301 or 302 redirect</b></td><td>You want minimal load</td><td>You need analytics or changeable links</td></tr>
       <tr><td><b>Long polling or WebSocket</b></td><td>Occasional updates, simple infrastructure</td><td>Real time, two way, high frequency</td></tr>
+      <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
     </tbody>
   </table></div>
 </section>
