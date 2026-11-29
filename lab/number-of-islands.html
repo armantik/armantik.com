@@ -224,7 +224,7 @@
 <div class="wrap">
   <header>
     <h1>Number of Islands Visualizer</h1>
-    <p class="lede">A recursive solution next to the BFS, stack and Union-Find versions from <code>org.example.island</code>. Click any cell to turn it into land or water, and every algorithm reruns on your map.</p>
+    <p class="lede">Four solutions run step by step next to their Java code. Click any cell to turn it into land or water, and every solution reruns on your map.</p>
   </header>
 
   <section class="pb" id="problem" aria-labelledby="pb-h">
@@ -606,7 +606,7 @@
   }
 
   const ALGOS = [
-    { id: 'rec', label: 'Recursive', title: 'NumbeOfIsland.java', run: simRecursive,
+    { id: 'rec', label: 'Recursive', title: 'NumberOfIslandsRecursive.java', run: simRecursive,
       cont: 'Call stack', dir: 'bottom → top', sizeK: 'call depth', maxK: 'deepest so far', wait: 'waiting call',
       summary: 'Depth-first with recursion. Every unfinished call keeps a frame on the JVM stack, so the depth can grow to the size of the island.',
       note: '<b>Why it overflows:</b> try the "All land 6×6" map. The depth reaches 36, one call per cell. On a 300×300 all-land grid that is 90,000 waiting calls, which is more than the default JVM stack holds.',
