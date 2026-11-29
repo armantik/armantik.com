@@ -254,7 +254,7 @@
         <h3>Edge cases to check</h3>
         <ul class="pb-list">
           <li>A vertex with no path from the start is never visited. To cover a graph that comes in pieces, start again from every vertex not seen yet.</li>
-          <li>Mark a vertex as seen when you add it to the waiting list, not when you take it out, or it can be added twice.</li>
+          <li>In breadth first search, mark a vertex as seen when you add it to the queue, not when you take it out, or it can be added twice. The explicit stack version of depth first search on this page marks on the way out instead, to keep the same order as the recursion: a vertex can then wait on the stack more than once, and the later copies are skipped when they come out.</li>
           <li>A single vertex with no edges: the order is just that vertex.</li>
           <li>A very deep graph: recursive depth first search uses one stack frame per level and can overflow. An explicit stack cannot.</li>
         </ul>

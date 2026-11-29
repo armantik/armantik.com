@@ -222,7 +222,7 @@
         <li><b>Handoff:</b> full control transfer; the receiving agent gets the conversation (OpenAI Agents SDK style).</li>
         <li><b>Tool call:</b> a sub-agent is invoked as a function and returns a result, which keeps the parent context clean (Claude and LangGraph subagent style).</li>
         <li><b>Shared state:</b> a graph state object or scratchpad that all agents read and write (LangGraph's core model).</li>
-        <li><b>Message passing:</b> async messages or events between agents (AutoGen style, MCP-based systems).</li>
+        <li><b>Message passing:</b> async messages or events between agents (AutoGen style).</li>
       </ul>
       <p>The deciding factor is often isolation versus continuity. Supervisor sub-agents keep contexts isolated: the worker returns a conclusion and the parent stays clean. Swarm handoffs share the conversation history.</p>
 
