@@ -204,6 +204,10 @@ SECTIONS.push({
   glossary: [["Batch processing", "Data"], ["Stream processing", "Data"], ["MapReduce", "Data"], ["ETL", "Data"], ["Data pipeline", "Data"], ["Data lake", "Data"], ["Data warehouse", "Data"]],
   faq: ["Batch or stream processing: how do you choose?", "Data lake or data warehouse?"],
   quiz: "A streaming job closes each 10 s window as soon as it ends", tradeoff: "Batch or stream",
+  boards: {
+    "dataproc-mapreduce": ["to be or not to be", "Map", "shuffle", "Reduce", "to 2", "be 2"],
+    "dataproc-window": ["120 clicks", "six 10 s windows", "12.25 s", "27 s", "19", "119", "10 s"],
+  },
   sim: async (page, bad) => {
     const read = async () => [await text(page, "bs-counts"), await text(page, "bs-stream"), await text(page, "bs-dropped"), await text(page, "bs-batch")].join(" | ");
     const want = async (label, s) => { const got = await read(); if (got !== s) bad(`${label}: "${got}", expected "${s}"`); };
