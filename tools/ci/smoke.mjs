@@ -3,28 +3,13 @@
    dashes used as punctuation in text the scripts put on the page, contact details visible before anyone
    taps, links to #anchors that do not exist, and a Java guide that does not render all its questions.
    External requests (fonts) are blocked so the run is fast and does not depend on other sites. */
-import http from "node:http";
-import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { ROOT, Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE } from "./lib.mjs";
+import { Report, listFiles, loadGuide, contactDetails, phonePattern, dashInProse, GUIDE_PAGE, startServer, browserOptions } from "./lib.mjs";
 
 const r = new Report("Browser smoke test");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon", ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".pdf": "application/pdf", ".vcf": "text/vcard" };
-
-/* a tiny static server, like GitHub Pages: folders serve index.html, missing files are 404 */
-const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "");
-  if (!p || p.endsWith("/")) p += "index.html";
-  let file = path.join(ROOT, p);
-  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
-  if (!fs.existsSync(file)) { res.writeHead(404); return res.end("not found"); }
-  res.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" });
-  fs.createReadStream(file).pipe(res);
-});
-await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-const BASE = `http://127.0.0.1:${server.address().port}/`;
+const server = await startServer();
+const BASE = server.base;
 
 const pages = listFiles([".html"]);
 const { email, phone } = contactDetails();
@@ -32,7 +17,7 @@ const phoneRe = phone ? phonePattern(phone) : null;
 const idsByPage = new Map();
 const anchorLinks = [];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(browserOptions());
 try {
   for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" });

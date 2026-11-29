@@ -46,7 +46,7 @@ armantik.com/
 │   └── logo.py                draws the logo and the mark (see Logo and mark below)
 ├── CNAME                      tells GitHub Pages to serve this repo at armantik.com
 ├── .nojekyll                  tells GitHub Pages to serve files as they are (keep it)
-├── tools/ci/                  the checks that run on every pull request (see Checks below)
+├── tools/ci/                  the checks that run on every pull request (see Checks below); words.txt is the spelling check's word list
 └── .github/workflows/         site-checks.yml runs those checks on GitHub
 ```
 
@@ -217,10 +217,22 @@ Every pull request, every push to `main` or a version branch (`v6`, `v7`, ...), 
 | Writing style | an em dash, en dash or spaced hyphen is used as punctuation in visible text, a title, a description or `content.js` (the house rule below). A lone dash for an empty value and a minus sign like `n - 1` are fine |
 | Contact details | the email address or phone number appears as plain text anywhere, or the phone number's scrambled bytes or a `tel:` link appear outside the card page |
 | Lists in the HTML | `content.js` changed but `node tools/prerender.js` was not run, so the Lab, Writing and Talks lists in the HTML files are out of date (once that script is on the branch) |
+| Facts agree across pages | the home page, `/help/` and the card do not list the same help pages in the same order under the same names (the "Let's talk" ticks may use short names); a "five ways" or "All five" does not match the number of help pages; "All 14 guides" does not match `content.js`; a guide's "4 solutions" tag, its "Four ways to solve it" and its "All four compared" disagree; the problem links at the top of a guide differ from `content.js`; a "14 case studies" does not match the casebook; the years of experience or the job title differ between pages; the card mentions 0+X; a page's "Updated" date differs from its structured data or `sitemap.xml` |
 | Java guide | an entry is missing a field, ids are not 1, 2, 3 ..., a topic is split, a Basic question comes after an Advanced one in its topic, `code` or **bold** markup is broken, or any count shown to people (page title, search tags, header, Lab card, links) differs from the data |
 | Interview bank guard | a guide question repeats wording from the private interview bank (only runs when the `INTERVIEW_BANK` secret is set) |
+| Spelling | a word in the text people read (pages, titles, descriptions, alt text, `content.js`, the Java guide's questions and answers; not code) is not in the American English, software or company dictionaries, or in `tools/ci/words.txt`; or a name with inner capitals like GitHub also appears as "Github" |
 | HTML validation | the markup is broken: unclosed or misnested elements, duplicate ids, invalid attributes, images without alt text. Accessibility details are listed as warnings |
 | Browser smoke test | a page throws a JavaScript error, a local file fails to load, a page is wider than a 390px phone, a link points to a missing `#anchor`, the theme switch does nothing, or the Java guide does not render, filter and open all its questions |
+| Layout and contrast | in the light or the dark theme, at 390px, 768px or 1280px wide, with the real fonts: text overlaps other text or an icon, image or button; text is cut off by the box it sits in; text, an image or a control sticks out past the edge of the screen (code blocks and tables that scroll sideways are fine); text is fainter than WCAG AA allows against its background (4.5 to 1, or 3 to 1 for large text); or the page did not switch to the theme asked for |
+| Outside links | a link to another site is gone (404 or 410), the site no longer exists, or it keeps answering with a server error. Runs as its own job, also every Monday morning. Sites that refuse automated visitors (LinkedIn) are listed as warnings to open by hand |
+
+**When a check is wrong, not the site:**
+
+- **A word is spelled right but the spelling check flags it** (a name, a tool): add it to `tools/ci/words.txt`, one per line.
+- **Text is faded on purpose** (the step drawings in the Lab guides dim what is done): low contrast there is a warning, not a failure. The list is `FADED_ON_PURPOSE` at the top of `tools/ci/layout.mjs`. Today it holds the small grid coordinates and the done or past steps in Two Sum, Merge Intervals, Number of Islands and Word Search.
+- **You decide to show 0+X on the card:** remove that line from `NOT_ON_CARD` at the top of `tools/ci/check-facts.mjs`.
+
+**Screenshots:** every run saves a picture of every page in both themes at all three widths. Open the run in the **Actions** tab, scroll to **Artifacts** and download **screenshots** (kept for 14 days). It is the quickest way to look the whole site over after a change.
 
 Run them on your computer before pushing:
 
@@ -228,12 +240,15 @@ Run them on your computer before pushing:
 cd tools/ci
 npm ci
 npx playwright install chromium   # once
-npm run all                       # or one at a time: static, guide, bank, html, smoke
+npm run all                       # or one at a time: static, facts, guide, bank, spelling, html, smoke, layout, links
+SCREENSHOTS=screenshots npm run layout   # also saves the pictures, in tools/ci/screenshots/
 ```
+
+If `npx playwright install` is not possible on a computer, point the browser checks at a Chrome you already have: `CHROME_PATH=/path/to/chrome npm run layout`.
 
 **The interview bank guard** compares the guide with your private question bank without the bank ever being in this repository. Store the bank once as a repository secret: **Settings → Secrets and variables → Actions → New repository secret**, name `INTERVIEW_BANK`, value the gzip + base64 JSON described at the top of `tools/ci/check-bank.mjs`. Its findings name only the guide question number, never the bank's text. Pull requests from forks never receive secrets, so for them the guard is skipped.
 
-To block merging when a check fails: **Settings → Rules → Rulesets → New branch ruleset**, target `main` and `v*`, turn on **Require status checks to pass**, and add **Check the site**.
+To block merging when a check fails: **Settings → Rules → Rulesets → New branch ruleset**, target `main` and `v*`, turn on **Require status checks to pass**, and add **Check the site**. Leave **Outside links** out of the required checks: another site going down should not stop you from publishing.
 
 ## Edit with Claude Code
 

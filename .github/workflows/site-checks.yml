@@ -1,25 +1,31 @@
 # Runs the checks in tools/ci on every pull request, on pushes to main and the version branches,
 # and on demand (Actions tab, "Run workflow"). What each step checks is described in README.md, "Checks".
+# Outside links are also checked every Monday morning, because a link can break without anyone touching the site;
+# GitHub emails you when that run fails.
 name: Site checks
 
 on:
   pull_request:
   push:
     branches: [main, "v*"]
+  schedule:
+    - cron: "23 5 * * 1"   # Mondays 05:23 UTC (06:23 in Malmö in winter)
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-checks-${{ github.event.pull_request.number || github.ref }}
+  group: site-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
     name: Check the site
+    # the site does not change on its own, so the weekly run only checks outside links (the job below)
+    if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: tools/ci
@@ -51,6 +57,10 @@ jobs:
           if [ -f tools/prerender.js ]; then node tools/prerender.js --check
           else echo "tools/prerender.js is not on this branch yet, nothing to check"; fi
 
+      - name: Facts agree across pages (help pages, counts, years, job title, dates)
+        if: ${{ !cancelled() }}
+        run: node check-facts.mjs
+
       - name: Java guide data and counts
         if: ${{ !cancelled() }}
         run: node check-guide.mjs
@@ -60,6 +70,10 @@ jobs:
         env:
           INTERVIEW_BANK: ${{ secrets.INTERVIEW_BANK }}
         run: node check-bank.mjs
+
+      - name: Spelling
+        if: ${{ !cancelled() }}
+        run: node spelling.mjs
 
       - name: HTML validation
         if: ${{ !cancelled() }}
@@ -72,3 +86,43 @@ jobs:
       - name: Browser smoke test
         if: ${{ !cancelled() }}
         run: node smoke.mjs
+
+      - name: Layout and contrast (light and dark, phone, tablet and desktop)
+        if: ${{ !cancelled() }}
+        env:
+          SCREENSHOTS: screenshots
+        run: node layout.mjs
+
+      # a picture of every page in both themes at all three widths: Actions → this run → Artifacts → screenshots
+      - name: Save the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: tools/ci/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  links:
+    name: Outside links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/ci
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/ci/package-lock.json
+
+      - name: Install the checkers
+        run: npm ci --no-audit --no-fund
+
+      - name: Outside links still work
+        run: node check-links.mjs
