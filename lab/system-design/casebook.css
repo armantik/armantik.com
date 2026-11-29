@@ -569,3 +569,55 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .sheet-link h2 a{color:inherit;text-decoration:none}
 .sheet-link h2 a:hover{color:var(--blue)}
 .sheet-link .go{font-weight:650}
+
+/* IV.7 to IV.16 */
+.plate .plate-lede{margin:0 0 12px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.api-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.api-col h5{margin:0 0 4px;font-size:13px;color:var(--ink)}
+.api-q{margin:0 0 8px;font-size:13px;color:var(--ink-2)}
+.api-pages{margin:0;padding-left:0;list-style:none;font-family:var(--f-mono);font-size:13px;line-height:1.7}
+.api-pg{color:var(--ink-2)}
+.api-dup{background:var(--red-wash);color:var(--red);font-weight:650;border-radius:3px;padding:0 3px}
+.api-end{color:var(--ink-2);font-style:italic}
+.ob-span{cursor:pointer;outline:none}
+.ob-span.on rect,.ob-span:focus rect{stroke:var(--ink);stroke-width:2}
+.ob-logbox{margin-top:12px;border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px}
+.ob-logs-h{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.ob-logs{margin:0;padding:0;list-style:none;font-family:var(--f-mono);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.ev-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.ev-cols h5{margin:0 0 6px;font-size:13px;color:var(--ink)}
+.ev-list{margin:0;padding-left:26px;font-family:var(--f-mono);font-size:13px;line-height:1.75}
+.ev-list li.ev-new{color:var(--amber)}
+.ev-list b{color:var(--ink-2);font-weight:600}
+.ev-empty{margin:0;font-size:13px;color:var(--ink-2)}
+.btn[aria-disabled="true"]{opacity:.45;cursor:default}
+.ms-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.ms-route{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--r);font-size:12px;color:var(--ink-2)}
+.ms-route b{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.ms-route.moved{border-color:var(--green);background:var(--green-wash)}
+.dp-stages{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.dp-stages li{display:grid;gap:3px;padding:9px 11px;border:1px solid var(--rule);border-radius:var(--r);font-size:12.5px;color:var(--ink-2)}
+.dp-stages li b{font-size:13px;color:var(--ink)}
+.dp-stages li.dp-ok{border-color:var(--green);background:var(--green-wash)}
+.dp-stages li.dp-fail{border-color:var(--red);background:var(--red-wash)}
+.dp-stages li.dp-skip{opacity:.55}
+#ac-result.ac-ok{color:var(--green)}
+#ac-result.ac-no{color:var(--red)}
+.readout .ac-wide{grid-column:span 2}
+.readout .ac-wide dd{font-size:15px;font-weight:500;line-height:1.45}
+.ac-flow{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;counter-reset:ac}
+.ac-flow li{counter-increment:ac;padding:7px 9px;border:1px solid var(--rule);border-radius:var(--r);font-size:12px;color:var(--ink-2)}
+.ac-flow li::before{content:counter(ac) ". ";font-weight:650}
+.ac-flow li.past{opacity:.6}
+.ac-flow li.now{border-color:var(--blue);background:var(--blue-wash);color:var(--ink)}
+.pd-bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:14px;max-width:640px}
+.pd-bit{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--rule);border-radius:4px;font-family:var(--f-mono);font-size:10px;color:var(--ink-2)}
+.pd-bit.on{background:var(--blue-wash);border-color:var(--blue);color:var(--ink)}
+.pd-bit.hit{outline:2px solid var(--amber);outline-offset:1px}
+.pd-regs{display:flex;align-items:flex-end;gap:2px;height:100px;margin-top:14px;border-bottom:1px solid var(--rule)}
+.pd-regs span{flex:1;min-width:2px;background:var(--blue);border-radius:2px 2px 0 0}
+@media (max-width:560px){.pd-bits{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.db-sql{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);font-size:13px;overflow-wrap:anywhere}
+.db-sql code{white-space:normal}
+.db-bar{height:10px;margin-top:14px;border-radius:5px;background:var(--rule);overflow:hidden}
+.db-bar span{display:block;height:100%;background:var(--amber);border-radius:5px;transition:width .3s}
