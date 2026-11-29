@@ -72,6 +72,7 @@
       <li><a href="#api" data-sheet="api"><span class="code">IV.8</span>API design<span class="tick">✓</span></a></li>
       <li><a href="#observe" data-sheet="observe"><span class="code">IV.9</span>Observability<span class="tick">✓</span></a></li>
       <li><a href="#events" data-sheet="events"><span class="code">IV.10</span>Event driven architecture<span class="tick">✓</span></a></li>
+      <li><a href="#services" data-sheet="services"><span class="code">IV.11</span>Microservice plumbing<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -98,7 +99,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 40 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 41 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1160,6 +1161,60 @@
   </ul>
 </section>
 
+<section class="sheet" id="services">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Microservice plumbing</h2>
+    <p class="sub">Splitting a system into services moves the hard parts into the network between them. A few pieces of plumbing make that network findable, safe and observable without every team writing it again.</p>
+  </header>
+  <p>A monolith calls a function; a microservice makes a network call that can be slow, fail or reach the wrong place. So microservice systems grow a standard kit: something shaped for each client in front, a gateway at the edge, a registry that knows where everything runs, and a proxy next to each service that handles retries, encryption and metrics. Teams adopt it gradually, usually by strangling an existing monolith one route at a time.</p>
+  <dl class="terms">
+    <div><dt>Monolith</dt><dd>One deployable unit that holds the whole application. Simple to build, test and run; it gets hard when many teams need to ship parts of it on their own schedule.</dd></div>
+    <div><dt>Microservices</dt><dd>Small services, each owning one business area and its own data, deployed on their own. Teams move independently; the price is network calls, distributed data and more to operate.</dd></div>
+    <div><dt>Backend for frontend (BFF)</dt><dd>A thin backend made for one client, such as the mobile app, that gathers what each screen needs into one call and shapes it for that screen.</dd></div>
+    <div><dt>Service discovery</dt><dd>A registry of which instances of each service are running and healthy. Callers ask it, or a load balancer that reads it, instead of hard coding addresses. Consul, etcd and Kubernetes DNS are examples.</dd></div>
+    <div><dt>Sidecar</dt><dd>A helper process deployed next to every service instance, usually a proxy such as Envoy, that adds retries, timeouts, mutual TLS and metrics without changing the service’s code.</dd></div>
+    <div><dt>Service mesh</dt><dd>All the sidecars plus a control plane that configures them, so routing, security and telemetry rules are set in one place. Istio and Linkerd are examples.</dd></div>
+    <div><dt>Strangler pattern</dt><dd>Replacing a monolith piece by piece: a router sends one route at a time to a new service until the old code serves nothing and can be switched off.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one request through the plumbing</h4>
+    <p class="plate-lede">Follow a phone app loading an order. Each step lights up the part of the path it describes.</p>
+    <div class="plate-scroll"><svg class="dg" id="ms-svg" role="img" aria-label="Diagram: phone app, mobile BFF, API gateway, service discovery, two sidecars, the orders service and the mesh control plane"></svg></div>
+    <div class="controls" style="margin-top:10px">
+      <button class="btn" type="button" id="ms-prev">Back</button>
+      <button class="btn primary" type="button" id="ms-next">Next step</button>
+      <span class="inline-field" id="ms-step" aria-live="polite">Step 1 of 6</span>
+    </div>
+    <p class="sim-note" id="ms-cap"></p>
+    <h4 style="margin-top:22px">Simulator: strangling a monolith</h4>
+    <p class="plate-lede">A router sits in front of the old monolith. Move routes to new services one at a time; users never notice which side answers.</p>
+    <div class="controls">
+      <label class="check" for="ms-r-catalog"><input type="checkbox" id="ms-r-catalog">Move /catalog to a new service</label>
+      <label class="check" for="ms-r-cart"><input type="checkbox" id="ms-r-cart">Move /cart</label>
+      <label class="check" for="ms-r-checkout"><input type="checkbox" id="ms-r-checkout">Move /checkout</label>
+      <label class="check" for="ms-r-account"><input type="checkbox" id="ms-r-account">Move /account</label>
+    </div>
+    <div class="ms-routes" id="ms-routes" aria-hidden="true"></div>
+    <p class="sim-note" id="ms-strangler">0 of 4 routes moved. The monolith still serves everything.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Piece</th><th>Problem it solves</th><th>Lives</th><th>Watch out for</th></tr></thead>
+    <tbody>
+      <tr><td><b>BFF</b></td><td>Chatty screens making many calls over a slow mobile network</td><td>One per client type</td><td>Business logic creeping in; keep it to shaping data</td></tr>
+      <tr><td><b>API gateway</b></td><td>Auth, rate limits and routing repeated in every service</td><td>At the edge</td><td>Becoming a bottleneck or a single team’s queue</td></tr>
+      <tr><td><b>Service discovery</b></td><td>Instances that come and go with deploys and scaling</td><td>A registry, often DNS</td><td>Stale entries; pair it with health checks</td></tr>
+      <tr><td><b>Sidecar and mesh</b></td><td>Retries, mutual TLS and metrics written again in every language</td><td>Next to every instance</td><td>An extra hop and a complex control plane to run</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Do not start with microservices. Say what would make you split: teams blocked on each other, parts that need very different scaling, or different release speeds.</li>
+    <li>Draw the gateway and say what it does (auth, rate limits, routing). Mention discovery and health checks when instances scale up and down.</li>
+    <li>If asked how to migrate, describe the strangler: a router in front, move one route at a time, keep both paths behind a feature flag until the new one has proven itself.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1912,6 +1967,7 @@ operations  doc_id, version, author,
       <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
       <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
       <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
+      <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
     </tbody>
   </table></div>
 </section>
