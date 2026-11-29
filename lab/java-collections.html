@@ -159,7 +159,7 @@
   .uses b { font-weight: 600; }
   .probs { display: flex; flex-wrap: wrap; gap: 5px; }
   .prob { font: 500 12px var(--body); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
-  .repo { font: 500 12px var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  a.prob { color: var(--accent); border-color: var(--accent); }
   pre.snip { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; font: 400 12.5px/1.55 var(--mono); overflow-x: auto; white-space: pre; }
   .pit { margin: 0; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: var(--slow-soft); border-left: 3px solid var(--slow); }
   .pit b { color: var(--slow); }
@@ -188,7 +188,7 @@
 <div class="wrap">
   <header>
     <h1>Java Collections Field Guide</h1>
-    <p class="lede">Every collection worth knowing for interviews and everyday Java: what it costs, which problems it solves, and example classes that use it. Start from what you need to do, or browse by family.</p>
+    <p class="lede">Every collection worth knowing for interviews and everyday Java: what it costs, which problems it solves, and the mistake people make with it. Start from what you need to do, or browse by family.</p>
   </header>
 
   <section>
@@ -273,7 +273,6 @@
       ops: [['get(i) / set(i, x)', 'O(1)'], ['add(x) at the end', 'O(1)*'], ['add(i, x) / remove(i)', 'O(n)'], ['contains(x) / indexOf(x)', 'O(n)'], ['sort()', 'O(n log n)']],
       uses: ['<b>Result lists</b> you build and return', '<b>Adjacency lists</b> for graphs: <code>List&lt;List&lt;Integer&gt;&gt;</code>', '<b>Dynamic arrays</b>, DP rows, two pointers after sorting', '<b>Backtracking</b> path: add, recurse, remove last'],
       probs: ['Course Schedule', 'Merge Intervals', 'Subsets / Permutations', 'Pascal’s Triangle'],
-      repo: ['Graph.java', 'CourseScheduleKahn', 'MergeIntervalsSort'],
       snip: 'List<List<Integer>> adj = new ArrayList<>();\nfor (int i = 0; i < n; i++) adj.add(new ArrayList<>());\nadj.get(b).add(a);            // edge b -> a\n\npath.add(x); dfs(); path.removeLast();   // Java 21',
       pit: '<b>remove(int) vs remove(Object):</b> on a <code>List&lt;Integer&gt;</code>, <code>list.remove(1)</code> removes index 1, not the value 1. Use <code>list.remove(Integer.valueOf(1))</code>. Also <code>list.remove(0)</code> is O(n); use ArrayDeque for a queue.' },
 
@@ -283,7 +282,6 @@
       ops: [['addFirst / addLast / removeFirst / removeLast', 'O(1)'], ['get(i)', 'O(n)'], ['remove(Object) / contains', 'O(n)'], ['iterator.remove()', 'O(1)']],
       uses: ['Rarely the best choice: ArrayDeque is faster for queues and stacks', 'When you need List and Deque behavior in one object', 'Removing many elements while iterating'],
       probs: ['Design Browser History (simple version)'],
-      repo: ['LRUCache.java'],
       snip: 'Deque<Integer> dq = new LinkedList<>();\ndq.addFirst(1); dq.addLast(2);\nint x = dq.removeFirst();',
       pit: '<b>A common LRU mistake:</b> <code>lruList.remove(node)</code> walks the list, so every get/put is O(n). A HashMap pointing at your own doubly linked nodes, or a LinkedHashMap, makes it O(1).' },
 
@@ -293,7 +291,6 @@
       ops: [['offer / poll / peek (queue)', 'O(1)*'], ['push / pop / peek (stack)', 'O(1)*'], ['offerFirst / pollLast …', 'O(1)*'], ['contains(x)', 'O(n)']],
       uses: ['<b>BFS</b>: level order, shortest path in an unweighted graph or grid', '<b>DFS without recursion</b>: explicit stack, no StackOverflowError', '<b>Monotonic stack</b>: next greater element, daily temperatures, largest rectangle', '<b>Monotonic deque</b>: sliding window maximum', '<b>Brackets</b>: valid parentheses, decode string, undo history'],
       probs: ['Number of Islands', 'Binary Tree Level Order', 'Course Schedule (Kahn)', 'Valid Parentheses', 'Daily Temperatures', 'Sliding Window Maximum', 'Rotting Oranges'],
-      repo: ['NumberOfIslandsBFS', 'NumberOfIslandsDFSStack', 'Graph.bfs / dfsIterative', 'BinarySearchTree.levelOrder', 'CourseScheduleKahn', 'HitCounterQueue', 'LoggerQueue'],
       snip: 'Queue<int[]> queue = new ArrayDeque<>();   // BFS\nqueue.offer(new int[]{r, c});\nint[] cell = queue.poll();\n\nDeque<Integer> stack = new ArrayDeque<>(); // stack\nstack.push(x); stack.peek(); stack.pop();',
       pit: '<b>Never use java.util.Stack:</b> it extends the synchronized Vector. Also remember <code>push</code> adds to the front, so iterating a stack-deque goes from the top down.' },
 
@@ -303,7 +300,6 @@
       ops: [['offer(x) / poll()', 'O(log n)'], ['peek()', 'O(1)'], ['remove(x) / contains(x)', 'O(n)'], ['new PriorityQueue<>(collection)', 'O(n)']],
       uses: ['<b>Top k / kth largest</b>: min-heap of size k', '<b>Merge k sorted lists</b>: heap of the k heads', '<b>Dijkstra</b> and A*: always expand the cheapest node', '<b>Running median</b>: max-heap + min-heap', '<b>Scheduling</b>: meeting rooms II, task scheduler, CPU tasks'],
       probs: ['Kth Largest Element', 'Top K Frequent', 'Merge k Sorted Lists', 'Find Median from Data Stream', 'Meeting Rooms II', 'Network Delay Time', 'K Closest Points'],
-      repo: ['KthLargestMinHeap'],
       snip: 'PriorityQueue<Integer> minHeap = new PriorityQueue<>();\nPriorityQueue<Integer> maxHeap = new PriorityQueue<>(Comparator.reverseOrder());\nPriorityQueue<int[]> byDist = new PriorityQueue<>(Comparator.comparingInt(a -> a[1]));\n\nheap.offer(x);\nif (heap.size() > k) heap.poll();   // keep the k largest',
       pit: '<b>Comparator (a, b) -> a - b can overflow</b> for large or negative ints. Use <code>Integer.compare(a, b)</code> or <code>Comparator.comparingInt</code>. And printing or iterating a heap does not give sorted order; only repeated <code>poll()</code> does.' },
 
@@ -313,7 +309,6 @@
       ops: [['add / remove / contains', 'O(1)'], ['iteration', 'O(n + capacity)']],
       uses: ['<b>Visited set</b> in BFS / DFS on graphs', '<b>Deduplicate</b> or check for duplicates', '<b>Existence checks</b>: longest consecutive sequence, happy number, linked list cycle', '<b>Set algebra</b>: <code>retainAll</code> (intersection), <code>addAll</code> (union)'],
       probs: ['Contains Duplicate', 'Longest Consecutive Sequence', 'Intersection of Two Arrays', 'Clone Graph', 'Word Ladder'],
-      repo: ['Graph.bfs (visited)', 'LoggerQueue (recent)'],
       snip: 'Set<Integer> visited = new HashSet<>();\nif (!visited.add(next)) continue;   // add() returns false if already there',
       pit: '<b>Custom objects need equals and hashCode.</b> Use a <code>record</code>, or encode a grid cell as <code>r * cols + c</code>. Never change a field that hashCode uses while the object is inside the set.' },
 
@@ -323,7 +318,6 @@
       ops: [['add / remove / contains', 'O(1)'], ['getFirst / removeFirst', 'O(1)'], ['iteration (in order)', 'O(n)']],
       uses: ['<b>Ordered dedupe</b>: unique values in the order first seen', '<b>Oldest-first buckets</b>: the LFU cache keeps one per frequency', 'Anything that is "a set, but I also need the oldest"'],
       probs: ['LFU Cache', 'Remove Duplicate Letters (helper)'],
-      repo: ['SimpleLFUCache', 'LFUCache'],
       snip: 'Map<Integer, LinkedHashSet<Integer>> keysByCount = new HashMap<>();\nint oldest = keysByCount.get(minCount).removeFirst();   // Java 21',
       pit: '<b>Re-adding an existing element does not move it to the end.</b> Remove it first, then add it, if you want "most recently used" order.' },
 
@@ -333,7 +327,6 @@
       ops: [['add / remove / contains', 'O(log n)'], ['first / last / pollFirst', 'O(log n)'], ['floor / ceiling / lower / higher', 'O(log n)'], ['headSet / tailSet / subSet (view)', 'O(log n)']],
       uses: ['<b>Closest value</b> ≤ x or ≥ x', '<b>Sorted unique values</b> that change over time', '<b>Window with order</b>: contains duplicate III (values within t)', '<b>Rank-like queries</b> on small data'],
       probs: ['Contains Duplicate III', 'Exam Room', 'Seat Reservation Manager', 'Find Right Interval'],
-      repo: [],
       snip: 'TreeSet<Integer> set = new TreeSet<>();\nInteger lower = set.floor(x);     // largest <= x, or null\nInteger upper = set.ceiling(x);   // smallest >= x, or null',
       pit: '<b>Equality comes from the comparator, not equals.</b> Two different objects that compare as 0 count as duplicates and one is silently dropped. Also floor/ceiling return <code>null</code>, so check before unboxing.' },
 
@@ -343,7 +336,6 @@
       ops: [['get / put / remove / containsKey', 'O(1)'], ['worst case (tree bins, Java 8+)', 'O(log n)'], ['containsValue', 'O(n)'], ['iteration', 'O(n + capacity)']],
       uses: ['<b>Complement lookup</b>: Two Sum, pair with difference k', '<b>Counting</b>: frequencies, majority element, anagrams', '<b>Grouping</b>: group anagrams by sorted key', '<b>Prefix sums</b>: subarray sum equals k', '<b>Memoization</b> for recursion / DP', '<b>Index into another structure</b>: LRU node lookup, graph adjacency'],
       probs: ['Two Sum', 'Group Anagrams', 'Subarray Sum Equals K', 'Top K Frequent', 'Logger Rate Limiter', 'LRU Cache', 'Clone Graph'],
-      repo: ['TwoSumHashMapOnePass', 'LoggerHashMap', 'LRUCacheDoublyLinkedList', 'SimpleLFUCache', 'Graph.java'],
       snip: 'Map<Integer, Integer> count = new HashMap<>();\ncount.merge(x, 1, Integer::sum);                      // count++\nint c = count.getOrDefault(x, 0);\nmap.computeIfAbsent(key, k -> new ArrayList<>()).add(v);  // group',
       pit: '<b>Modifying the map while looping over it</b> throws ConcurrentModificationException. Use <code>map.entrySet().removeIf(...)</code> or an iterator. And <code>map.get(k)</code> on a missing key returns <code>null</code>, which crashes when unboxed to int.' },
 
@@ -353,7 +345,6 @@
       ops: [['get / put / remove', 'O(1)'], ['pollFirstEntry / firstEntry (Java 21)', 'O(1)'], ['removeEldestEntry hook', 'O(1)']],
       uses: ['<b>LRU cache</b>: <code>accessOrder = true</code> + removeEldestEntry', '<b>Ordered output</b>: keep keys in the order first seen', '<b>First unique</b>: first non-repeating character'],
       probs: ['LRU Cache', 'First Unique Character', 'First Unique Number'],
-      repo: ['LRUCacheLinkedHashMap', 'SimpleLRUCache'],
       snip: 'new LinkedHashMap<Integer, Integer>(16, 0.75f, true) {   // access order\n    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> e) {\n        return size() > capacity;\n    }\n};',
       pit: '<b>In access-order mode, get() changes the order.</b> Even reading counts as a use, which is what LRU needs but surprising anywhere else.' },
 
@@ -363,7 +354,6 @@
       ops: [['get / put / remove', 'O(log n)'], ['floorKey / ceilingKey / floorEntry', 'O(log n)'], ['firstKey / lastKey / pollFirstEntry', 'O(log n)'], ['headMap / tailMap / subMap (view)', 'O(log n)']],
       uses: ['<b>Latest value at or before time t</b>: time-based key-value store', '<b>Booking without overlap</b>: check the neighbouring intervals', '<b>Sweep line with counts</b>: <code>TreeMap&lt;time, delta&gt;</code> for meeting rooms', '<b>Sorted multiset</b>: <code>TreeMap&lt;value, count&gt;</code> with fast min and max', '<b>Range queries</b> over keys'],
       probs: ['Time Based Key-Value Store', 'My Calendar I / II', 'Meeting Rooms II', 'Stock Price Fluctuation', 'Hand of Straights', 'Sliding Window Median'],
-      repo: [],
       snip: 'TreeMap<Integer, String> byTime = new TreeMap<>();\nMap.Entry<Integer, String> e = byTime.floorEntry(t);   // latest at or before t\n\nTreeMap<Integer, Integer> delta = new TreeMap<>();\ndelta.merge(start, 1, Integer::sum);\ndelta.merge(end, -1, Integer::sum);   // sweep in key order',
       pit: '<b>It is O(log n), not O(1).</b> Only reach for it when you need the order or the floor/ceiling queries; otherwise HashMap is faster.' },
 
@@ -373,7 +363,6 @@
       ops: [['read / write by index', 'O(1)'], ['Arrays.sort(int[])', 'O(n log n)'], ['Arrays.fill', 'O(n)']],
       uses: ['<b>Letter counts</b>: <code>int[26]</code> for anagrams and pruning', '<b>Counting sort</b> over a small value range', '<b>Visited grid</b>: <code>boolean[rows][cols]</code>', '<b>Fixed buckets</b>: one slot per second, per day, per id'],
       probs: ['Valid Anagram', 'Find All Anagrams', 'Kth Largest (counting)', 'Word Search (pruning)', 'Design Hit Counter'],
-      repo: ['WordSearchPruned', 'KthLargestCounting', 'HitCounterBuckets', 'WordSearchVisitedArray'],
       snip: 'int[] freq = new int[26];\nfor (char ch : s.toCharArray()) freq[ch - \'a\']++;\n\nboolean[][] visited = new boolean[rows][cols];',
       pit: '<b>Arrays.asList(int[])</b> gives a list with one element (the array). For primitives use <code>Arrays.stream(a).boxed().toList()</code>. And <code>Arrays.asList(...)</code> is fixed-size: add() throws.' },
 
@@ -383,7 +372,6 @@
       ops: [['get / put / contains', 'O(1)'], ['BitSet and / or / xor', 'O(n / 64)']],
       uses: ['<b>State per enum value</b>: counters per status, per direction', '<b>Sieve of Eratosthenes</b> and huge visited flags with BitSet', '<b>Bitmask sets</b> without managing longs by hand'],
       probs: ['Count Primes', 'Design Parking System'],
-      repo: [],
       snip: 'Map<Direction, Integer> moves = new EnumMap<>(Direction.class);\nBitSet composite = new BitSet(n + 1);\ncomposite.set(i * j);',
       pit: '<b>EnumMap needs the enum class</b> in its constructor, and it keeps keys in declaration order, not insertion order.' },
 
@@ -393,7 +381,6 @@
       ops: [['get', 'O(1)'], ['put / compute / merge', 'O(1)'], ['size()', 'O(1) estimate']],
       uses: ['<b>Per-client state</b> shared by request threads: rate limiters, sessions', '<b>Shared caches</b> and memo tables', '<b>Parallel counting</b>: word counts with <code>merge</code>'],
       probs: ['Design Rate Limiter', 'Web Crawler Multithreaded'],
-      repo: ['FixedWindowRateLimiter', 'TokenBucketRateLimiter', 'SlidingWindowLogRateLimiter'],
       snip: 'Map<String, Bucket> buckets = new ConcurrentHashMap<>();\nBucket b = buckets.computeIfAbsent(clientId, id -> new Bucket());\ncounts.merge(word, 1, Integer::sum);   // atomic',
       pit: '<b>get then put is not atomic.</b> Two threads can both see "missing" and both insert. Use <code>computeIfAbsent</code>, <code>compute</code> or <code>merge</code> instead.' },
 
@@ -403,7 +390,6 @@
       ops: [['put / take (may block)', 'O(1)'], ['offer / poll with timeout', 'O(1)'], ['peek', 'O(1)']],
       uses: ['<b>Producer-consumer</b> pipelines', '<b>Bounded buffer</b>: slow consumers push back on fast producers', '<b>Work queues</b> behind thread pools (ExecutorService uses them)'],
       probs: ['Design Bounded Blocking Queue', 'Print in Order / FooBar (threads)'],
-      repo: [],
       snip: 'BlockingQueue<Task> queue = new ArrayBlockingQueue<>(100);\n// producer\nqueue.put(task);\n// consumer\nTask t = queue.take();',
       pit: '<b>Use put/take for blocking.</b> add() throws when full, offer() returns false, so mixing them by accident silently drops work.' },
 
@@ -413,7 +399,6 @@
       ops: [['get / iterate', 'O(1) / O(n)'], ['add / set / remove', 'O(n)']],
       uses: ['<b>Read-mostly lists</b>: listeners, subscribers, configuration', 'Iterating safely while another thread adds'],
       probs: [],
-      repo: [],
       snip: 'List<Listener> listeners = new CopyOnWriteArrayList<>();\nfor (Listener l : listeners) l.onEvent(e);   // never throws CME',
       pit: '<b>Every write copies the array.</b> Fine for a few listeners, terrible as a general-purpose shared list.' },
 
@@ -423,10 +408,15 @@
       ops: [['Stack.push / pop', 'O(1)'], ['Hashtable.get / put', 'O(1)']],
       uses: ['<b>Stack</b> → use <code>ArrayDeque</code>', '<b>Vector</b> → use <code>ArrayList</code>', '<b>Hashtable</b> → use <code>HashMap</code>, or <code>ConcurrentHashMap</code> for threads'],
       probs: [],
-      repo: [],
       snip: 'Deque<Integer> stack = new ArrayDeque<>();   // not new Stack<>()',
       pit: '<b>Interviewers notice.</b> Writing <code>new Stack&lt;&gt;()</code> is a common small red flag; ArrayDeque is the modern answer.' }
   ];
+
+  /* classic problems that have a guide of their own in the Lab */
+  const GUIDE = { 'Two Sum': 'two-sum.html', 'Merge Intervals': 'merge-intervals.html', 'Kth Largest Element': 'kth-largest.html',
+    'Kth Largest (counting)': 'kth-largest.html', 'Number of Islands': 'number-of-islands.html', 'Word Search (pruning)': 'word-search.html',
+    'LRU Cache': 'lru-lfu-cache.html', 'LFU Cache': 'lru-lfu-cache.html', 'Logger Rate Limiter': 'logger-rate-limiter.html',
+    'Design Hit Counter': 'hit-counter.html', 'Design Rate Limiter': 'rate-limiter.html' };
 
   const NEEDS = [
     ['Look something up by key, fast', 'hashmap', 'Two Sum, caches, memo'],
@@ -481,7 +471,7 @@
     ['Recursion is not free memory', 'A deep DFS can throw StackOverflowError (Number of Islands, Course Schedule). An ArrayDeque on the heap does the same job without the limit.'],
     ['Know the hidden O(n) calls', '<code>list.remove(0)</code>, <code>list.contains</code>, <code>heap.remove(x)</code>, <code>linkedList.get(i)</code> all look cheap and are linear. Inside a loop they make the whole thing O(n²).'],
     ['Immutable factories throw on change', '<code>List.of</code>, <code>Set.of</code>, <code>Map.of</code> are unmodifiable and reject nulls. Copy into a <code>new ArrayList&lt;&gt;(...)</code> if you need to modify.'],
-    ['Size the HashMap when n is known', '<code>HashMap.newHashMap(n)</code> (Java 19+) avoids every resize. For LinkedHashMap with access order, use <code>(int) Math.ceil(n / 0.75)</code> as you did in LRUCacheLinkedHashMap.']
+    ['Size the HashMap when n is known', '<code>HashMap.newHashMap(n)</code> (Java 19+) avoids every resize. For LinkedHashMap with access order, use <code>(int) Math.ceil(n / 0.75)</code> as the initial capacity.']
   ];
 
   const $ = id => document.getElementById(id);
@@ -521,8 +511,7 @@
       <div class="ops">${ops}</div>
       <span class="label">Good for</span>
       <ul class="uses">${c.uses.map(u => `<li>${u}</li>`).join('')}</ul>
-      ${c.probs.length ? `<span class="label">Classic problems</span><div class="probs">${c.probs.map(p => `<span class="prob">${p}</span>`).join('')}</div>` : ''}
-      ${c.repo.length ? `<span class="label">Example classes</span><div class="probs">${c.repo.map(r => `<span class="repo">${r}</span>`).join('')}</div>` : ''}
+      ${c.probs.length ? `<span class="label">Classic problems</span><div class="probs">${c.probs.map(p => GUIDE[p] ? `<a class="prob" href="${GUIDE[p]}">${p}</a>` : `<span class="prob">${p}</span>`).join('')}</div>` : ''}
       <pre class="snip">${esc(c.snip)}</pre>
       <p class="pit">${c.pit}</p>
     </article>`;
@@ -530,7 +519,7 @@
   function renderGrid() {
     const q = query.trim().toLowerCase();
     const list = C.filter(c => (fam === 'all' || c.fam === fam) &&
-      (!q || [c.name, c.impl, c.what, ...c.uses, ...c.probs, ...c.repo, c.pit].join(' ').toLowerCase().replace(/<[^>]+>/g, '').includes(q)));
+      (!q || [c.name, c.impl, c.what, ...c.uses, ...c.probs, c.pit].join(' ').toLowerCase().replace(/<[^>]+>/g, '').includes(q)));
     $('grid').innerHTML = list.length ? list.map(cardHtml).join('') : '<p class="empty-msg">No collection matches. Try a problem name like "median" or an idea like "window".</p>';
     $('count').textContent = `${list.length} of ${C.length}`;
   }
