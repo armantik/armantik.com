@@ -38,7 +38,13 @@ window.SITE = {
     // Your phone number is not here on purpose: it lives only on the card page (card/index.html).
     linkedin: "https://www.linkedin.com/in/arman-ajabkhani/",
     github: "",          // e.g. "https://github.com/your-username"
-    medium: "https://armantik.medium.com/"
+    medium: "https://armantik.medium.com/",
+    // The "Ask me" buttons open this Google Form, "Ask Arman" in your Google Drive. Answers land in the
+    // "Ask Arman (Responses)" sheet and Google emails you for each one. Set it to "" to hide every Ask me button.
+    ask: "https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform",
+    // The id of the form's topic question, so the button on the interview prep page opens the form with
+    // Interview prep already ticked. Get pre-filled link in the form shows it (entry. followed by digits).
+    askTopicField: "entry.755961089"
   },
 
   /* ---------- LAB GROUPS: the three categories, in the order they appear ---------- */
