@@ -11,7 +11,7 @@
 //   node export-whiteboards.mjs --width 600 --scale 2 --out ~/Desktop/boards
 //
 // The width is in CSS pixels; the PNG is width × scale pixels wide (540 × 2 = 1080, LinkedIn's width).
-// The Kalam font comes from Google Fonts, so this needs an internet connection.
+// The Kalam font comes from assets/fonts (through assets/whiteboard.css), so this works without an internet connection.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -37,10 +37,11 @@ function pages(dir = path.join(ROOT, "lab"), found = []) {
   return found.sort();
 }
 
-const css = fs.readFileSync(path.join(ROOT, "assets/whiteboard.css"), "utf8");
+// whiteboard.css loads Kalam from assets/fonts; the font files go into the page itself, since it has no address to load them from
+const css = fs.readFileSync(path.join(ROOT, "assets/whiteboard.css"), "utf8")
+  .replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, "assets", f)).toString("base64")})`);
 const bg = theme === "dark" ? "#0f1318" : "#eef1f4";
 const shell = (board, url) => `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 <style>${css}
 body { margin: 0; padding: 20px; background: ${bg}; }
 .wb { width: ${width}px; box-sizing: border-box; }
