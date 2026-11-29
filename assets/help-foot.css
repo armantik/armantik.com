@@ -9,7 +9,7 @@
   --logo-tick: var(--hf-accent);
   box-sizing: border-box; max-width: 1160px; margin: 72px auto 0; padding: 28px 0 34px;
   border-top: 1px solid var(--hf-line); color: var(--hf-ink);
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 22px 36px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 22px 32px;
   font-size: 16px; line-height: 1.55; text-align: left;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aa-helpfoot { --hf-ink: #E3EAE7; --hf-muted: #A3B1AD; --hf-line: #2B3633; --hf-accent: #5BB8AA; } }
@@ -30,24 +30,47 @@
 .aa-helpfoot .aa-hf-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; max-width: 64ch; }
 .aa-helpfoot .aa-hf-list li {
   margin: 0; padding: 0; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; align-items: start;
-  color: var(--hf-muted); font-size: 16.5px; line-height: 1.55;
+  color: var(--hf-muted); font-size: 16px; line-height: 1.55;
 }
 .aa-helpfoot .aa-hf-list li::before, .aa-helpfoot .aa-hf-list li::marker { content: none; }
 .aa-helpfoot .aa-hf-list svg { width: 10px; height: 15px; margin-top: 0.3em; }
 .aa-helpfoot .aa-hf-list b { color: var(--hf-ink); font-weight: 600; }
 
+/* right side: "Write to me", the contact ways from Let's talk, then the help links */
+.aa-helpfoot .aa-hf-side { display: grid; gap: 6px; justify-items: start; min-width: 0; max-width: 100%; }
+.aa-helpfoot .aa-hf-write { margin: 0; font: 700 15px/1.4 var(--hf-mono); color: var(--hf-accent); }
+.aa-helpfoot .aa-hf-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; max-width: 100%; }
+
+/* the contact ways: the same icons and captions as Let's talk on the home page (assets/style.css),
+   repeated here because the Lab guides don't load style.css */
+.aa-helpfoot .email-img {
+  display: inline-block; flex: none; vertical-align: middle; margin-right: 4px;
+  font-size: 16px; width: 10.8em; height: 1.32em; max-width: 100%;
+  background: var(--hf-ink);
+  -webkit-mask: url(email.svg) no-repeat left center / contain; mask: url(email.svg) no-repeat left center / contain;
+}
+.aa-helpfoot .ico { display: block; flex: none; overflow: visible; width: 26px; height: 26px; }
+.aa-helpfoot .ico path { stroke: currentColor; }
+.aa-helpfoot .ico .a { stroke: var(--hf-accent); opacity: .55; }
+.aa-helpfoot .ico-link, .aa-helpfoot .copy-ico {
+  display: inline-grid; justify-items: center; gap: 3px; padding: 4px 6px; margin: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--hf-ink); text-decoration: none; cursor: pointer; font: inherit;
+}
+.aa-helpfoot .ico-cap, .aa-helpfoot .copy-cap { font: 500 10px/1.2 var(--hf-mono); letter-spacing: 0.02em; color: var(--hf-muted); transition: color .15s; }
+.aa-helpfoot .ico-link:hover, .aa-helpfoot .copy-ico:hover { color: var(--hf-accent); }
+.aa-helpfoot .ico-link:hover .ico-cap, .aa-helpfoot .ico-link:focus-visible .ico-cap,
+.aa-helpfoot .copy-ico:hover .copy-cap, .aa-helpfoot .copy-ico:focus-visible .copy-cap,
+.aa-helpfoot .copy-ico.is-done .copy-cap { color: var(--hf-accent); }
+.aa-helpfoot .txt-mark { display: flex; align-items: center; justify-content: center; white-space: nowrap; height: 26px; min-width: 26px; font: 600 15px/1 var(--hf-mono); letter-spacing: -0.03em; color: currentColor; }
+.aa-helpfoot .txt-mark b { color: var(--hf-accent); font-weight: 600; }
+.aa-helpfoot .ico-link:hover .txt-mark b { color: inherit; }
+
 .aa-helpfoot .aa-hf-cta {
-  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
-  font: 500 14px/1.4 var(--hf-mono);
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px;
+  font: 500 13.5px/1.4 var(--hf-mono);
 }
 .aa-helpfoot .aa-hf-cta a {
-  color: var(--hf-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; border: 0; background: none;
+  color: var(--hf-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; border: 0; background: none;
 }
 .aa-helpfoot .aa-hf-cta svg { width: 9px; height: 14px; flex: none; }
-.aa-helpfoot .aa-hf-cta .aa-hf-write svg { width: 11px; height: 16px; }
 .aa-helpfoot .aa-hf-cta a:hover { color: var(--hf-accent); }
-.aa-helpfoot .aa-hf-cta .aa-hf-write {
-  color: var(--hf-accent); font-size: 17px; font-weight: 700;
-  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px;
-}
-.aa-helpfoot .aa-hf-cta .aa-hf-write:hover { color: var(--hf-ink); }
