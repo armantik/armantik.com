@@ -288,6 +288,11 @@ SECTIONS.push({
     await expectText(page, where, "pd-true", "2,000");
     const e2 = await num("pd-est");
     if (!(Math.abs(e2 - 2000) <= 600)) bad(`estimate ${e2} after 2,000 visitors is more than 30% off`);
+    /* on a phone the 32 bits must stay big enough to read and tap */
+    await page.setViewportSize({ width: 390, height: 844 });
+    const cell = await page.locator("#pd-bits .pd-bit").first().boundingBox();
+    if (!cell || cell.width < 24) bad(`at 390 px a Bloom filter bit is ${cell ? Math.round(cell.width) : 0} px wide, expected at least 24`);
+    await page.setViewportSize({ width: 1280, height: 900 });
   },
 });
 
