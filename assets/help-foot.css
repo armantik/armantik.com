@@ -41,8 +41,10 @@
   font: 500 14px/1.4 var(--hf-mono);
 }
 .aa-helpfoot .aa-hf-cta a {
-  color: var(--hf-muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; border: 0; background: none;
+  color: var(--hf-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; border: 0; background: none;
 }
+.aa-helpfoot .aa-hf-cta svg { width: 9px; height: 14px; flex: none; }
+.aa-helpfoot .aa-hf-cta .aa-hf-write svg { width: 11px; height: 16px; }
 .aa-helpfoot .aa-hf-cta a:hover { color: var(--hf-accent); }
 .aa-helpfoot .aa-hf-cta .aa-hf-write {
   color: var(--hf-accent); font-size: 17px; font-weight: 700;

@@ -105,7 +105,7 @@ Each page in `help/` has the same four parts: a one line summary, a "How I can h
 
 ### The How can I help footer
 
-At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band: "Hard to understand?" and "Interview soon?" with a tick each, then Write to me, Interview prep and All the ways I help. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
+At the bottom of the Lab, the Writing pages, the article template and every Lab guide sits a "How can I help?" band: "Hard to understand?" and "Interview soon?" with a tick each, then Write to me, Interview prep and All the ways I help, each followed by a tick. Its styles are in `assets/help-foot.css`, which carries its own light and dark colors so the same band fits the site pages and the Lab guides.
 
 - **Site pages** (they load `assets/site.js`): the band sits just above `<footer class="site-foot">`. Write to me opens a mail to you, and the two help links follow `show.help`.
 - **Lab guides** (they don't load `site.js`): the band sits after the guide, before the scripts at the bottom. Write to me goes to Let's talk on the home page, where Email me and Copy email are. The System Design Casebook pages add `aa-pad` to the class, like their bar on top.
