@@ -9,6 +9,11 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { ROOT, Report, startStaticServer } from "./lib.mjs";
 
+/* the 98 terms Arman listed, each mapped to the Core definitions entry that must answer it */
+const TERMS = JSON.parse(fs.readFileSync(new URL("./data/system-design-terms.json", import.meta.url), "utf8"));
+/* "Pub/Sub" becomes "pub sub", "SQL vs NoSQL" becomes "sql nosql", "LSM Trees" becomes "lsm tree" */
+const termQuery = (t) => t.toLowerCase().replace(/[\/-]/g, " ").split(/\s+/).filter((w) => w && w !== "vs").map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)).join(" ");
+
 const r = new Report("System Design Casebook");
 const PAGE = "lab/system-design-casebook.html";
 const CSS = "lab/system-design/casebook.css";
@@ -414,6 +419,19 @@ try {
       catch (e) { fail(where, `simulator check stopped: ${e.message.split("\n")[0]}`); }
     }
   }
+
+  /* every term on the list finds its entry in the Core definitions search */
+  let found = 0;
+  for (const [term, title] of TERMS) {
+    await page.fill("#gl-q", termQuery(term));
+    const titles = await page.evaluate(() => [...document.querySelectorAll("#gl-list .g-item")].filter((it) => !it.hidden && it.offsetParent !== null).map((it) => it.querySelector("dt").firstChild.textContent));
+    if (titles.includes(title)) found++;
+    else fail("Core definitions", `searching "${termQuery(term)}" (for ${term}) does not show "${title}"`);
+  }
+  await page.fill("#gl-q", "");
+  r.note(`Core definitions: ${found} of ${TERMS.length} listed terms found.`);
+  const partIv = await page.evaluate(() => ((document.querySelector("#part-3 p") || {}).textContent || "").trim());
+  if (!partIv.startsWith("The components and patterns")) fail(PAGE, `the Part IV intro still reads "${partIv.slice(0, 60)}"`);
 
   for (const e of new Set(errors)) fail(PAGE, e);
   r.note(`Checked ${SECTIONS.length} new section(s) on the Casebook.`);
