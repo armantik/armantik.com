@@ -96,6 +96,30 @@ SECTIONS.push({
   },
 });
 
+/* IV.9 Observability: one checkout traced across five services */
+SECTIONS.push({
+  id: "observe", code: "IV.9", title: "Observability", level: "Basic",
+  terms: ["Observability", "Logging", "Metrics", "Distributed tracing", "Correlation ID", "Monitoring", "Alerting", "Time series database"],
+  glossary: [["Observability", "Operations"], ["Logging", "Operations"], ["Metrics", "Operations"], ["Distributed tracing", "Operations"], ["Correlation ID", "Operations"], ["Monitoring", "Operations"], ["Alerting", "Operations"], ["Time series database", "Operations"]],
+  faq: ["What is a correlation ID, and how do you pass it along?", "What should you alert on?"],
+  quiz: "A checkout is slow, but every service's average latency looks normal", tradeoff: "Logs or metrics",
+  sim: async (page, bad, where) => {
+    const TRACE = "trace=4bf92f3577b34da6";
+    await expectText(page, where, "ob-total", "260 ms");
+    await expectText(page, where, "ob-alert", "OK");
+    await tick(page, "ob-slow", true);
+    await expectText(page, where, "ob-total", "1.06 s");
+    await expectText(page, where, "ob-alert", "Firing");
+    await page.click('#ob-trace [data-span="payments"]');
+    const logs = await text(page, "ob-logs");
+    if (!logs.includes("payments") || !logs.includes(TRACE)) bad(`payments logs are "${logs}"`);
+    await click(page, "ob-all");
+    const lines = await page.locator("#ob-logs li").allTextContents();
+    if (lines.length !== 5 || !lines.every((l) => l.includes(TRACE))) bad(`"All logs" shows ${lines.length} line(s), expected 5 that all carry ${TRACE}`);
+    await tick(page, "ob-slow", false);
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();

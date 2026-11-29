@@ -69,6 +69,7 @@
       <li><a href="#ratelimit" data-sheet="ratelimit"><span class="code">IV.6</span>Rate limiting<span class="tick">✓</span></a></li>
       <li><a href="#faults" data-sheet="faults"><span class="code">IV.7</span>Fault tolerance<span class="tick">✓</span></a></li>
       <li><a href="#api" data-sheet="api"><span class="code">IV.8</span>API design<span class="tick">✓</span></a></li>
+      <li><a href="#observe" data-sheet="observe"><span class="code">IV.9</span>Observability<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -95,7 +96,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 38 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 39 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1051,6 +1052,58 @@
   </ul>
 </section>
 
+<section class="sheet" id="observe">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.9</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Observability</h2>
+    <p class="sub">Monitoring tells you that something is wrong. Observability lets you ask why, about failures nobody predicted, from the outside of a running system.</p>
+  </header>
+  <p>A service gives off three kinds of signal. Metrics are cheap numbers over time that answer “is it healthy?”. Logs are detailed records of single events. Traces follow one request through every service it touches. The real power comes from joining them: the same trace ID in the log line, in the span and next to the spike on the graph.</p>
+  <dl class="terms">
+    <div><dt>Observability</dt><dd>How well you can understand what a system is doing from what it gives off, including failures nobody built a dashboard for.</dd></div>
+    <div><dt>Logging</dt><dd>Writing a record of each important event. Make it structured (JSON with fixed field names), include the trace ID, and sample the noisy ones: logs are the most expensive signal to keep.</dd></div>
+    <div><dt>Metrics</dt><dd>Numbers counted or measured over time: requests per second, error rate, p99 latency, queue depth. Cheap to store and quick to graph, but they show what happened, rarely why.</dd></div>
+    <div><dt>Distributed tracing</dt><dd>Following one request across services. Each service records a span (start, duration, parent), and the spans join into a tree that shows where the time went.</dd></div>
+    <div><dt>Correlation ID</dt><dd>An ID created where a request enters, passed along on every call in a header such as <code>traceparent</code>, and written into every log line, so you can find everything one request touched.</dd></div>
+    <div><dt>Monitoring</dt><dd>Watching known signals against expectations: dashboards for the golden signals (latency, traffic, errors, saturation) and probes that test the service from outside.</dd></div>
+    <div><dt>Alerting</dt><dd>Paging a human when users are hurt, or soon will be. Alert on symptoms such as a fast burning error budget, not on every cause such as high CPU.</dd></div>
+    <div><dt>Time series database</dt><dd>A store built for timestamped numbers: very fast appends, compression of similar values and queries over time windows. Prometheus and InfluxDB are examples.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: one checkout, traced</h4>
+    <p class="plate-lede">A checkout passes through five services. Each bar is a span: when it started and how long it took. Click a bar, or focus it and press Enter, to see the log lines it wrote.</p>
+    <div class="controls">
+      <label class="check" for="ob-slow"><input type="checkbox" id="ob-slow">Payments is slow</label>
+      <button class="btn" type="button" id="ob-all">All logs for this trace</button>
+    </div>
+    <div class="plate-scroll"><svg class="dg chart" id="ob-trace" role="group" aria-label="Trace of one checkout request: one bar per span"></svg></div>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Checkout took</dt><dd id="ob-total">260 ms</dd></div>
+      <div><dt>Alert: checkout over 500 ms</dt><dd id="ob-alert">OK</dd></div>
+      <div><dt>Slowest span</dt><dd id="ob-slowest">payments</dd></div>
+    </dl>
+    <div class="ob-logbox">
+      <p class="ob-logs-h" id="ob-logs-h">Logs for the gateway span</p>
+      <ol class="ob-logs" id="ob-logs"></ol>
+    </div>
+    <p class="sim-note" id="ob-note">Make payments slow and see which span grows.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Signal</th><th>Answers</th><th>Cost</th><th>Common tools</th></tr></thead>
+    <tbody>
+      <tr><td><b>Metrics</b></td><td>Is it healthy? How much, how fast?</td><td>Cheap and fixed per series</td><td>Prometheus, CloudWatch</td></tr>
+      <tr><td><b>Logs</b></td><td>What exactly happened in this event?</td><td>Expensive at volume; sample and expire</td><td>Loki, Elasticsearch</td></tr>
+      <tr><td><b>Traces</b></td><td>Where did this request spend its time?</td><td>In between; usually sampled</td><td>OpenTelemetry, Jaeger, Tempo</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Name the golden signals you would graph for the main service (latency, traffic, errors, saturation) and the one or two alerts tied to its SLO.</li>
+    <li>Say how a request ID travels: created at the edge, passed in a header on every call and every queued message, written into every log line.</li>
+    <li>Mind cardinality: a metric labelled by user ID creates millions of series. Per user detail belongs in logs and traces.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -1801,6 +1854,7 @@ operations  doc_id, version, author,
       <tr><td><b>Long polling or WebSocket</b></td><td>Occasional updates, simple infrastructure</td><td>Real time, two way, high frequency</td></tr>
       <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
       <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
+      <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
     </tbody>
   </table></div>
 </section>

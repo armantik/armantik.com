@@ -579,3 +579,8 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .api-pg{color:var(--ink-2)}
 .api-dup{background:var(--red-wash);color:var(--red);font-weight:650;border-radius:3px;padding:0 3px}
 .api-end{color:var(--ink-2);font-style:italic}
+.ob-span{cursor:pointer;outline:none}
+.ob-span.on rect,.ob-span:focus rect{stroke:var(--ink);stroke-width:2}
+.ob-logbox{margin-top:12px;border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px}
+.ob-logs-h{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.ob-logs{margin:0;padding:0;list-style:none;font-family:var(--f-mono);font-size:12px;line-height:1.7;overflow-wrap:anywhere}

@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -672,6 +672,47 @@ mod('apipage',function(){
   $('#api-reset').addEventListener('click',reset);
   reset();
 });
+/* ---------- IV.9 Observability ---------- */
+mod('observe',function(){
+  var TRACE='4bf92f3577b34da6',sel='gateway',showAll=false;
+  function spans(slow){var d=slow?800:0;return [
+    {n:'gateway',s:0,d:260+d,msg:function(x){return 'POST /checkout 200 in '+fmtMs(x.d);}},
+    {n:'orders',s:15,d:235+d,msg:function(){return 'order 7731 created with 2 items';}},
+    {n:'payments',s:60,d:130+d,msg:function(x){return 'card charged, provider answered in '+fmtMs(x.d);}},
+    {n:'inventory',s:195+d,d:45,msg:function(){return '2 items reserved';}},
+    {n:'notifications',s:255+d,d:50,async:true,msg:function(){return 'receipt email queued';}}];}
+  var svg=$('#ob-trace'),W=800,ROW=34,X0=130,X1=780,Y0=26;
+  function line(x){return x.n+' trace='+TRACE+' '+x.msg(x);}
+  function render(){
+    var slow=$('#ob-slow').checked,sp=spans(slow),total=sp[0].d,end=Math.max.apply(null,sp.map(function(x){return x.s+x.d;}));
+    var H=Y0+sp.length*ROW+26,max=Math.ceil(end*1.15/100)*100;
+    function x(ms){return X0+(X1-X0)*ms/max;}
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);while(svg.firstChild)svg.removeChild(svg.firstChild);
+    for(var g=0;g<=4;g++){var v=max*g/4;S('line',{x1:x(v),x2:x(v),y1:Y0-6,y2:H-22,'class':'grid'},svg);T('text',{x:x(v),y:H-6,'text-anchor':'middle','class':'anno'},svg,fmtMs(v));}
+    sp.forEach(function(s,i){
+      var y=Y0+i*ROW,grp=S('g',{'data-span':s.n,tabindex:'0',role:'button','aria-label':s.n+' span, '+fmtMs(s.d)+(s.async?', after the response':''),'class':'ob-span'+(s.n===sel&&!showAll?' on':'')},svg);
+      T('text',{x:X0-10,y:y+17,'text-anchor':'end','font-size':12,'font-weight':650,fill:'var(--ink)'},grp,s.n);
+      var hot=s.n==='payments'&&slow;
+      S('rect',{x:x(s.s),y:y+4,width:Math.max(3,x(s.s+s.d)-x(s.s)),height:20,rx:4,fill:s.async?'var(--blue-wash)':(hot?'var(--red)':'var(--blue)'),stroke:s.async?'var(--blue)':'none','stroke-dasharray':s.async?'5 3':'none'},grp);
+      T('text',{x:x(s.s+s.d)+6,y:y+18,'font-size':11,fill:'var(--ink-2)'},grp,fmtMs(s.d)+(s.async?' (async)':''));
+      function pickIt(){sel=s.n;showAll=false;render();}
+      grp.addEventListener('click',pickIt);
+      grp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIt();var again=svg.querySelector('[data-span="'+s.n+'"]');if(again)again.focus();}});
+    });
+    T('text',{x:X0,y:14,'font-size':12,'font-weight':650,fill:'var(--ink)'},svg,'trace '+TRACE);
+    $('#ob-total').textContent=fmtMs(total);
+    $('#ob-alert').textContent=total>500?'Firing':'OK';
+    var slowest=sp.filter(function(s){return s.n!=='gateway'&&s.n!=='orders';}).sort(function(a,b){return b.d-a.d;})[0];
+    $('#ob-slowest').textContent=slowest.n+', '+fmtMs(slowest.d);
+    var rows=showAll?sp:sp.filter(function(s){return s.n===sel;});
+    $('#ob-logs-h').textContent=showAll?'Every log line with trace ID '+TRACE:'Logs for the '+sel+' span';
+    $('#ob-logs').innerHTML=rows.map(function(s){return '<li>'+esc(line(s))+'</li>';}).join('');
+    $('#ob-note').innerHTML=slow?'<b>The alert fires on the symptom users feel:</b> checkout takes '+fmtMs(total)+', over the 500 ms goal. The trace shows why at a glance: payments takes '+fmtMs(sp[2].d)+' and everything after it waits. Click the payments bar for its logs.':'Every span is quick and the whole checkout takes '+fmtMs(total)+'. Notifications runs after the response, so it does not count. Make payments slow and see which span grows.';
+  }
+  $('#ob-slow').addEventListener('change',render);
+  $('#ob-all').addEventListener('click',function(){showAll=true;render();});
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1040,7 +1081,8 @@ mod('quiz',function(){
     {q:'What does adaptive bitrate streaming do?',o:['Compresses video harder on the server when traffic is high','Lets the player choose the quality of each segment from measured bandwidth','Sends every quality at once and the player discards the rest','Lowers the frame rate to save bandwidth'],a:1,w:'Each rendition is cut into short segments listed in a manifest. The player picks the next segment’s quality from its throughput and buffer, so quality drops instead of the video freezing.'},
     {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'},
     {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'},
-    {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'}
+    {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'},
+    {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1567,6 +1609,8 @@ mod('faq',function(){
   ['Reliability',0,'How would you design metrics and monitoring?','Agents on each host push metrics, or a collector pulls them as Prometheus does, into a time series database built for heavy appends. Keep recent data at full resolution and downsample older data.\nAlert on symptoms users feel, such as error rate and latency against SLOs, rather than on every CPU spike.'],
   ['Reliability',0,'How do you stop one slow dependency from taking down the whole service?','Put a timeout on every call to it, a little above its normal p99, so a hung call frees its thread. Give it its own bulkhead, a capped pool of threads or connections, so it can only use up its own share.\nAdd a circuit breaker so that once most calls fail, the service stops calling for a while and answers from a fallback. Retry only idempotent calls, with backoff and a retry budget.'],
   ['Reliability',0,'What is load shedding, and when should a service do it?','Load shedding is turning requests away on purpose, with a fast 503 and a `Retry-After` header, once a service has more work than it can finish in time. A request answered after the client gave up is wasted work that delays everyone else.\nShed early and cheaply, at the load balancer or the first middleware, and shed the least important traffic first: background sync before checkout.'],
+  ['Reliability',0,'What is a correlation ID, and how do you pass it along?','An ID created once, at the first service a request reaches, and carried on every call it causes: in an HTTP header such as `traceparent`, in the headers of queued messages, and in every log line. Searching for that ID finds everything one request touched.\nTracing libraries such as OpenTelemetry create and pass it for you, and the same ID becomes the trace ID that joins the spans.'],
+  ['Reliability',0,'What should you alert on?','Symptoms users feel: error rate, latency above the SLO, an error budget burning too fast. Every alert should need a human now and come with a runbook.\nCauses such as high CPU or a filling disk belong on dashboards or in low urgency tickets, unless they will soon become a symptom. Too many pages teach people to ignore them.'],
   ['APIs and networking',1,'What happens when you type a URL and press Enter?','The browser checks its cache, then resolves the name through DNS: browser, operating system, resolver, then root, top level and authoritative servers. It opens a TCP connection, or QUIC for HTTP/3, negotiates TLS, and sends the HTTP request, which passes load balancers on its way to a server.\nThe HTML response is parsed, further assets are fetched, often from a CDN, and the page is rendered.'],
   ['APIs and networking',0,'REST, gRPC or GraphQL?','REST exposes resources over HTTP, usually with JSON; it is universal and cacheable, ideal for public APIs. gRPC sends compact Protobuf messages over HTTP/2 with typed contracts and streaming, ideal between internal services.\nGraphQL lets clients ask for exactly the fields they need in one round trip, which suits many different clients, but makes caching and rate limiting harder.'],
   ['APIs and networking',1,'Long polling, server-sent events or WebSockets?','Long polling holds a normal request open until data arrives: simple, and it works everywhere. Server-sent events stream one way from server to client over HTTP and reconnect automatically, good for feeds and notifications.\nWebSockets are full duplex with little overhead per message, needed for chat, games and collaborative editing.'],
@@ -1742,7 +1786,15 @@ mod('glossary',function(){
   ['Encryption in transit and at rest','Security','TLS on the wire; encrypted disks and objects with keys held in a key management service.','faq'],
   ['Hashing','Security','A one way fingerprint of data, used for passwords (with a slow, salted hash), checksums and partitioning.','faq'],
   ['JWT','Security','A signed token carrying claims that services can verify without a database lookup.','faq'],
-  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','faq']
+  ['OAuth 2.0','Security','A standard for granting an app limited access to an account without sharing the password.','faq'],
+  ['Observability','Operations','How well you can understand what a system is doing from the metrics, logs and traces it gives off, including failures nobody predicted.','observe'],
+  ['Logging','Operations','Writing a structured record of each important event, with the trace ID, so single requests can be investigated later.','observe'],
+  ['Metrics','Operations','Numbers measured over time, such as request rate, error rate and p99 latency. Cheap to keep and the basis of dashboards and alerts.','observe'],
+  ['Distributed tracing','Operations','Following one request across services as a tree of timed spans, to see where its time went.','observe'],
+  ['Correlation ID','Operations','An ID created where a request enters and passed along on every call and log line, so everything one request touched can be found.','observe'],
+  ['Monitoring','Operations','Watching known signals such as latency, traffic, errors and saturation against expectations, on dashboards and with outside probes.','observe'],
+  ['Alerting','Operations','Paging a human when users are hurt or soon will be. Alert on symptoms tied to the SLO, not on every cause.','observe'],
+  ['Time series database','Operations','A database built for timestamped numbers, with fast appends, strong compression and time window queries. Prometheus is one.','observe'],
   ].map(function(r){return {t:r[0],c:r[1],d:r[2],l:r[3]};});
   var list=$('#gl-list'),cats=['All'],cat='All',q='';
   G.forEach(function(it){
