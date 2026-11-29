@@ -5,6 +5,13 @@
    Markup: <div class="wb-grid"><article class="wb"><h3>..</h3><p class="wb-mem">..</p>
    <!-- wb:name --><!-- /wb:name --><ol class="wb-steps">..</ol><p class="wb-catch">..</p></article></div> */
 
+/* The section around the boards. The heading classes use the page's own tokens (--display, --mono, --muted,
+   --accent) when it has them, as the Lab algorithm guides do. Pages with their own h2 style leave the classes off. */
+.wb-sec { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 12px; }
+.wb-kicker { margin: 0; font: 600 12px/1.4 var(--mono, ui-monospace, Menlo, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--accent, currentColor); }
+.wb-h { margin: 0; font: 700 clamp(20px, 3vw, 24px)/1.2 var(--display, inherit); letter-spacing: -0.01em; text-wrap: balance; }
+.wb-lede { margin: 0; color: var(--muted, inherit); max-width: 72ch; }
+
 .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
 .wb-grid.wb-one { grid-template-columns: minmax(0, 1fr); }
 .wb-grid > .wb-wide { grid-column: 1 / -1; }

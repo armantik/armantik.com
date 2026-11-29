@@ -158,11 +158,6 @@
     .lane, .cmp { padding: 13px; }
     .clock { margin-left: 0; width: 100%; }
   }
-  /* On the whiteboard: the section around the boards. The boards themselves are styled in assets/whiteboard.css. */
-  .wb-sec { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 12px; }
-  .wb-sec > .pb-kicker { margin: 0; font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  .wb-sec > h2 { margin: 0; font: 700 clamp(20px, 3vw, 24px)/1.2 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
-  .wb-sec > p { margin: 0; color: var(--muted); max-width: 72ch; }
 </style>
 
 <div class="wrap">
@@ -237,9 +232,9 @@
   </section>
 
   <section class="wb-sec" id="whiteboard" aria-labelledby="wb-h">
-    <p class="pb-kicker">On the whiteboard</p>
-    <h2 id="wb-h">How each limiter decides, drawn by hand</h2>
-    <p>The same boundary burst as above, 5 requests at 0.9 s, 1.0 s, 1.6 s and 2.6 s, sketched the way you would draw it in an interview. Each board shows what the limiter remembers for one client and the steps it runs on every request. Then <a href="#solve">watch all four run below</a>.</p>
+    <p class="wb-kicker">On the whiteboard</p>
+    <h2 class="wb-h" id="wb-h">How each limiter decides, drawn by hand</h2>
+    <p class="wb-lede">The same boundary burst as above, 5 requests at 0.9 s, 1.0 s, 1.6 s and 2.6 s, sketched the way you would draw it in an interview. Each board shows what the limiter remembers for one client and the steps it runs on every request. Then <a href="#solve">watch all four run below</a>.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-fixed">
         <h3 id="wb-fixed">1. Fixed window <small>FixedWindowRateLimiter</small></h3>
