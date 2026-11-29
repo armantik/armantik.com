@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -897,6 +897,53 @@ mod('access',function(){
   $('#ac-sso-next').addEventListener('click',function(){set(cur+1);});
   set(0);
 });
+/* ---------- IV.15 Probabilistic data structures ---------- */
+mod('sketches',function(){
+  var enc=new TextEncoder();
+  function fnv(s){var x=0x811c9dc5,b=enc.encode(s);for(var i=0;i<b.length;i++){x^=b[i];x=Math.imul(x,0x01000193)>>>0;}return x>>>0;}
+  function mix(x){x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return x>>>0;}
+  function hash(s){return mix(fnv(s));}
+  /* Bloom filter: 32 bits, 3 hashes */
+  var M=32,K=3,bits,seen,mark;
+  function idx(w){var a=[];for(var i=0;i<K;i++)a.push(hash(w+'#'+i)%M);return a;}
+  function word(){return $('#pd-word').value.trim().toLowerCase();}
+  function bloomRender(){
+    var n=Object.keys(seen).length,p=Math.pow(1-Math.exp(-K*n/M),K);
+    $('#pd-bits').innerHTML=bits.map(function(b,i){return '<span class="pd-bit'+(b?' on':'')+(mark.indexOf(i)>=0?' hit':'')+'">'+i+'</span>';}).join('');
+    $('#pd-n').textContent=n;$('#pd-fp').textContent=trim(p*100)+'%';
+  }
+  function bloomReset(){bits=[];for(var i=0;i<M;i++)bits.push(0);seen={};mark=[];$('#pd-result').textContent='Nothing checked yet';$('#pd-note').textContent='Add a word to see which three bits it sets.';bloomRender();}
+  $('#pd-add').addEventListener('click',function(){
+    var w=word();if(!w){$('#pd-note').textContent='Type a word first.';return;}
+    mark=idx(w);mark.forEach(function(i){bits[i]=1;});seen[w]=true;
+    $('#pd-note').innerHTML='“'+esc(w)+'” set bits '+mark.join(', ')+'.';bloomRender();});
+  $('#pd-check').addEventListener('click',function(){
+    var w=word();if(!w){$('#pd-note').textContent='Type a word first.';return;}
+    mark=idx(w);var all=mark.every(function(i){return bits[i];}),zero=mark.filter(function(i){return !bits[i];});
+    $('#pd-result').textContent=all?'Maybe in the set':'Definitely not in the set';
+    var note;
+    if(!all)note='Bit '+zero[0]+' is 0, so “'+esc(w)+'” was never added. A no from a Bloom filter is always right.';
+    else if(seen[w])note='Bits '+mark.join(', ')+' are all set, and “'+esc(w)+'” was added, so maybe is right this time.';
+    else note='<b>A false positive.</b> “'+esc(w)+'” was never added, but other words already set bits '+mark.join(', ')+'. A yes from a Bloom filter only means probably.';
+    $('#pd-note').innerHTML=note;bloomRender();});
+  $('#pd-reset').addEventListener('click',function(){$('#pd-word').value='';bloomReset();});
+  $('#pd-word').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#pd-add').click();}});
+  bloomReset();
+  /* HyperLogLog: 64 registers */
+  var R,next,lastStart;
+  function hllAdd(from){for(var i=from;i<from+1000;i++){var x=hash('visitor-'+i),j=x>>>26,w=x&0x3ffffff,r=1;while(r<=26&&!(w&(1<<(26-r))))r++;if(r>R[j])R[j]=r;}}
+  function estimate(){var z=0,zeros=0;R.forEach(function(r){z+=Math.pow(2,-r);if(!r)zeros++;});var E=0.709*64*64/z;if(E<=160&&zeros>0)E=64*Math.log(64/zeros);return Math.round(E);}
+  function hllRender(){
+    var est=estimate(),err=next?Math.abs(est-next)/next*100:0;
+    $('#pd-true').textContent=nf.format(next);$('#pd-est').textContent=nf.format(est);$('#pd-err').textContent=trim(err)+'%';
+    $('#pd-regs').innerHTML=R.map(function(r){return '<span style="height:'+Math.min(100,4+r*7)+'%" title="'+r+'"></span>';}).join('');
+  }
+  function hllReset(){R=[];for(var i=0;i<64;i++)R.push(0);next=0;lastStart=null;hllRender();}
+  $('#pd-hll-new').addEventListener('click',function(){hllAdd(next);lastStart=next;next+=1000;hllRender();});
+  $('#pd-hll-again').addEventListener('click',function(){if(lastStart===null)return;hllAdd(lastStart);hllRender();});
+  $('#pd-hll-reset').addEventListener('click',hllReset);
+  hllReset();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1271,7 +1318,8 @@ mod('quiz',function(){
     {q:'What does a sidecar proxy add to a service?',o:['A second copy of the database','Retries, mutual TLS and metrics without changing the service\'s code','A user interface for the service','Faster CPUs'],a:1,w:'A sidecar runs next to each service instance and handles the network concerns every service needs: retries and timeouts, encryption between services, and metrics. The mesh control plane configures all sidecars at once.'},
     {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'},
     {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'},
-    {q:'An editor tries to delete a document. Under RBAC, what decides whether it is allowed?',o:['Whether the editor is signed in','The permissions granted to the editor role','How old the document is','Whether the request uses HTTPS'],a:1,w:'Signing in proves who the editor is; that is authentication. RBAC then looks only at the permissions attached to the editor’s roles. If the editor role does not include delete, the answer is no, however trusted the person is.'}
+    {q:'An editor tries to delete a document. Under RBAC, what decides whether it is allowed?',o:['Whether the editor is signed in','The permissions granted to the editor role','How old the document is','Whether the request uses HTTPS'],a:1,w:'Signing in proves who the editor is; that is authentication. RBAC then looks only at the permissions attached to the editor’s roles. If the editor role does not include delete, the answer is no, however trusted the person is.'},
+    {q:'A Bloom filter says a URL is in the set. What do you know?',o:['The URL is definitely in the set','It is probably in the set, and may be a false positive','The URL was never added','The filter is full and must be rebuilt'],a:1,w:'All of the URL’s bits are set, which happens when it was added, or when other items happened to set those same bits. A no from a Bloom filter is certain; a yes only means probably.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1774,6 +1822,8 @@ mod('faq',function(){
   ['Databases',0,'What are transaction isolation levels?','Read committed hides uncommitted data; repeatable read or snapshot isolation gives each transaction a stable view; serializable makes transactions behave as if run one at a time.\nWeaker levels allow anomalies such as lost updates and write skew; stronger ones cost throughput. PostgreSQL defaults to read committed, MySQL InnoDB to repeatable read.'],
   ['Databases',0,'How would you build a real time leaderboard?','Keep scores in a Redis sorted set: `ZINCRBY` updates a score and `ZREVRANGE` returns the top players in logarithmic time. Shard by game or region when one set gets too big, and persist scores in a database for durability.\nFor top K over an endless stream, such as trending hashtags, use a count-min sketch with a small heap to approximate counts in bounded memory.'],
   ['Databases',0,'Data lake or data warehouse?','A data lake is cheap object storage full of raw data in open formats (Parquet, JSON, logs), given structure only when someone reads it. A data warehouse holds cleaned, modeled tables in a columnar database built for fast SQL over billions of rows.\nMost companies keep both: raw data lands in the lake, pipelines clean it and load the useful parts into the warehouse, which analysts and dashboards query. Table formats such as Iceberg and Delta Lake blur the line.'],
+  ['Databases',0,'What is a Bloom filter, and where is it used?','A Bloom filter is a bit array and a few hash functions that answer “have I seen this item?” in a few bits per item. It can say yes for an item it never saw (a false positive) but never says no for one it did, and its false positive rate is set by its size.\nIt sits in front of slower lookups: a crawler skips URLs it has already fetched, an LSM tree database skips files that cannot hold a key, and a cache avoids storing items requested only once.'],
+  ['Databases',0,'How can you count unique visitors without storing every ID?','Use a HyperLogLog. It hashes each visitor ID and keeps, for each of a few thousand registers, the longest run of leading zero bits it has seen; long runs are rare, so they mean many distinct IDs. With 12 KB it counts billions of distinct values within about 1%, and a visitor seen twice changes nothing.\nRedis has it built in (`PFADD`, `PFCOUNT`), and the sketches for each day can be merged to count unique visitors over a week.'],
   ['Caching',0,'Where can you cache?','At every layer: the browser or app, a CDN at the edge, the API gateway, an application cache such as Redis or Memcached, and the database’s own buffer pool.\nCache as close to the user as freshness allows, and always know how each layer is invalidated.'],
   ['Caching',1,'How do you keep a cache consistent with the database?','Set TTLs as a safety net. On writes, update the database and then delete the cache key (cache-aside), or use write-through when reads must see writes immediately.\nAcross services or regions, publish change events, often captured from the database log, to invalidate copies. Then state the staleness you accept, such as up to 30 seconds.'],
   ['Caching',0,'Redis or Memcached?','Memcached is a simple, multithreaded cache of strings. Redis adds data structures (lists, sets, sorted sets, streams, geo indexes), persistence, replication, Lua scripts and pub/sub, so it doubles as a leaderboard, rate limiter or lightweight queue.\nDefault to Redis unless you only need a plain cache.'],
@@ -1950,6 +2000,8 @@ mod('glossary',function(){
   ['Data pipeline','Data','The scheduled, monitored chain of steps that moves data from where it is produced to where it is used.','dataproc'],
   ['Data lake','Data','Cheap object storage holding raw data of every kind in open formats, structured only when it is read.','dataproc'],
   ['Data warehouse','Data','An analytics database of cleaned tables stored by column, built for SQL that scans and adds up billions of rows.','dataproc'],
+  ['Bloom filter','Data','A bit array and a few hash functions that answer “have I seen this?” in a few bits per item: no means no, yes means probably.','sketches'],
+  ['HyperLogLog','Data','A sketch that counts distinct items in fixed memory, about 1% off with 12 KB, by tracking runs of leading zeros in hashes.','sketches'],
   ['Strong consistency','Distributed','Every read sees the latest completed write, as if there were only one copy.','cap'],
   ['Eventual consistency','Distributed','Replicas may disagree for a while but converge once writes stop.','cap'],
   ['CAP theorem','Distributed','During a network partition, a replicated system must choose consistency or availability.','cap'],
