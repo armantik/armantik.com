@@ -73,6 +73,7 @@
       <li><a href="#events" data-sheet="events"><span class="code">IV.10</span>Event driven architecture<span class="tick">✓</span></a></li>
       <li><a href="#services" data-sheet="services"><span class="code">IV.11</span>Microservice plumbing<span class="tick">✓</span></a></li>
       <li><a href="#dataproc" data-sheet="dataproc"><span class="code">IV.12</span>Batch and stream processing<span class="tick">✓</span></a></li>
+      <li><a href="#deploy" data-sheet="deploy"><span class="code">IV.13</span>Deploying safely<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
       <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
@@ -99,7 +100,7 @@
 
 <main>
 <header class="hero">
-  <div class="eyebrow">Field guide · 6 parts · 42 topics · 14 case studies · 19 system videos</div>
+  <div class="eyebrow">Field guide · 6 parts · 43 topics · 14 case studies · 19 system videos</div>
   <h1>System Design <span>Casebook</span></h1>
   <p class="lede">Learn system design the way interviews and production outages teach it. Start with one server, add each component only when a number forces you to, and defend every choice with an estimate. Every system design opens with a short animated video of it at work, tradeoffs marked, and every topic gives you a diagram to step through or a simulator to break.</p>
   <ol class="route">
@@ -1274,6 +1275,64 @@
   </ul>
 </section>
 
+<section class="sheet" id="deploy">
+  <header class="sheet-head">
+    <div class="sheet-meta"><span class="code-tag">IV.13</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h2>Deploying safely</h2>
+    <p class="sub">Most outages start with a change. Safe deploys assume the new version may be broken and limit how many users find out before it is undone.</p>
+  </header>
+  <p>The aim is small, observable, reversible steps: ship to a little traffic, compare it with the old version on the metrics that matter, then widen or roll back automatically. The strategies below differ in how much traffic sees the new code at once and how fast it can be undone.</p>
+  <dl class="terms">
+    <div><dt>Rolling deploy</dt><dd>Replacing instances a few at a time, each one passing its health check before the next. No extra machines, but old and new versions serve side by side for a while, and going back means rolling again.</dd></div>
+    <div><dt>Blue green deployment</dt><dd>Two full environments: blue serves users while green gets the new version and is tested. Then the load balancer switches all traffic at once, and switching back is just as fast.</dd></div>
+    <div><dt>Canary release</dt><dd>Sending a small share of traffic (1%, then 5%, then 25%) to the new version and comparing its errors and latency with the old one before going further.</dd></div>
+    <div><dt>Feature flags</dt><dd>Switches in the code, read at runtime, that turn a feature on for some users or for none. Code can ship dark and be turned off in seconds without a deploy.</dd></div>
+    <div><dt>Rollback</dt><dd>Returning to the last good version. Practice it: a rollback that first needs a database migration undone is not fast.</dd></div>
+  </dl>
+  <div class="plate">
+    <h4>Simulator: shipping a buggy version</h4>
+    <p class="plate-lede">Version 2 fails a share of requests that version 1 handles. Each stage serves 100,000 requests; after each stage an automatic check rolls back if version 2 fails more than 1.1% (the old 0.1% plus one point).</p>
+    <div class="controls">
+      <span class="inline-field">Strategy</span>
+      <div class="seg" id="dp-strat" role="group" aria-label="Rollout strategy">
+        <button type="button" data-v="bg" aria-pressed="false">Blue green</button>
+        <button type="button" data-v="canary" aria-pressed="true">Canary</button>
+        <button type="button" data-v="flag" aria-pressed="false">Feature flag</button>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="inline-field">Version 2 fails</span>
+      <div class="seg" id="dp-bug" role="group" aria-label="Share of requests version 2 fails">
+        <button type="button" data-v="0" aria-pressed="false">0%</button>
+        <button type="button" data-v="2" aria-pressed="false">2%</button>
+        <button type="button" data-v="10" aria-pressed="true">10%</button>
+      </div>
+    </div>
+    <ol class="dp-stages" id="dp-stages"></ol>
+    <dl class="readout" style="margin-top:12px">
+      <div><dt>Requests that hit the bug</dt><dd id="dp-hit">100</dd></div>
+      <div><dt>Where it stopped</dt><dd id="dp-stop">Rolled back after the 1% stage</dd></div>
+      <div><dt>How it is undone</dt><dd id="dp-undo"></dd></div>
+    </dl>
+    <p class="sim-note" id="dp-note"></p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Strategy</th><th>Users exposed first</th><th>Rollback</th><th>Extra cost</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rolling deploy</b></td><td>A growing share, instance by instance</td><td>Deploy the old version again: minutes</td><td>None, but mixed versions for a while</td></tr>
+      <tr><td><b>Blue green</b></td><td>Everyone at once</td><td>Switch traffic back: seconds</td><td>A second full environment</td></tr>
+      <tr><td><b>Canary</b></td><td>A small slice first</td><td>Move the slice back: seconds</td><td>Good metrics and automated comparison</td></tr>
+      <tr><td><b>Feature flag</b></td><td>Whoever the flag targets</td><td>Turn the flag off: seconds, no deploy</td><td>Flag code to delete later; combinations to test</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In an interview</h3>
+  <ul>
+    <li>Say how a bad release is caught and undone: a canary or a flag, the metrics compared, and an automatic rollback.</li>
+    <li>Separate deploying code from releasing features. Flags let you ship dark and turn things on gradually.</li>
+    <li>Change the database in steps so either version can run: add the new column, deploy code that writes both, and remove the old one later.</li>
+  </ul>
+</section>
+
 <!-- ================= PART IV ================= -->
 <div class="part-head" id="part-4">
   <span class="pn">Part V</span>
@@ -2028,6 +2087,7 @@ operations  doc_id, version, author,
       <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
       <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
       <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
+      <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
     </tbody>
   </table></div>
 </section>
