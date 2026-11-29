@@ -3,11 +3,14 @@
    its Review additions (most asked questions, quiz, tradeoff sheet) and what its simulator shows for
    fixed inputs. Also checks the page as a whole: the hero topic count matches the rail, count words
    that would drift are gone, and the new CSS uses the theme's color variables only.
+   A section with hand drawn boards gets a "Let’s draw it by hand" block: each named board is drawn
+   between its markers, its picture carries the numbers of the section's own example, and it has a
+   title, steps and a catch.
    Fails on any JavaScript error while it clicks through the simulators. */
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { ROOT, Report, startStaticServer } from "./lib.mjs";
+import { ROOT, Report, startStaticServer, browserOptions } from "./lib.mjs";
 
 /* the 98 terms Arman listed, each mapped to the Core definitions entry that must answer it */
 const TERMS = JSON.parse(fs.readFileSync(new URL("./data/system-design-terms.json", import.meta.url), "utf8"));
@@ -49,6 +52,11 @@ SECTIONS.push({
     ["Circuit breaker", "Reliability"], ["Graceful degradation", "Reliability"], ["Retry with backoff", "Reliability"]],
   faq: ["How do you stop one slow dependency from taking down the whole service?", "What is load shedding, and when should a service do it?"],
   quiz: "A payment provider starts taking 30 s to answer", tradeoff: "Fail fast or wait",
+  boards: {
+    "faults-pool": ["40 threads", "20 browse", "20 checkout", "5 s", "720"],
+    "faults-wall": ["10 threads", "1 s", "30", "10%"],
+    "faults-breaker": ["closed", "open", "half open"],
+  },
   sim: async (page, bad, where) => {
     const rows = [
       ["100 ms", false, false, false, "100%", "100%", "0", "100 ms"],
@@ -132,6 +140,10 @@ SECTIONS.push({
   glossary: [["Event driven architecture", "Architecture"], ["Event sourcing", "Architecture"], ["CQRS", "Architecture"], ["Materialized view", "Architecture"]],
   faq: ["What is event sourcing, and when is it worth it?", "What is CQRS?"],
   quiz: "In an event sourced account, how is the current balance found", tradeoff: "Store state or store events",
+  boards: {
+    "events-calls": ["OrderPlaced", "billing", "shipping", "email"],
+    "events-log": ["Deposited 100", "Withdrew 30", "Deposited 50", "120", "170", "1 event behind"],
+  },
   sim: async (page, bad, where) => {
     const count = (id) => page.locator(`#${id} li`).count();
     const state = async () => `${await count("ev-log")} events, balance ${await text(page, "ev-balance")}, read ${await text(page, "ev-read")}, ${await text(page, "ev-behind")}`;
@@ -329,7 +341,7 @@ SECTIONS.push({
 
 /* ---------- run ---------- */
 const server = await startStaticServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch(browserOptions());
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   await context.route((url) => !url.href.startsWith(server.base), (route) => route.abort());
@@ -363,6 +375,13 @@ try {
     const tail = css.slice(mark);
     const hard = tail.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     if (hard) fail(CSS, `the IV.7 to IV.16 styles hard code a color (${hard[0]}); use the theme variables`);
+  }
+
+  /* hand drawn boards: the page loads their styles and handwriting font */
+  const SRC = fs.readFileSync(path.join(ROOT, PAGE), "utf8");
+  if (SECTIONS.some((s) => s.boards)) {
+    if (!/<link rel="stylesheet" href="\.\.\/assets\/whiteboard\.css">/.test(SRC)) fail(PAGE, "has boards but does not link ../assets/whiteboard.css");
+    if (!/family=Kalam:wght@400;700/.test(SRC)) fail(PAGE, "has boards but its Google Fonts link has no family=Kalam:wght@400;700");
   }
 
   /* each new section */
@@ -413,6 +432,43 @@ try {
     for (const q of s.faq) if (!data.faq.includes(q)) fail(where, `no most asked question "${q}"`);
     if (s.quiz && !data.quiz.some((q) => q.startsWith(s.quiz))) fail(where, `no quiz question starting "${s.quiz}"`);
     if (s.tradeoff && !data.trade.includes(s.tradeoff)) fail(where, `no tradeoff row "${s.tradeoff}"`);
+
+    if (s.boards) {
+      const open = SRC.indexOf(`<section class="sheet" id="${s.id}">`);
+      const html = open < 0 ? "" : SRC.slice(open, SRC.indexOf("</section>", open));
+      for (const [name, says] of Object.entries(s.boards)) {
+        const m = html.match(new RegExp(`<!-- wb:${name} -->(<svg class="wb-draw"[\\s\\S]*?</svg>)<!-- /wb:${name} -->`));
+        if (!m) { fail(where, `board "${name}" is not drawn between <!-- wb:${name} --> and <!-- /wb:${name} -->`); continue; }
+        const label = (m[1].match(/aria-label="([^"]*)"/) || [])[1] || "";
+        for (const part of says) if (!label.includes(part)) fail(where, `board "${name}" does not say "${part}" (its picture should carry the section's own numbers)`);
+        if ((m[1].match(/<path /g) || []).length < 10) fail(where, `board "${name}" has almost nothing drawn on it`);
+      }
+      const wb = await page.evaluate((id) => {
+        const sec = document.querySelector(`section.sheet#${id}`);
+        const block = sec.querySelector(".wb-sec");
+        if (!block) return null;
+        return {
+          heading: ((block.querySelector(":scope > h3") || {}).textContent || "").trim(),
+          boards: [...block.querySelectorAll("article.wb")].map((a) => ({
+            title: ((a.querySelector("h4") || {}).textContent || "").trim(),
+            steps: a.querySelectorAll(".wb-steps li").length,
+            catch: ((a.querySelector(".wb-catch") || {}).textContent || "").trim(),
+            labelled: !!a.getAttribute("aria-labelledby") && !!document.getElementById(a.getAttribute("aria-labelledby")),
+          })),
+        };
+      }, s.id);
+      if (!wb) fail(where, "has boards but no .wb-sec block");
+      else {
+        if (wb.heading !== "Let’s draw it by hand") fail(where, `the boards are headed "${wb.heading}", expected "Let’s draw it by hand"`);
+        if (wb.boards.length !== Object.keys(s.boards).length) fail(where, `${wb.boards.length} boards on the page, expected ${Object.keys(s.boards).length}`);
+        wb.boards.forEach((b, i) => {
+          if (!b.title) fail(where, `board ${i + 1} has no <h4> title`);
+          if (!b.labelled) fail(where, `board ${i + 1} is not labelled by its title`);
+          if (b.steps < 2) fail(where, `board ${i + 1} has ${b.steps} handwritten step(s), expected at least 2`);
+          if (!b.catch) fail(where, `board ${i + 1} has no catch`);
+        });
+      }
+    }
 
     if (s.sim) {
       try { await s.sim(page, (m) => fail(where, m), where); }

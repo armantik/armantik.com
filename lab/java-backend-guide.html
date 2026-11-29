@@ -52,7 +52,7 @@
   .q > summary:hover .q-text { color: var(--petrol); }
   .q-num { font: 500 13px/1.9 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .q-main { display: grid; gap: 6px; min-width: 0; }
-  .q-text { font: 600 17.5px/1.4 var(--display); }
+  .q-text { font: 600 17.5px/1.4 var(--display); overflow-wrap: anywhere; }
   .q-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font: 400 12.5px/1.4 var(--mono); color: var(--ink-3); align-items: center; }
   .lvl { font: 500 11.5px/1 var(--mono); padding: 4px 7px; border-radius: 4px; background: var(--wash); color: var(--petrol); border: 1px solid transparent; }
   .lvl.adv { background: transparent; color: var(--ink); border-color: var(--mist-strong); }
@@ -90,7 +90,9 @@
     </a>
     <nav class="site-nav" aria-label="Main">
       <a href="index.html">Lab</a>
+<a href="../help/index.html" data-show="help">How I help</a>
       <a href="../index.html#about">About</a>
+<a href="../index.html#experience">Experience</a>
       <a href="../writing/index.html" data-show="writing">Writing</a>
       <a href="../index.html#contact">Contact</a>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch theme">Theme</button>
@@ -101,6 +103,7 @@
     <p class="crumb"><a href="../index.html">armantik.com</a> / <a href="index.html">lab</a> / java</p>
     <h1>Senior Java Backend Guide</h1>
     <p>243 questions a Java backend engineer gets asked, from language fundamentals and concurrency to Spring, databases, Kafka, Kubernetes and production troubleshooting. Topics run in learning order, and inside each topic the Basic questions come first, then the Advanced ones. Each question has a short answer, the full explanation, code, follow-up questions and the signs of a weak answer.</p>
+    <p>Basic and Advanced say how deep the topic goes, not how long the answer is: every answer is written for a senior interview. In your first years as a developer? Read the short answer first, and open the rest when you need it.</p>
     <p class="coords"><span id="jg-total">243 questions</span><span id="jg-topics">22 topics</span><span id="jg-split">139 basic, 104 advanced</span></p>
   </header>
 
