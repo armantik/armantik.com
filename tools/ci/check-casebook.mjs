@@ -255,6 +255,10 @@ SECTIONS.push({
     ["Authentication", "Security"], ["Authorization", "Security"], ["JWT", "Security"], ["OAuth 2.0", "Security"]],
   faq: ["How does single sign on work?", "Where should secrets such as API keys live?"],
   quiz: "An editor tries to delete a document", tradeoff: "Secrets in environment variables or a secrets manager",
+  boards: {
+    "access-rbac": ["Omar", "viewer", "Sara", "editor", "Lin", "admin", "manage users", "denied"],
+    "access-sso": ["wiki", "identity provider", "password", "second factor", "signed token", "ticket tracker", "no password"],
+  },
   sim: async (page, bad, where) => {
     const check = async (user, action, want) => {
       await pick(page, "ac-user", user); await pick(page, "ac-action", action);
