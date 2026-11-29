@@ -22,10 +22,10 @@ function chain(b, x, y, items, { w = 54, h = 22, fill } = {}) {
 const DS = {
   /* an array in memory: one block, an address you can compute */
   arrayMemory(b) {
-    const xs = b.cells(20, 40, [7, 2, 9, 4, 9, 1], { w: 46, h: 34, size: 16 });
+    const xs = b.cells(62, 40, [7, 2, 9, 4, 9, 1], { w: 42, h: 34, size: 16 });
     xs.forEach((x, i) => { b.text(x, 32, `[${i}]`, { size: 12, c: 'm' }); b.text(x, 92, String(100 + 4 * i), { size: 12, c: 'b' }); });
-    b.text(14, 92, 'address', { size: 11, c: 'b', anchor: 'end' });
-    b.ring(xs[3], 57, 52, 48, 'g');
+    b.text(56, 92, 'address', { size: 11, c: 'b', anchor: 'end' });
+    b.ring(xs[3], 57, 48, 48, 'g');
     b.text(160, 124, 'a[3] lives at 100 + 4 × 3 = 112', { size: 15, c: 'g', bold: true });
     b.text(160, 148, 'one calculation, no search: O(1)', { size: 13, c: 'm' });
     b.text(160, 170, 'insert in the middle: shift everything after it', { size: 13, c: 'r' });

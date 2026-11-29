@@ -88,6 +88,13 @@ window.SITE = {
 
     /* Algorithms */
     {
+      title: "Basic Data Structures",
+      href: "lab/data-structures.html",
+      group: "algorithms",
+      summary: "Arrays, lists, stacks, queues, hash tables, trees, heaps, graphs and tries, each drawn by hand with what every operation costs and the Java class to use.",
+      tags: ["10 structures", "drawn by hand"]
+    },
+    {
       title: "Two Sum",
       href: "lab/two-sum.html",
       group: "algorithms",
