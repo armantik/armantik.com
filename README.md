@@ -42,6 +42,7 @@ armantik.com/
 ├── tools/
 │   ├── prerender.js           writes the lists from content.js into the HTML (see "After you edit content.js")
 │   ├── icons.js, icons.json   the hand-drawn icons
+│   ├── whiteboards.js         the whiteboard drawings in the Rate Limiter guide
 │   └── logo.py                draws the logo and the mark (see Logo and mark below)
 ├── CNAME                      tells GitHub Pages to serve this repo at armantik.com
 ├── .nojekyll                  tells GitHub Pages to serve files as they are (keep it)
@@ -106,6 +107,10 @@ Each page in `help/` has the same four parts: a one line summary, a "How I can h
 Every page uses the same marker style icons, drawn with rough.js: one per section in the left rail, a large one above the title of each inner page, and smaller ones on the Lab cards, the How I help tiles and rows, and the buttons. They are inline SVG, so their lines take the text color (dark on light, light on dark) and the scribble fill is petrol (styles: `.ico`, `.sec-ico`, `.page-ico` in `assets/style.css`). The Lab track icons on the home page and the Lab page come from `<template id="ico-...">` blocks near the bottom of those pages. All icons are shown on `/brand/`.
 
 To use an icon somewhere new, copy its SVG from `tools/icons.json` and wrap it, for example `<span class="sec-ico" aria-hidden="true">...</span>` before a `/path` label. Copies with fixed colors for print and slides are in `assets/icons/`. To redraw or add one: `npm install roughjs`, edit the shapes in `tools/icons.js`, and run `node tools/icons.js assets/style.css`.
+
+### Whiteboard drawings
+
+The Rate Limiter guide has an "On the whiteboard" section: one hand-drawn board per limiter, walking through the same boundary burst as the problem above it. The drawings are inline SVG made with rough.js by `tools/whiteboards.js`, which writes each one between `<!-- wb:fixed -->` and `<!-- /wb:fixed -->` (and `log`, `counter`, `bucket`) in `lab/rate-limiter.html`. To change a drawing: `npm install roughjs`, edit its shapes in `tools/whiteboards.js`, and run `node tools/whiteboards.js`. The heading, "Remembers", steps and "The catch" under each drawing are plain HTML in the page, in the Kalam handwriting font. The marker colors are CSS variables on `.wb` (`--wb-k`, `--wb-b`, `--wb-g`, `--wb-r` and so on), with a white board in light mode and a dark glass board in dark mode.
 
 ### Logo and mark
 
