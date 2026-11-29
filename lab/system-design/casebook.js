@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -713,6 +713,41 @@ mod('observe',function(){
   $('#ob-all').addEventListener('click',function(){showAll=true;render();});
   render();
 });
+/* ---------- IV.10 Event driven architecture ---------- */
+mod('events',function(){
+  var SEED=[{t:'Opened',v:0},{t:'Deposited',v:100},{t:'Withdrew',v:30},{t:'Deposited',v:50}];
+  var log,projected,readBal,msg,replay;
+  function fold(evts){var b=0;evts.forEach(function(e){if(e.t==='Deposited')b+=e.v;else if(e.t==='Withdrew')b-=e.v;});return b;}
+  function name(e){return e.t==='Opened'?'Opened':e.t+' '+e.v;}
+  function reset(){log=SEED.map(function(e){return {t:e.t,v:e.v};});projected=log.length;readBal=fold(log);msg='Ready';replay=null;render();}
+  function render(){
+    $('#ev-log').innerHTML=log.map(function(e,i){return '<li'+(i>=projected?' class="ev-new"':'')+'>'+esc(name(e))+'</li>';}).join('');
+    var behind=log.length-projected;
+    $('#ev-balance').textContent=fold(log);$('#ev-read').textContent=readBal;
+    $('#ev-behind').textContent=behind+' event'+(behind===1?'':'s')+' behind';
+    $('#ev-msg').textContent=msg;
+    var out=$('#ev-replay-out');
+    if(replay){var b=0;out.innerHTML=replay.map(function(e){if(e.t==='Deposited')b+=e.v;else if(e.t==='Withdrew')b-=e.v;return '<li>'+esc(name(e))+' <b>balance '+b+'</b></li>';}).join('');}
+    else out.innerHTML='';
+    $('#ev-replay-empty').hidden=!!replay;
+    var note;
+    if(/^Rejected/.test(msg))note='<b>The command was rejected, so no event was written.</b> The write side checks the rules before it appends; an event records something that is already true.';
+    else if(behind)note='<b>The read model is '+behind+' event'+(behind===1?'':'s')+' behind.</b> A screen that reads it now shows '+readBal+', not '+fold(log)+'. This lag is the price of CQRS; run the projector to catch up.';
+    else note='The read model has caught up. Deposit or withdraw, then compare the two balances before you run the projector.';
+    $('#ev-note').innerHTML=note;
+  }
+  function cmd(t,v){
+    if(t==='Withdrew'&&fold(log)<v){msg='Rejected: not enough money';}
+    else{log.push({t:t,v:v});msg='Accepted: '+t+' '+v;}
+    replay=null;render();
+  }
+  $('#ev-dep').addEventListener('click',function(){cmd('Deposited',50);});
+  $('#ev-wd').addEventListener('click',function(){cmd('Withdrew',20);});
+  $('#ev-proj').addEventListener('click',function(){projected=log.length;readBal=fold(log);render();});
+  $('#ev-replay').addEventListener('click',function(){replay=log.slice();render();});
+  $('#ev-reset').addEventListener('click',reset);
+  reset();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1082,7 +1117,8 @@ mod('quiz',function(){
     {q:'What keeps a web crawler from overloading a single website?',o:['A Bloom filter of seen URLs','One back queue per host, with a delay between fetches','Fetching only home pages','Adding more fetcher machines'],a:1,w:'Politeness comes from the frontier: each host has its own queue and a next allowed fetch time. The Bloom filter prevents duplicate fetches, not overload.'},
     {q:'A payment provider starts taking 30 s to answer. Browse pages on the same server stop loading too, although they never call the provider. What contains the damage fastest?',o:['More retries on the payment call','A timeout on the provider call plus a bulkhead that caps checkout threads','A bigger queue in front of the server','Restarting the server every few minutes'],a:1,w:'Browse fails because checkout holds every thread while it waits. A timeout frees each thread after 1 s and a bulkhead caps how many threads checkout may hold, so browse keeps its own. Retries add load, and a bigger queue only makes every request later.'},
     {q:'A client pages through a feed with OFFSET while new posts arrive at the top. What does it see?',o:['Exactly the posts it would have seen anyway','Some posts twice, because the new posts push older ones onto the next page','An error from the database','Only the new posts'],a:1,w:'OFFSET counts rows from the top at the moment of each request. Two new posts move every older post down by two, so the next page repeats the last two posts of the page before. A cursor (posts older than the last one shown) does not move.'},
-    {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'}
+    {q:'A checkout is slow, but every service\'s average latency looks normal. What finds the culprit fastest?',o:['Restarting every service','A distributed trace of one slow request','A higher log level everywhere','A bigger dashboard of averages'],a:1,w:'Averages hide the slow requests. A trace of one slow checkout shows each span\'s start and duration, so the service that ate the time stands out. The logs of that span, found by trace ID, then say why.'},
+    {q:'In an event sourced account, how is the current balance found?',o:['It is read from a balance column that every event overwrites','By replaying the account\'s events, or from a snapshot plus the events after it','It is asked from the payment provider each time','It cannot be known before a nightly batch job'],a:1,w:'The events are the source of truth. Folding them in order (100 in, 30 out, 50 in) gives the balance; a snapshot saves the result at some point, so a rebuild only replays what came after it.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1600,6 +1636,8 @@ mod('faq',function(){
   ['Distributed systems',0,'Why not order events by wall clock time?','Clocks on different machines drift and jump when NTP corrects them, so timestamps can disagree about what happened first.\nUse a single sequencer, logical clocks (Lamport or vector clocks), or clocks with bounded uncertainty such as Spanner’s TrueTime.'],
   ['Distributed systems',0,'What is split brain?','After a partition, two nodes both believe they are the leader and accept conflicting writes.\nPrevent it with majority quorums, leader leases that expire, and fencing tokens: increasing numbers attached to writes, so storage rejects anything from a deposed leader.'],
   ['Distributed systems',0,'How do you generate unique IDs at scale?','Auto increment is simple but needs one authority. Random UUIDs need no coordination but are 128 bits, unsortable and scatter index writes.\nTime ordered IDs such as UUIDv7, ULID or Snowflake (timestamp, machine and sequence in 64 bits) sort by creation time with no coordination; prefer them for time ordered data.'],
+  ['Distributed systems',0,'What is event sourcing, and when is it worth it?','Instead of updating a row in place, you append an event for every change (Deposited 100, Withdrew 30) and compute the current state by replaying them, usually from a recent snapshot. The log is the source of truth and never loses history.\nIt is worth it when history matters: ledgers, audit trails, undo, or building a new view over everything that ever happened. The costs are replay time, snapshots to manage and old event formats you must be able to read forever.'],
+  ['Distributed systems',0,'What is CQRS?','Command Query Responsibility Segregation splits the model that changes data from the models that read it. Commands go to a write model that checks the rules and records the change; queries go to read models, often materialized views, shaped for each screen.\nReads and writes can then scale and change independently, at the cost of read models that lag the writes a little. Use it when read and write needs really differ, not by default.'],
   ['Reliability',1,'What is a circuit breaker?','A wrapper around calls to a dependency. After too many failures it opens and fails fast for a cooldown period, then lets a few trial calls through, and closes again if they succeed.\nIt stops one failing service from tying up every caller’s threads. Pair it with timeouts, limited retries and a fallback.'],
   ['Reliability',1,'How should clients retry?','Retry only errors that may succeed later (timeouts, 503, 429), and only operations that are idempotent or carry an idempotency key.\nUse exponential backoff with random jitter, cap the number of attempts, and keep a retry budget for the whole service. Unlimited retries turn a small outage into a big one.'],
   ['Reliability',0,'SLI, SLO and SLA: what is the difference?','An SLI is a measurement, such as the share of requests served under 300 ms. An SLO is your internal target for it, such as 99.9% over 30 days. An SLA is a contract with customers, with penalties, and is usually looser than the SLO.\nThe error budget, one minus the SLO, is what you may spend on releases and incidents.'],
@@ -1795,6 +1833,10 @@ mod('glossary',function(){
   ['Monitoring','Operations','Watching known signals such as latency, traffic, errors and saturation against expectations, on dashboards and with outside probes.','observe'],
   ['Alerting','Operations','Paging a human when users are hurt or soon will be. Alert on symptoms tied to the SLO, not on every cause.','observe'],
   ['Time series database','Operations','A database built for timestamped numbers, with fast appends, strong compression and time window queries. Prometheus is one.','observe'],
+  ['Event driven architecture','Architecture','Services publish events about what happened and react to the events of others, instead of calling each other and waiting.','events'],
+  ['Event sourcing','Architecture','Storing every change as an event in an append only log and rebuilding current state by replaying it, often from a snapshot.','events'],
+  ['CQRS','Architecture','Command Query Responsibility Segregation: separate models for changing data and for reading it, so each can be shaped and scaled on its own.','events'],
+  ['Materialized view','Architecture','A precomputed query result stored and kept up to date as the data changes, so reads are fast. CQRS read models are materialized views.','events'],
   ].map(function(r){return {t:r[0],c:r[1],d:r[2],l:r[3]};});
   var list=$('#gl-list'),cats=['All'],cat='All',q='';
   G.forEach(function(it){

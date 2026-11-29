@@ -584,3 +584,9 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 .ob-logbox{margin-top:12px;border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px}
 .ob-logs-h{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
 .ob-logs{margin:0;padding:0;list-style:none;font-family:var(--f-mono);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.ev-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.ev-cols h5{margin:0 0 6px;font-size:13px;color:var(--ink)}
+.ev-list{margin:0;padding-left:26px;font-family:var(--f-mono);font-size:13px;line-height:1.75}
+.ev-list li.ev-new{color:var(--amber)}
+.ev-list b{color:var(--ink-2);font-weight:600}
+.ev-empty{margin:0;font-size:13px;color:var(--ink-2)}
