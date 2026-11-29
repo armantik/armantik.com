@@ -724,6 +724,7 @@
         <li><b>LFU</b> evicts the least frequently used. Better when popularity is stable.</li>
         <li><b>TTL</b> expires keys after a fixed time. Your safety net against stale data.</li>
       </ul>
+      <p>Step through both policies one call at a time in the <a href="lru-lfu-cache.html">LRU and LFU Cache guide</a>.</p>
     </div>
     <div>
       <h4>Failure modes to name</h4>
@@ -931,6 +932,7 @@
   </table></div>
   <h3>Where it runs</h3>
   <p>Put the limiter in the API gateway or as middleware, keyed by user ID, API key or IP. Counters live in Redis so every gateway node sees the same numbers; wrap check and decrement in a Lua script (or use <code>INCR</code> with <code>EXPIRE</code>) so two nodes cannot both spend the last token. Rejected calls get <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, and well behaved clients back off exponentially.</p>
+  <p>To see four of these algorithms decide on the same traffic, side by side, open the <a href="rate-limiter.html">Rate Limiter guide</a>.</p>
 </section>
 
 <section class="sheet" id="faults">
