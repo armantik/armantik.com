@@ -3,7 +3,7 @@
    its Review additions (most asked questions, quiz, tradeoff sheet) and what its simulator shows for
    fixed inputs. Also checks the page as a whole: the hero topic count matches the rail, count words
    that would drift are gone, and the new CSS uses the theme's color variables only.
-   A section with hand drawn boards gets a "Let’s draw it by hand" block: each named board is drawn
+   A section with hand drawn boards gets a "Whiteboard" block: each named board is drawn
    between its markers, its picture carries the numbers of the section's own example, and it has a
    title, steps and a catch.
    Fails on any JavaScript error while it clicks through the simulators. */
@@ -472,7 +472,7 @@ try {
       }, s.id);
       if (!wb) fail(where, "has boards but no .wb-sec block");
       else {
-        if (wb.heading !== "Let’s draw it by hand") fail(where, `the boards are headed "${wb.heading}", expected "Let’s draw it by hand"`);
+        if (wb.heading !== "Whiteboard") fail(where, `the boards are headed "${wb.heading}", expected "Whiteboard"`);
         if (wb.boards.length !== Object.keys(s.boards).length) fail(where, `${wb.boards.length} boards on the page, expected ${Object.keys(s.boards).length}`);
         wb.boards.forEach((b, i) => {
           if (!b.title) fail(where, `board ${i + 1} has no <h4> title`);
