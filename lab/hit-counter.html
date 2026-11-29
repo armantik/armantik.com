@@ -289,7 +289,7 @@
       </div>
       <div class="chips" id="q-chips"></div>
       <p class="how" id="q-how"></p>
-      <div class="cx"><span>hit <b>O(1)</b></span><span>getHits <b>O(1) amortised</b></span><span>space <b>O(hits in window)</b>, grows with traffic</span></div>
+      <div class="cx"><span>hit <b>O(1)</b></span><span>getHits <b>O(1) amortized</b></span><span>space <b>O(hits in window)</b>, grows with traffic</span></div>
     </div>
 
     <div class="card">
@@ -317,7 +317,7 @@
       <table>
         <thead><tr><th>Algorithm</th><th>hit()</th><th>getHits()</th><th>Space</th><th>Precision</th><th>Best for</th></tr></thead>
         <tbody>
-          <tr><td>Queue of timestamps</td><td class="mono">O(1)</td><td class="mono">O(1) amortised</td><td class="mono">O(hits in window)</td><td>Exact timestamps</td><td>Low traffic</td></tr>
+          <tr><td>Queue of timestamps</td><td class="mono">O(1)</td><td class="mono">O(1) amortized</td><td class="mono">O(hits in window)</td><td>Exact timestamps</td><td>Low traffic</td></tr>
           <tr><td>Circle of buckets</td><td class="mono">O(1)</td><td class="mono">O(WINDOW)</td><td class="mono">O(WINDOW)</td><td>1-second buckets</td><td>High traffic, the usual follow-up answer</td></tr>
         </tbody>
       </table>

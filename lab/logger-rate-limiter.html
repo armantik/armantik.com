@@ -318,7 +318,7 @@
       <span class="sub">set of recent messages</span>
       <div class="chips" id="qs"></div>
       <p class="how" id="h-q"></p>
-      <div class="cx"><span>time <b>O(1) amortised</b></span><span>space <b>O(printed in last 10 s)</b></span></div>
+      <div class="cx"><span>time <b>O(1) amortized</b></span><span>space <b>O(printed in last 10 s)</b></span></div>
     </div>
 
     <div class="card">
@@ -340,7 +340,7 @@
         <thead><tr><th>Version</th><th>Time per call</th><th>Space</th><th>Removes old entries</th><th>Trade-off</th></tr></thead>
         <tbody>
           <tr><td>HashMap</td><td class="mono">O(1)</td><td class="mono">O(distinct messages ever)</td><td>Never</td><td>Simplest; grows forever with unique messages</td></tr>
-          <tr><td>Queue + set</td><td class="mono">O(1) amortised</td><td class="mono">O(printed in last 10 s)</td><td>One by one, on each call</td><td>Tightest memory; two structures to keep in sync</td></tr>
+          <tr><td>Queue + set</td><td class="mono">O(1) amortized</td><td class="mono">O(printed in last 10 s)</td><td>One by one, on each call</td><td>Tightest memory; two structures to keep in sync</td></tr>
           <tr><td>Two maps</td><td class="mono">O(1)</td><td class="mono">O(printed in last ~20 s)</td><td>A whole map at once, every 10 s</td><td>Bounded memory with no per-entry cleanup</td></tr>
         </tbody>
       </table>
