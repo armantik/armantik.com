@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches","dbperf":"dbperf"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -944,6 +944,26 @@ mod('sketches',function(){
   $('#pd-hll-reset').addEventListener('click',hllReset);
   hllReset();
 });
+/* ---------- IV.16 Database performance ---------- */
+mod('dbperf',function(){
+  var PLANS={
+    none:{plan:'Seq scan',rows:1000000,time:'about 400 ms',note:'<b>Every one of the million rows is read</b> to find 10. Fine once; on every page view it keeps the database busy and gets slower as the table grows.'},
+    one:{plan:'Index scan, then filter',rows:100,time:'about 2 ms',note:'The index finds customer 42’s 100 orders at once, then the database reads each one and throws 90 away because they are older than 30 days.'},
+    two:{plan:'Index range scan',rows:10,time:'about 0.3 ms',note:'<b>The composite index matches the whole filter:</b> it jumps to customer 42 and then straight to the last 30 days, so only the 10 rows that are returned are read.'}};
+  var cur='none';
+  function render(){
+    var p=PLANS[cur];
+    $('#db-plan').textContent=p.plan;$('#db-rows').textContent=nf.format(p.rows);$('#db-time').textContent=p.time;
+    $('#db-fill').style.width=(Math.log(p.rows)/Math.log(1000000)*100)+'%';
+    $('#db-note').innerHTML=p.note;
+    var n1=$('#db-n1').checked;
+    $('#db-queries').textContent=n1?'51 queries':'1 query';$('#db-qtime').textContent=n1?'about 51 ms':'about 1 ms';
+    $('#db-n1-note').innerHTML=n1?'<b>1 query for the 50 orders, then 50 more</b>, one per customer. Each is quick, but the round trips add up, and the count grows with the page size.':'One query with a join brings each order and its customer back together. Tick the box to see what lazy loading in an ORM does instead.';
+  }
+  segInit('db-index',function(v){cur=v;render();});
+  $('#db-n1').addEventListener('change',render);
+  render();
+});
 /* ---------- URL shortener ---------- */
 var ALPH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function b62(n){if(n===0n)return '0';var s='';while(n>0n){s=ALPH[Number(n%62n)]+s;n=n/62n;}return s;}
@@ -1319,7 +1339,8 @@ mod('quiz',function(){
     {q:'A streaming job closes each 10 s window as soon as it ends. A click from 12 s arrives at 27 s. What happens to it?',o:['It is added to the window from 20 to 30 s','It is dropped, unless the window allows that much lateness','The job crashes','It is counted twice'],a:1,w:'By its event time the click belongs to the window from 10 to 20 s, and that window closed at 20 s. Without allowed lateness the stream drops it; with 10 s of allowed lateness the window stays open until 30 s and the click is counted.'},
     {q:'Version 2 fails 10% of requests. A 1% canary of 100,000 requests catches it and rolls back. About how many requests hit the bug?',o:['About 10','About 100','About 1,000','About 10,000'],a:1,w:'1% of 100,000 is 1,000 requests on version 2, and 10% of those fail: about 100. A blue green switch would have sent all 100,000 to version 2, and about 10,000 would have failed before the rollback.'},
     {q:'An editor tries to delete a document. Under RBAC, what decides whether it is allowed?',o:['Whether the editor is signed in','The permissions granted to the editor role','How old the document is','Whether the request uses HTTPS'],a:1,w:'Signing in proves who the editor is; that is authentication. RBAC then looks only at the permissions attached to the editor’s roles. If the editor role does not include delete, the answer is no, however trusted the person is.'},
-    {q:'A Bloom filter says a URL is in the set. What do you know?',o:['The URL is definitely in the set','It is probably in the set, and may be a false positive','The URL was never added','The filter is full and must be rebuilt'],a:1,w:'All of the URL’s bits are set, which happens when it was added, or when other items happened to set those same bits. A no from a Bloom filter is certain; a yes only means probably.'}
+    {q:'A Bloom filter says a URL is in the set. What do you know?',o:['The URL is definitely in the set','It is probably in the set, and may be a false positive','The URL was never added','The filter is full and must be rebuilt'],a:1,w:'All of the URL’s bits are set, which happens when it was added, or when other items happened to set those same bits. A no from a Bloom filter is certain; a yes only means probably.'},
+    {q:'A query filters orders on customer_id and created_at over a million rows. Which index helps most?',o:['An index on created_at alone','An index on customer_id alone','A composite index on (customer_id, created_at)','No index; add a read replica instead'],a:2,w:'The composite index jumps straight to customer 42 and then to the date range inside it, so only the 10 matching rows are read. An index on customer_id alone still reads all 100 of that customer’s orders and filters them.'}
   ];
   var box=$('#qz'),answered=0,right=0;
   function score(){$('#qz-score').textContent=answered+' of '+QZ.length+' answered'+(answered?' · '+right+' correct':'');}
@@ -1824,6 +1845,8 @@ mod('faq',function(){
   ['Databases',0,'Data lake or data warehouse?','A data lake is cheap object storage full of raw data in open formats (Parquet, JSON, logs), given structure only when someone reads it. A data warehouse holds cleaned, modeled tables in a columnar database built for fast SQL over billions of rows.\nMost companies keep both: raw data lands in the lake, pipelines clean it and load the useful parts into the warehouse, which analysts and dashboards query. Table formats such as Iceberg and Delta Lake blur the line.'],
   ['Databases',0,'What is a Bloom filter, and where is it used?','A Bloom filter is a bit array and a few hash functions that answer “have I seen this item?” in a few bits per item. It can say yes for an item it never saw (a false positive) but never says no for one it did, and its false positive rate is set by its size.\nIt sits in front of slower lookups: a crawler skips URLs it has already fetched, an LSM tree database skips files that cannot hold a key, and a cache avoids storing items requested only once.'],
   ['Databases',0,'How can you count unique visitors without storing every ID?','Use a HyperLogLog. It hashes each visitor ID and keeps, for each of a few thousand registers, the longest run of leading zero bits it has seen; long runs are rare, so they mean many distinct IDs. With 12 KB it counts billions of distinct values within about 1%, and a visitor seen twice changes nothing.\nRedis has it built in (`PFADD`, `PFCOUNT`), and the sketches for each day can be merged to count unique visitors over a week.'],
+  ['Databases',0,'How do you find out why a query is slow?','Run it with `EXPLAIN ANALYZE`, or your database’s equivalent, and read the plan: a sequential scan on a big table, an index scan followed by a filter that throws most rows away, or a sort spilling to disk each points to its fix. Compare the rows the planner expected with the rows it found; a big gap means its statistics are stale.\nChoose which queries to look at from the slow query log or a statement statistics view such as `pg_stat_statements`, sorted by total time rather than by the slowest single run.'],
+  ['Databases',0,'What is the N+1 query problem?','Code loads a list with one query, then loops over it and loads each item’s related row with another query: 1 query for 50 orders plus 50 for their customers. Each is quick, but the 51 round trips add up, and the pattern often hides inside an ORM’s lazy loading.\nLoad the related rows together instead, with a join or one query using `IN (...)`, which ORMs call eager loading. Counting queries per request in tests or traces catches it early.'],
   ['Caching',0,'Where can you cache?','At every layer: the browser or app, a CDN at the edge, the API gateway, an application cache such as Redis or Memcached, and the database’s own buffer pool.\nCache as close to the user as freshness allows, and always know how each layer is invalidated.'],
   ['Caching',1,'How do you keep a cache consistent with the database?','Set TTLs as a safety net. On writes, update the database and then delete the cache key (cache-aside), or use write-through when reads must see writes immediately.\nAcross services or regions, publish change events, often captured from the database log, to invalidate copies. Then state the staleness you accept, such as up to 30 seconds.'],
   ['Caching',0,'Redis or Memcached?','Memcached is a simple, multithreaded cache of strings. Redis adds data structures (lists, sets, sorted sets, streams, geo indexes), persistence, replication, Lua scripts and pub/sub, so it doubles as a leaderboard, rate limiter or lightweight queue.\nDefault to Redis unless you only need a plain cache.'],
@@ -1985,7 +2008,7 @@ mod('glossary',function(){
   ['Rate limiting','Scaling','Capping how many requests a client may make in a time window.','ratelimit'],
   ['ACID','Data','Atomic, consistent, isolated, durable: the guarantees of a database transaction.','f-data'],
   ['Transaction','Data','A group of operations that succeed or fail together.','f-data'],
-  ['Index','Data','A sorted structure that finds rows without a full scan. Speeds reads, slows writes.','f-data'],
+  ['Index','Data','A sorted structure that finds rows without a full scan. Speeds reads, slows writes.','dbperf'],
   ['Normalization','Data','Keeping one copy of each fact. Denormalization copies data to make reads faster.','faq'],
   ['SQL and NoSQL','Data','Relational databases with schemas and joins, versus key value, document, wide column and graph stores built for specific access patterns.','f-data'],
   ['OLTP and OLAP','Data','Many small transactional reads and writes, versus large analytical scans over history.','f-data'],
@@ -2002,6 +2025,10 @@ mod('glossary',function(){
   ['Data warehouse','Data','An analytics database of cleaned tables stored by column, built for SQL that scans and adds up billions of rows.','dataproc'],
   ['Bloom filter','Data','A bit array and a few hash functions that answer “have I seen this?” in a few bits per item: no means no, yes means probably.','sketches'],
   ['HyperLogLog','Data','A sketch that counts distinct items in fixed memory, about 1% off with 12 KB, by tracking runs of leading zeros in hashes.','sketches'],
+  ['Query optimization','Data','Making a query cheaper by reading its plan and fixing what it shows: a matching index, fewer columns, no functions on indexed columns.','dbperf'],
+  ['Connection pooling','Data','Reusing a small set of open database connections across requests instead of opening a new one each time.','dbperf'],
+  ['Cache warming','Data','Filling a cache with hot keys before it takes traffic, so a restart does not send every read to the database at once.','dbperf'],
+  ['N+1 queries','Data','One query for a list and one more per item for its related rows. A join or a single IN query replaces them.','dbperf'],
   ['Strong consistency','Distributed','Every read sees the latest completed write, as if there were only one copy.','cap'],
   ['Eventual consistency','Distributed','Replicas may disagree for a while but converge once writes stop.','cap'],
   ['CAP theorem','Distributed','During a network partition, a replicated system must choose consistency or availability.','cap'],

@@ -296,6 +296,32 @@ SECTIONS.push({
   },
 });
 
+/* IV.16 Database performance: one slow query, three index choices, and N+1 */
+SECTIONS.push({
+  id: "dbperf", code: "IV.16", title: "Database performance", level: "Intermediate",
+  terms: ["Query plan", "Query optimization", "N+1 queries", "Connection pooling", "Cache warming"],
+  glossary: [["Query optimization", "Data"], ["Connection pooling", "Data"], ["Cache warming", "Data"], ["N+1 queries", "Data"], ["Index", "Data"]],
+  faq: ["How do you find out why a query is slow?", "What is the N+1 query problem?"],
+  quiz: "A query filters orders on customer_id and created_at", tradeoff: "Add an index or not",
+  sim: async (page, bad) => {
+    for (const [choice, plan, rows, time] of [
+      ["No index", "Seq scan", "1,000,000", "about 400 ms"],
+      ["(customer_id)", "Index scan, then filter", "100", "about 2 ms"],
+      ["(customer_id, created_at)", "Index range scan", "10", "about 0.3 ms"],
+    ]) {
+      await seg(page, "db-index", choice);
+      const got = [await text(page, "db-plan"), await text(page, "db-rows"), await text(page, "db-time")].join(" | ");
+      const want = [plan, rows, time].join(" | ");
+      if (got !== want) bad(`${choice}: "${got}", expected "${want}"`);
+    }
+    await tick(page, "db-n1", true);
+    if ((await text(page, "db-queries")) !== "51 queries") bad(`N+1 on shows "${await text(page, "db-queries")}"`);
+    await tick(page, "db-n1", false);
+    if ((await text(page, "db-queries")) !== "1 query") bad(`N+1 off shows "${await text(page, "db-queries")}"`);
+    await seg(page, "db-index", "No index");
+  },
+});
+
 /* ---------- run ---------- */
 const server = await startStaticServer();
 const browser = await chromium.launch();
