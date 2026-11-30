@@ -65,7 +65,6 @@
 .wb .wb-win { color: var(--wb-g); }
 /* A mini board: a small sketch inside a card, 320 by 180, with a one line caption above it. */
 .wb.wb-mini { padding: 8px 10px 6px; gap: 2px; border-width: 5px 5px 9px; border-radius: 8px; }
-.wb-mini figcaption { font: 700 15px/1.2 "Kalam", "Comic Sans MS", cursive; color: var(--wb-b); }
 @media (max-width: 480px) {
   .wb { padding: 12px 12px 10px; font-size: 17px; border-width: 5px 5px 9px; }
   .wb h3, .wb h4 { font-size: 23px; }
