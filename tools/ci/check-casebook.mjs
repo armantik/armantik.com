@@ -390,11 +390,10 @@ try {
     if (hard) fail(CSS, `the IV.7 to IV.16 styles hard code a color (${hard[0]}); use the theme variables`);
   }
 
-  /* hand drawn boards: the page loads their styles and handwriting font */
+  /* hand drawn boards: the page loads their styles; whiteboard.css brings the Kalam handwriting font from assets/fonts */
   const SRC = fs.readFileSync(path.join(ROOT, PAGE), "utf8");
   if (SECTIONS.some((s) => s.boards)) {
     if (!/<link rel="stylesheet" href="\.\.\/assets\/whiteboard\.css">/.test(SRC)) fail(PAGE, "has boards but does not link ../assets/whiteboard.css");
-    if (!/family=Kalam:wght@400;700/.test(SRC)) fail(PAGE, "has boards but its Google Fonts link has no family=Kalam:wght@400;700");
   }
 
   /* each new section */

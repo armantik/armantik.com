@@ -87,6 +87,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: node smoke.mjs
 
+      # what the privacy page promises: nothing loads from another site, and every page has the security tag
+      - name: Privacy and security (nothing from other sites, security tag on every page)
+        if: ${{ !cancelled() }}
+        run: node check-privacy.mjs
+
       - name: System Design Casebook
         if: ${{ !cancelled() }}
         run: node check-casebook.mjs
