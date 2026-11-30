@@ -26,12 +26,14 @@ armantik.com/
 ├── mentoring/index.html       old address, forwards to help/
 ├── card/index.html            landing page for the NFC tag and the QR code on the business card (noindex; open armantik.com/card/)
 ├── brand/index.html           colors, type and the mark (not in the menu; open armantik.com/brand/)
+├── privacy/index.html         what the site and your email do with visitors' data (linked from the footer)
 ├── assets/
 │   ├── style.css              shared look; change a color once and every page follows
 │   ├── site.js                builds the lists from content.js (no need to edit)
 │   ├── theme.js               the light and dark switch (no need to edit)
 │   ├── help-foot.css          the "How can I help?" band with your contact ways, at the bottom of the Lab, Writing and Lab guides
 │   ├── icons/                 hand-drawn icons as separate SVG files (for print, slides and posts)
+│   ├── fonts/                 the fonts, served from this site instead of Google (see Fonts and the security tag below)
 │   ├── og-image.png           the 1200x630 image shown when a page is shared on LinkedIn, Slack and the like
 │   ├── logo.svg, logo-dark.svg  the Arman✓ logo with fixed colors, for slides and print
 │   └── favicon.svg            the A✓ mark, the browser tab icon
@@ -130,11 +132,11 @@ To use an icon somewhere new, copy its SVG from `tools/icons.json` and wrap it, 
 
 ### Whiteboard drawings
 
-Some Lab guides have a "Let's draw it by hand" section: hand-drawn boards that explain how each approach works, the way you would sketch it in an interview. Each board is an `<article class="wb">` with a heading, what the approach remembers, a drawing, a few handwritten steps and "The catch". The boards are styled in `assets/whiteboard.css` (a white board in light mode, a dark glass board in dark mode), and their text uses the Kalam handwriting font, so a page with boards links `assets/whiteboard.css` and adds `family=Kalam:wght@400;700` to its Google Fonts link.
+Some Lab guides have a "Let's draw it by hand" section: hand-drawn boards that explain how each approach works, the way you would sketch it in an interview. Each board is an `<article class="wb">` with a heading, what the approach remembers, a drawing, a few handwritten steps and "The catch". The boards are styled in `assets/whiteboard.css` (a white board in light mode, a dark glass board in dark mode), and their text uses the Kalam handwriting font. `assets/whiteboard.css` loads Kalam itself from `assets/fonts/`, so a page with boards only links that one file.
 
 The drawings are inline SVG made with rough.js. `tools/whiteboards/kit.js` has the drawing pieces (arrows, boxes, array cells, tables, nodes and edges, grids, timelines, database cylinders, dots and crosses), and each page has its own file in `tools/whiteboards/` (for example `rate-limiter.js`) that says which page it draws on and what each board shows. The runner writes each drawing between `<!-- wb:NAME -->` and `<!-- /wb:NAME -->` in that page. To change or add a board: `npm install roughjs`, edit the page's file in `tools/whiteboards/`, and run `node tools/whiteboards.js` (every page) or `node tools/whiteboards.js rate-limiter` (one page). Everything else on a board is plain HTML in the page. Keep the numbers on a board the same as the page's own example, and check them against the page's code. On the System Design Casebook, a section's boards sit under its own "Let's draw it by hand" heading, so each board title is an `<h4>`, and the boards file is named after the section (`casebook-faults.js` for IV.7). `tools/ci/check-casebook.mjs` lists the numbers each board must show, taken from that section's simulator.
 
-To use the boards outside the site (a LinkedIn post, slides, a talk), save them as PNG files: `cd tools/ci && npm ci && npx playwright install chromium` once, then `npm run whiteboards`. It saves every board on the site, each with its page address in the corner, into `tools/ci/whiteboards-png/` (not committed). The PNGs are 1080 px wide, LinkedIn's width. `node export-whiteboards.mjs two-sum` saves only the pages whose path contains `two-sum`, `--theme dark` gives the dark board, and `--width`, `--scale` and `--out` change the size and the folder. It needs an internet connection for the Kalam font. Nothing runs it on pull requests.
+To use the boards outside the site (a LinkedIn post, slides, a talk), save them as PNG files: `cd tools/ci && npm ci && npx playwright install chromium` once, then `npm run whiteboards`. It saves every board on the site, each with its page address in the corner, into `tools/ci/whiteboards-png/` (not committed). The PNGs are 1080 px wide, LinkedIn's width. `node export-whiteboards.mjs two-sum` saves only the pages whose path contains `two-sum`, `--theme dark` gives the dark board, and `--width`, `--scale` and `--out` change the size and the folder. Nothing runs it on pull requests.
 
 ### Logo and mark
 
@@ -171,7 +173,7 @@ Add a block to `talks: [` in `content.js` (title, date, event, href, summary). T
 
 ## Hide and show
 
-- **A whole section:** in `content.js`, set its switch under `show:` to `false` or `true`. Talks and the Persian name in the footer start switched off. (If you switch the Persian name on, add `&family=Vazirmatn:wght@500` to the Google Fonts link in each page for the nicest Persian type.)
+- **A whole section:** in `content.js`, set its switch under `show:` to `false` or `true`. Talks and the Persian name in the footer start switched off. (If you switch the Persian name on, add `<link rel="stylesheet" href="../assets/fonts/vazirmatn.css">` after the `site.css` font link in each page for the nicest Persian type, as `brand/index.html` does.)
 - **One item:** add `hidden: true` to its block. Remove the line (or set `false`) to show it.
 - **A link button:** leave its value empty in `links:` (for example `github: ""`) and the button disappears.
 - After any of these, run `node tools/prerender.js` (see below).
@@ -189,7 +191,7 @@ It writes the Lab page list, the Lab cards on the home page, the Writing lists a
 
 ## Search engines
 
-- **`sitemap.xml`** lists every page that should show up in search: home, How I help and its five pages, the Lab and each guide, each System Design case study page, Writing. When you add a page (a Lab guide, a help page, an article on your own site), add a `<url>` line for it and set `<lastmod>` to the date you changed it.
+- **`sitemap.xml`** lists every page that should show up in search: home, How I help and its five pages, the Lab and each guide, each System Design case study page, Writing, Privacy. When you add a page (a Lab guide, a help page, an article on your own site), add a `<url>` line for it and set `<lastmod>` to the date you changed it.
 - **`robots.txt`** points search engines to the sitemap and keeps them out of `tools/` and the article template.
 - **Every indexable page** has a `<title>` and a description written for what people search for ("system design interview prep", "Two Sum LeetCode 1 in Java", "Claude Code setup"), and a `<link rel="canonical">` with its address on armantik.com. Copy both when you add a page.
 - **Structured data** (the `<script type="application/ld+json">` block in the head) tells Google who you are and what each page is: a Person on the home page (no email or phone in it), a Service on each How I help page, a LearningResource on each Lab guide, and breadcrumbs. Check a page at [search.google.com/test/rich-results](https://search.google.com/test/rich-results).
@@ -240,6 +242,7 @@ Every pull request, every push to `main` or a version branch (`v6`, `v7`, ...), 
 | Links, scripts, search tags, sitemap | a link or image points to a missing file; a script or JSON-LD block does not parse; an indexable page lacks a title, description, canonical link or structured data; `sitemap.xml` misses a page, lists a noindex page or a missing file |
 | Writing style | an em dash, en dash or spaced hyphen is used as punctuation in visible text, a title, a description or `content.js` (the house rule below). A lone dash for an empty value and a minus sign like `n - 1` are fine |
 | Contact details | the email address or phone number appears as plain text anywhere, or the phone number's scrambled bytes or a `tel:` link appear outside the card page |
+| Privacy and security | a page or stylesheet loads a font, script, stylesheet, image, video or frame from another site (Google Fonts included); a page has no security tag, has it after a script or stylesheet, or its tag lets in another site; a script saves something in the visitor's browser that the privacy page does not name, or sets a cookie; or, in a real browser, a page asks another site for anything or the security tag blocks something the page needs |
 | Lists in the HTML | `content.js` changed but `node tools/prerender.js` was not run, so the Lab, Writing and Talks lists in the HTML files are out of date (once that script is on the branch) |
 | Facts agree across pages | the home page, `/help/` and the card do not list the same help pages in the same order under the same names (the "Let's talk" ticks may use short names); a "five ways" or "All five" does not match the number of help pages; "All 14 guides" does not match `content.js`; a guide's "4 solutions" tag, its "Four ways to solve it" and its "All four compared" disagree; the problem links at the top of a guide differ from `content.js`; a "14 case studies" does not match the casebook; the years of experience or the job title differ between pages; the card mentions 0+X; a page's "Updated" date differs from its structured data, its `article:modified_time` or `sitemap.xml` |
 | Java guide | an entry is missing a field, ids are not 1, 2, 3 ..., a topic is split, a Basic question comes after an Advanced one in its topic, `code` or **bold** markup is broken, or any count shown to people (page title, search tags, header, Lab card, links) differs from the data |
@@ -265,7 +268,7 @@ Run them on your computer before pushing:
 cd tools/ci
 npm ci
 npx playwright install chromium   # once
-npm run all                       # or one at a time: static, facts, guide, bank, spelling, html, smoke, casebook, layout, links
+npm run all                       # or one at a time: static, privacy, facts, guide, bank, spelling, html, smoke, casebook, layout, links
 SCREENSHOTS=screenshots npm run layout   # also saves the pictures, in tools/ci/screenshots/
 ```
 
@@ -305,4 +308,11 @@ Claude Code can follow this README to do it.
 | Sea    | `#5BB8AA` | petrol on dark backgrounds           |
 | Night  | `#0F1614` | dark mode background                 |
 
-Fonts: Schibsted Grotesk (text, and headings at weight 600), JetBrains Mono (labels, dates, code), Vazirmatn (Persian). All on Google Fonts. Full details, with RGB and CMYK, at `/brand/`.
+Fonts: Schibsted Grotesk (text, and headings at weight 600), JetBrains Mono (labels, dates, code), Vazirmatn (Persian). All free Google Fonts, but served from this site. Full details, with RGB and CMYK, at `/brand/`.
+
+## Fonts and the security tag
+
+- **Fonts live in `assets/fonts/`**, not on Google's servers, so a visitor's browser never sends their IP address to Google (a German court found that loading Google Fonts from Google breaks the GDPR). Each page links one CSS file: `site.css` for the main pages, `lab.css` for the interactive Lab guides, `casebook.css` for the System Design Casebook, plus `vazirmatn.css` where Persian type is needed. The whiteboards' handwriting font, Kalam, comes with `assets/whiteboard.css`. The files come from [Fontsource](https://fontsource.org) under the SIL Open Font License; the licenses are in `assets/fonts/licenses/`.
+- **Every page has a Content Security Policy** as the first tag after `<meta charset>`. It lets the browser load scripts, styles, images and fonts only from armantik.com, so a stray third party script, tracker or font link simply won't load. When you add a page, copy that tag and the font link from a page of the same kind. If something you add later needs another site (an embedded video, say), add that site to the tag on that page.
+- **Never link `fonts.googleapis.com` again.** The security tag blocks it anyway, and the page would quietly fall back to system fonts.
+- **The Privacy and security check keeps all of this true** (`tools/ci/check-privacy.mjs`, see Checks). It also compares what the scripts save in the visitor's browser with the privacy page: when a guide starts remembering a setting, add its name to the list under "When you visit the site" in `privacy/index.html`. To let a page load from another site on purpose, add the site to `OUTSIDE_SITES` at the top of that file, to the security tag of the page, and to the privacy page.
