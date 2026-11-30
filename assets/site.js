@@ -56,12 +56,18 @@
         return '<a href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.site) + (p.label ? ' ' + esc(p.label) : '') + ' ↗</a>';
       }).join('') + '</span>';
     }
-    /* pages inside a guide, such as the Casebook's case studies, listed under its tile */
-    function partLinks(item) {
-      if (!item.parts || !item.parts.length) return '';
-      return '<span class="probs parts"><span class="parts-h">Case studies</span>' + item.parts.map(function (p, i) {
-        return '<a href="' + esc(url(p.href)) + '">' + esc(p.title) + '</a>';
-      }).join('') + '</span>';
+    /* pages inside a guide, such as the Casebook's case studies: a card for each, under the group's tiles */
+    function partCards(list) {
+      var parts = [];
+      list.forEach(function (i) { (i.parts || []).forEach(function (p) { parts.push(p); }); });
+      if (!parts.length) return '';
+      return '<h3 class="parts-h">Case studies</h3><div class="tiles parts">' + parts.map(function (p) {
+        return '<a class="tile" href="' + esc(url(p.href)) + '">' +
+          '<span class="tile-group">Case study ' + esc((p.tags || [])[0] || '') + '</span>' +
+          '<span class="tile-title">' + esc(p.title) + '</span>' +
+          '<span class="tile-sum">' + esc(p.summary) + '</span>' +
+          '<span class="tags">' + (p.tags || []).slice(1).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span></a>';
+      }).join('') + '</div>';
     }
     function tile(item) {
       var tags = (item.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
@@ -70,8 +76,8 @@
         '<span class="tile-title">' + esc(item.title) + '</span>' +
         '<span class="tile-sum">' + esc(item.summary) + '</span>' +
         '<span class="tags">' + tags + hiddenTag(item) + '</span></a>';
-      var probs = problemLinks(item) + partLinks(item);
-      return probs ? '<div class="tile-wrap' + (item.parts ? ' has-parts' : '') + '">' + inner + probs + '</div>' : inner;
+      var probs = problemLinks(item);
+      return probs ? '<div class="tile-wrap">' + inner + probs + '</div>' : inner;
     }
     function itemsIn(groupId) {
       return (SITE.lab || []).filter(function (i) { return i.group === groupId && visible(i); });
@@ -98,7 +104,7 @@
         if (!list.length) return '';
         return '<section class="sec" id="' + esc(g.id) + '"><p class="sec-label">' + trackIcon(g.id, 'sec-ico') + '/lab/' + esc(g.id) + '</p><div class="sec-body">' +
           '<h2>' + esc(g.title) + '</h2>' + (g.summary ? '<p class="intro">' + esc(g.summary) + '</p>' : '') +
-          '<div class="tiles">' + list.map(tile).join('') + '</div></div></section>';
+          '<div class="tiles">' + list.map(tile).join('') + '</div>' + partCards(list) + '</div></section>';
       }).join('');
     }
     function labCount() {

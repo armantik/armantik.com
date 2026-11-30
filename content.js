@@ -78,22 +78,22 @@ window.SITE = {
       group: "system-design",
       summary: "From one server to millions of users: foundations, building blocks, simulators and 14 case studies from a URL shortener to a payment system.",
       tags: ["14 case studies", "simulators"],
-      /* each case study has its own page; listed under the tile */
+      /* each case study has its own page; the Lab page shows a card for each under this group */
       parts: [
-        { title: "URL shortener", href: "lab/system-design/url-shortener/index.html" },
-        { title: "News feed", href: "lab/system-design/news-feed/index.html" },
-        { title: "Chat system", href: "lab/system-design/chat-system/index.html" },
-        { title: "Notifications", href: "lab/system-design/notifications/index.html" },
-        { title: "Autocomplete", href: "lab/system-design/autocomplete/index.html" },
-        { title: "Web crawler", href: "lab/system-design/web-crawler/index.html" },
-        { title: "Nearby places", href: "lab/system-design/nearby-places/index.html" },
-        { title: "Ticket booking", href: "lab/system-design/ticket-booking/index.html" },
-        { title: "Ride sharing", href: "lab/system-design/ride-sharing/index.html" },
-        { title: "Video streaming", href: "lab/system-design/video-streaming/index.html" },
-        { title: "File sync", href: "lab/system-design/file-sync/index.html" },
-        { title: "Collaborative editor", href: "lab/system-design/collaborative-editor/index.html" },
-        { title: "Key value store", href: "lab/system-design/key-value-store/index.html" },
-        { title: "Payment system", href: "lab/system-design/payment-system/index.html" }
+        { title: "URL shortener", href: "lab/system-design/url-shortener/index.html", summary: "Base62 codes from leased ID ranges, a cache in front of the store, and a 302 redirect.", tags: ["V.1", "Basic"] },
+        { title: "News feed", href: "lab/system-design/news-feed/index.html", summary: "Push, pull or the hybrid every large feed uses, and what one post really costs.", tags: ["V.2", "Intermediate"] },
+        { title: "Chat system", href: "lab/system-design/chat-system/index.html", summary: "WebSockets, Snowflake IDs and inbox queues, for users who are online or offline.", tags: ["V.3", "Intermediate"] },
+        { title: "Notification system", href: "lab/system-design/notifications/index.html", summary: "Three channels and flaky providers: keep the channels apart and retry without sending twice.", tags: ["V.4", "Intermediate"] },
+        { title: "Search autocomplete", href: "lab/system-design/autocomplete/index.html", summary: "A request on every keystroke: rank offline, then answer each prefix in milliseconds.", tags: ["V.5", "Intermediate"] },
+        { title: "Web crawler", href: "lab/system-design/web-crawler/index.html", summary: "Fetch a billion pages politely, and never fetch or store the same page twice.", tags: ["V.6", "Intermediate"] },
+        { title: "Nearby places", href: "lab/system-design/nearby-places/index.html", summary: "Databases index one dimension well and location has two: a geohash or a quadtree fixes that.", tags: ["V.7", "Intermediate"] },
+        { title: "Ticket booking", href: "lab/system-design/ticket-booking/index.html", summary: "Thousands want the same seat in the same second, and exactly one buyer gets it.", tags: ["V.8", "Advanced"] },
+        { title: "Ride sharing", href: "lab/system-design/ride-sharing/index.html", summary: "Hundreds of thousands of location updates a second, and no driver gets two rides.", tags: ["V.9", "Advanced"] },
+        { title: "Video streaming", href: "lab/system-design/video-streaming/index.html", summary: "Spend compute once at upload to save bandwidth on every view.", tags: ["V.10", "Advanced"] },
+        { title: "File sync", href: "lab/system-design/file-sync/index.html", summary: "Content hashed blocks, deduplication, and two edits at once that become a copy.", tags: ["V.11", "Advanced"] },
+        { title: "Collaborative editor", href: "lab/system-design/collaborative-editor/index.html", summary: "Several people type into one paragraph, and everyone ends up with the same text.", tags: ["V.12", "Advanced"] },
+        { title: "Distributed key value store", href: "lab/system-design/key-value-store/index.html", summary: "Dynamo piece by piece: partitions, quorums, vector clocks and what happens when nodes fail.", tags: ["V.13", "Advanced"] },
+        { title: "Payment system", href: "lab/system-design/payment-system/index.html", summary: "Low throughput, zero tolerance: never charge twice and never lose money.", tags: ["V.14", "Advanced"] }
       ]
     },
     {
