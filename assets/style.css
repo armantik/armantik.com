@@ -315,6 +315,11 @@ dl.rows { margin: 0; }
 .tile-wrap:hover { border-color: var(--petrol); }
 .tile-wrap .tile { border: 0; background: transparent; padding-bottom: 12px; }
 .tile-wrap .probs { padding: 10px 18px 14px; border-top: 1px dashed var(--mist); }
+.tile-wrap.has-parts { grid-column: 1 / -1; }
+.parts { gap: 6px 8px; }
+.parts .parts-h { flex-basis: 100%; color: var(--slate); }
+.parts a { border: 1px solid var(--mist); border-radius: 999px; padding: 3px 10px; text-decoration: none; }
+.parts a:hover { border-color: var(--petrol); }
 
 /* services cards */
 .svcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 32px; border-top: 1px solid var(--mist); }

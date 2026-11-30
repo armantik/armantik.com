@@ -77,7 +77,24 @@ window.SITE = {
       href: "lab/system-design-casebook.html",
       group: "system-design",
       summary: "From one server to millions of users: foundations, building blocks, simulators and 14 case studies from a URL shortener to a payment system.",
-      tags: ["14 case studies", "simulators"]
+      tags: ["14 case studies", "simulators"],
+      /* each case study has its own page; listed under the tile */
+      parts: [
+        { title: "URL shortener", href: "lab/system-design/url-shortener/index.html" },
+        { title: "News feed", href: "lab/system-design/news-feed/index.html" },
+        { title: "Chat system", href: "lab/system-design/chat-system/index.html" },
+        { title: "Notifications", href: "lab/system-design/notifications/index.html" },
+        { title: "Autocomplete", href: "lab/system-design/autocomplete/index.html" },
+        { title: "Web crawler", href: "lab/system-design/web-crawler/index.html" },
+        { title: "Nearby places", href: "lab/system-design/nearby-places/index.html" },
+        { title: "Ticket booking", href: "lab/system-design/ticket-booking/index.html" },
+        { title: "Ride sharing", href: "lab/system-design/ride-sharing/index.html" },
+        { title: "Video streaming", href: "lab/system-design/video-streaming/index.html" },
+        { title: "File sync", href: "lab/system-design/file-sync/index.html" },
+        { title: "Collaborative editor", href: "lab/system-design/collaborative-editor/index.html" },
+        { title: "Key value store", href: "lab/system-design/key-value-store/index.html" },
+        { title: "Payment system", href: "lab/system-design/payment-system/index.html" }
+      ]
     },
     {
       title: "Rate Limiter",
