@@ -950,7 +950,7 @@
     <div><dt>Graceful degradation</dt><dd>Serving a smaller version of the page when a part fails: cached prices, no recommendations, “we will email your receipt”. Users get something useful instead of an error page.</dd></div>
   </dl>
   <div class="wb-sec" id="faults-wb" aria-labelledby="faults-wb-h">
-    <h3 id="faults-wb-h">Let’s draw it by hand</h3>
+    <h3 id="faults-wb-h">Whiteboard</h3>
     <p class="wb-lede">The same server as the simulator below, 40 threads and a payment provider that slows to 5&nbsp;s, sketched the way you would draw it in an interview: first the problem, then the two walls that contain it, then the switch that stops the calls.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-faults-pool">
@@ -1172,7 +1172,7 @@
     <div><dt>Materialized view</dt><dd>A precomputed result kept up to date as data changes, such as the balance per account or orders per day. In CQRS the read models are materialized views built from the events.</dd></div>
   </dl>
   <div class="wb-sec" id="events-wb" aria-labelledby="events-wb-h">
-    <h3 id="events-wb-h">Let’s draw it by hand</h3>
+    <h3 id="events-wb-h">Whiteboard</h3>
     <p class="wb-lede">The order flow from above and the bank account from the simulator below, sketched the way you would draw them in an interview: first why an event instead of a call, then the log as the source of truth.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-events-calls">
@@ -1313,7 +1313,7 @@
     <div><dt>Data warehouse</dt><dd>A database for analytics that stores cleaned, structured tables by column, built for scanning and adding up billions of rows. BigQuery, Snowflake and Redshift are examples.</dd></div>
   </dl>
   <div class="wb-sec" id="dataproc-wb" aria-labelledby="dataproc-wb-h">
-    <h3 id="dataproc-wb-h">Let’s draw it by hand</h3>
+    <h3 id="dataproc-wb-h">Whiteboard</h3>
     <p class="wb-lede">Batch and stream, sketched the way you would draw them in an interview: MapReduce counting words, the classic batch job, then the simulator’s minute of clicks in 10&nbsp;s windows with the one click that comes late.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-dataproc-mapreduce">
@@ -1456,7 +1456,7 @@
     <div><dt>Secrets management</dt><dd>Keeping credentials such as API keys and database passwords out of code, in a vault that encrypts them, controls who can read each one, logs every read and rotates them. HashiCorp Vault and AWS Secrets Manager are examples.</dd></div>
   </dl>
   <div class="wb-sec" id="access-wb" aria-labelledby="access-wb-h">
-    <h3 id="access-wb-h">Let’s draw it by hand</h3>
+    <h3 id="access-wb-h">Whiteboard</h3>
     <p class="wb-lede">Both simulators below, sketched the way you would draw them in an interview: Omar, Sara and Lin with their roles, then the six steps of signing in once for two apps.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-access-rbac">
@@ -1536,7 +1536,7 @@
     <div><dt>HyperLogLog</dt><dd>A counter of distinct items. It hashes each item, keeps per register the longest run of leading zero bits it has seen, and estimates the count from those maxima. Adding an item it has seen changes nothing.</dd></div>
   </dl>
   <div class="wb-sec" id="sketches-wb" aria-labelledby="sketches-wb-h">
-    <h3 id="sketches-wb-h">Let’s draw it by hand</h3>
+    <h3 id="sketches-wb-h">Whiteboard</h3>
     <p class="wb-lede">The simulators below, sketched the way you would draw them in an interview: the same 32 bits and the same words, how big to make a filter, then a HyperLogLog with the same 64 registers.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-bloomadd">

@@ -524,7 +524,7 @@
   /* the hand-drawn sketch for a card: tools/whiteboards.js draws it into <template data-for="ID"> */
   function sketch(id) {
     const t = document.querySelector(`#wb-sketches template[data-for="${id}"]`);
-    return t && t.innerHTML.includes('<svg') ? `<figure class="wb wb-mini"><figcaption>Let’s draw it by hand</figcaption>${t.innerHTML}</figure>` : '';
+    return t && t.innerHTML.includes('<svg') ? `<figure class="wb wb-mini">${t.innerHTML}</figure>` : '';
   }
   function cardHtml(c) {
     const ops = c.ops.map(([op, cost]) => `<span class="op">${esc(op)}</span><span class="big ${tone(cost)}">${cost}</span>`).join('');
