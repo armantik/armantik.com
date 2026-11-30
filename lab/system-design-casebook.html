@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
 <script>/* case studies that moved to their own page: old links such as #c-url forward there */
-(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-ride":"ride-sharing","c-sync":"file-sync"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
+(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-notify":"notifications","c-auto":"autocomplete","c-crawl":"web-crawler","c-geo":"nearby-places","c-ticket":"ticket-booking","c-ride":"ride-sharing","c-video":"video-streaming","c-sync":"file-sync","c-docs":"collaborative-editor","c-kv":"key-value-store","c-pay":"payment-system"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
 <link rel="stylesheet" href="../assets/fonts/casebook.css">
 <link rel="stylesheet" href="system-design/casebook.css">
 <link rel="stylesheet" href="../assets/whiteboard.css">
@@ -80,21 +80,21 @@
       <li><a href="#sketches" data-sheet="sketches"><span class="code">IV.15</span>Probabilistic data structures<span class="tick">✓</span></a></li>
       <li><a href="#dbperf" data-sheet="dbperf"><span class="code">IV.16</span>Database performance<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
-      <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
+      <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Case studies<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
       <li><a href="system-design/news-feed/index.html" data-sheet="c-feed"><span class="code">V.2</span>News feed<span class="tick">✓</span></a></li>
       <li><a href="system-design/chat-system/index.html" data-sheet="c-chat"><span class="code">V.3</span>Chat system<span class="tick">✓</span></a></li>
-      <li><a href="#c-notify" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
-      <li><a href="#c-auto" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
-      <li><a href="#c-crawl" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
-      <li><a href="#c-geo" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
-      <li><a href="#c-ticket" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
+      <li><a href="system-design/notifications/index.html" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
+      <li><a href="system-design/autocomplete/index.html" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
+      <li><a href="system-design/web-crawler/index.html" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
+      <li><a href="system-design/nearby-places/index.html" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
+      <li><a href="system-design/ticket-booking/index.html" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
       <li><a href="system-design/ride-sharing/index.html" data-sheet="c-ride"><span class="code">V.9</span>Ride sharing<span class="tick">✓</span></a></li>
-      <li><a href="#c-video" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
+      <li><a href="system-design/video-streaming/index.html" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
       <li><a href="system-design/file-sync/index.html" data-sheet="c-sync"><span class="code">V.11</span>File sync<span class="tick">✓</span></a></li>
-      <li><a href="#c-docs" data-sheet="c-docs"><span class="code">V.12</span>Collaborative editor<span class="tick">✓</span></a></li>
-      <li><a href="#c-kv" data-sheet="c-kv"><span class="code">V.13</span>Key value store<span class="tick">✓</span></a></li>
-      <li><a href="#c-pay" data-sheet="c-pay"><span class="code">V.14</span>Payment system<span class="tick">✓</span></a></li>
+      <li><a href="system-design/collaborative-editor/index.html" data-sheet="c-docs"><span class="code">V.12</span>Collaborative editor<span class="tick">✓</span></a></li>
+      <li><a href="system-design/key-value-store/index.html" data-sheet="c-kv"><span class="code">V.13</span>Key value store<span class="tick">✓</span></a></li>
+      <li><a href="system-design/payment-system/index.html" data-sheet="c-pay"><span class="code">V.14</span>Payment system<span class="tick">✓</span></a></li>
       <li class="part">Part VI · Review</li>
       <li><a href="#faq" data-sheet="faq"><span class="code">VI.1</span>Most asked Q&amp;A<span class="tick">✓</span></a></li>
       <li><a href="#tradeoffs" data-sheet="tradeoffs"><span class="code">VI.2</span>Tradeoff sheet<span class="tick">✓</span></a></li>
@@ -1697,22 +1697,110 @@
   <p>Fourteen prompts that come up again and again, in order of difficulty. Each opens with a short video of the system at work, then follows the 45 minute plan: requirements, estimates, API and data model, the design, and the deep dives interviewers push on. The URL shortener, news feed, chat system, ride sharing and file sync each have a page of their own.</p>
 </div>
 
-<!-- V.0 Use case map -->
+<!-- V.0 Case studies: a card for each, then the use case map -->
 <section class="sheet" id="usecases">
   <header class="sheet-head">
     <div class="sheet-meta"><span class="code-tag">V.0</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Mixed</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Use case map</h2>
-    <p class="sub">The design prompts that come up again and again, what each one is really testing, and where to practice it here. Most prompts are a new costume on a handful of core problems.</p>
+    <h2>Case studies</h2>
+    <p class="sub">Fourteen design interviews, from a URL shortener to a payment system. Each card says what the case teaches and which building blocks from Part IV it leans on.</p>
   </header>
   <div class="controls">
     <span class="inline-field">Show</span>
-    <div class="seg" id="uc-filter" role="group" aria-label="Filter use cases">
+    <div class="seg" id="uc-filter" role="group" aria-label="Filter case studies and prompts by level">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="Basic" aria-pressed="false">Basic</button>
       <button type="button" data-v="Intermediate" aria-pressed="false">Intermediate</button>
       <button type="button" data-v="Advanced" aria-pressed="false">Advanced</button>
     </div>
   </div>
+  <div class="case-cards">
+      <article class="case-card" data-l="Basic" aria-labelledby="cc-c-url">
+        <div class="sheet-meta"><span class="code-tag">V.1</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><span class="tag g" data-done-for="c-url" hidden>Done ✓</span></div>
+        <h3 id="cc-c-url"><a href="system-design/url-shortener/index.html">URL shortener</a></h3>
+        <p class="cc-line">Base62 codes from leased ID ranges, a cache in front of the store, and a 302 redirect.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#estimate"><span class="code">II.2</span>Envelope math</a> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#lb"><span class="code">IV.1</span>Load balancing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-feed">
+        <div class="sheet-meta"><span class="code-tag">V.2</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-feed" hidden>Done ✓</span></div>
+        <h3 id="cc-c-feed"><a href="system-design/news-feed/index.html">News feed</a></h3>
+        <p class="cc-line">Push, pull or the hybrid every large feed uses, and what one post really costs.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-chat">
+        <div class="sheet-meta"><span class="code-tag">V.3</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-chat" hidden>Done ✓</span></div>
+        <h3 id="cc-c-chat"><a href="system-design/chat-system/index.html">Chat system</a></h3>
+        <p class="cc-line">WebSockets, Snowflake IDs and inbox queues, for users who are online or offline.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-comm"><span class="code">I.7</span>Communication patterns</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#lb"><span class="code">IV.1</span>Load balancing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-notify">
+        <div class="sheet-meta"><span class="code-tag">V.4</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-notify" hidden>Done ✓</span></div>
+        <h3 id="cc-c-notify"><a href="system-design/notifications/index.html">Notification system</a></h3>
+        <p class="cc-line">Three channels and flaky providers: keep the channels apart and retry without sending twice.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#ratelimit"><span class="code">IV.6</span>Rate limiting</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-auto">
+        <div class="sheet-meta"><span class="code-tag">V.5</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-auto" hidden>Done ✓</span></div>
+        <h3 id="cc-c-auto"><a href="system-design/autocomplete/index.html">Search autocomplete</a></h3>
+        <p class="cc-line">A request on every keystroke: rank offline, then answer each prefix in milliseconds.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-crawl">
+        <div class="sheet-meta"><span class="code-tag">V.6</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-crawl" hidden>Done ✓</span></div>
+        <h3 id="cc-c-crawl"><a href="system-design/web-crawler/index.html">Web crawler</a></h3>
+        <p class="cc-line">Fetch a billion pages politely, and never fetch or store the same page twice.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#sketches"><span class="code">IV.15</span>Probabilistic data structures</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-geo">
+        <div class="sheet-meta"><span class="code-tag">V.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-geo" hidden>Done ✓</span></div>
+        <h3 id="cc-c-geo"><a href="system-design/nearby-places/index.html">Nearby places</a></h3>
+        <p class="cc-line">Databases index one dimension well and location has two: a geohash or a quadtree fixes that.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#cache"><span class="code">IV.2</span>Caching</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-ticket">
+        <div class="sheet-meta"><span class="code-tag">V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ticket" hidden>Done ✓</span></div>
+        <h3 id="cc-c-ticket"><a href="system-design/ticket-booking/index.html">Ticket booking</a></h3>
+        <p class="cc-line">Thousands want the same seat in the same second, and exactly one buyer gets it.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-ride">
+        <div class="sheet-meta"><span class="code-tag">V.9</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ride" hidden>Done ✓</span></div>
+        <h3 id="cc-c-ride"><a href="system-design/ride-sharing/index.html">Ride sharing</a></h3>
+        <p class="cc-line">Hundreds of thousands of location updates a second, and no driver gets two rides.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-comm"><span class="code">I.7</span>Communication patterns</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-video">
+        <div class="sheet-meta"><span class="code-tag">V.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-video" hidden>Done ✓</span></div>
+        <h3 id="cc-c-video"><a href="system-design/video-streaming/index.html">Video streaming</a></h3>
+        <p class="cc-line">Spend compute once at upload to save bandwidth on every view.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-sync">
+        <div class="sheet-meta"><span class="code-tag">V.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-sync" hidden>Done ✓</span></div>
+        <h3 id="cc-c-sync"><a href="system-design/file-sync/index.html">File sync</a></h3>
+        <p class="cc-line">Content hashed blocks, deduplication, and two edits at once that become a copy.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-data"><span class="code">I.6</span>Data models</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-docs">
+        <div class="sheet-meta"><span class="code-tag">V.12</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-docs" hidden>Done ✓</span></div>
+        <h3 id="cc-c-docs"><a href="system-design/collaborative-editor/index.html">Collaborative editor</a></h3>
+        <p class="cc-line">Several people type into one paragraph, and everyone ends up with the same text.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#events"><span class="code">IV.10</span>Event driven architecture</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-kv">
+        <div class="sheet-meta"><span class="code-tag">V.13</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-kv" hidden>Done ✓</span></div>
+        <h3 id="cc-c-kv"><a href="system-design/key-value-store/index.html">Distributed key value store</a></h3>
+        <p class="cc-line">Dynamo piece by piece: partitions, quorums, vector clocks and what happens when nodes fail.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#hashing"><span class="code">IV.3</span>Consistent hashing</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-pay">
+        <div class="sheet-meta"><span class="code-tag">V.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-pay" hidden>Done ✓</span></div>
+        <h3 id="cc-c-pay"><a href="system-design/payment-system/index.html">Payment system</a></h3>
+        <p class="cc-line">Low throughput, zero tolerance: never charge twice and never lose money.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#events"><span class="code">IV.10</span>Event driven architecture</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#api"><span class="code">IV.8</span>API design</a></p>
+      </article>
+  </div>
+  <h3>Use case map</h3>
+  <p>The design prompts that come up again and again, what each one is really testing, and where to practice it here. Most prompts are a new costume on a handful of core problems.</p>
   <div class="tbl-wrap"><table class="uc-table">
     <thead><tr><th>Prompt</th><th>Level</th><th>The core problem</th><th>Key techniques</th><th>Practice it</th></tr></thead>
     <tbody>
@@ -1721,20 +1809,20 @@
       <tr data-l="Basic"><td><b>Unique ID generator</b></td><td>Basic</td><td>Ordering without coordination</td><td>Snowflake IDs, time sortable keys</td><td><a href="system-design/chat-system/index.html">V.3</a></td></tr>
       <tr data-l="Intermediate"><td><b>News feed</b></td><td>Intermediate</td><td>Fan-out cost</td><td>Push, pull and hybrid; feed cache of IDs</td><td><a href="system-design/news-feed/index.html">V.2</a></td></tr>
       <tr data-l="Intermediate"><td><b>Chat or messaging</b></td><td>Intermediate</td><td>Stateful connections, ordering, offline users</td><td>WebSockets, inbox queues, presence</td><td><a href="system-design/chat-system/index.html">V.3</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Notification system</b></td><td>Intermediate</td><td>Many channels, flaky providers</td><td>Per channel queues, dedupe, retries, dead letters</td><td><a href="#c-notify">V.4</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Search autocomplete</b></td><td>Intermediate</td><td>Prefix lookups in milliseconds</td><td>Trie with top K per node, offline rebuild</td><td><a href="#c-auto">V.5</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Web crawler</b></td><td>Intermediate</td><td>Politeness and dedupe at scale</td><td>URL frontier, Bloom filter, SimHash</td><td><a href="#c-crawl">V.6</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Nearby places</b></td><td>Intermediate</td><td>Two dimensional search</td><td>Geohash, quadtree, nine cell query</td><td><a href="#c-geo">V.7</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Notification system</b></td><td>Intermediate</td><td>Many channels, flaky providers</td><td>Per channel queues, dedupe, retries, dead letters</td><td><a href="system-design/notifications/index.html">V.4</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Search autocomplete</b></td><td>Intermediate</td><td>Prefix lookups in milliseconds</td><td>Trie with top K per node, offline rebuild</td><td><a href="system-design/autocomplete/index.html">V.5</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Web crawler</b></td><td>Intermediate</td><td>Politeness and dedupe at scale</td><td>URL frontier, Bloom filter, SimHash</td><td><a href="system-design/web-crawler/index.html">V.6</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Nearby places</b></td><td>Intermediate</td><td>Two dimensional search</td><td>Geohash, quadtree, nine cell query</td><td><a href="system-design/nearby-places/index.html">V.7</a></td></tr>
       <tr data-l="Intermediate"><td><b>Distributed cache</b></td><td>Intermediate</td><td>Hot keys and resizing</td><td>Consistent hashing, LRU, replication</td><td><a href="#cache">IV.2</a>, <a href="#hashing">IV.3</a></td></tr>
       <tr data-l="Intermediate"><td><b>Message queue</b></td><td>Intermediate</td><td>Durability with ordering</td><td>Partitioned log, offsets, consumer groups</td><td><a href="#queues">IV.5</a></td></tr>
       <tr data-l="Intermediate"><td><b>Leaderboard or top K</b></td><td>Intermediate</td><td>Ranking a changing set</td><td>Redis sorted sets; count-min sketch for streams</td><td><a href="#faq">VI.1</a></td></tr>
-      <tr data-l="Advanced"><td><b>Ticket or hotel booking</b></td><td>Advanced</td><td>Contention on scarce inventory</td><td>Conditional updates, holds with expiry, waiting room</td><td><a href="#c-ticket">V.8</a></td></tr>
+      <tr data-l="Advanced"><td><b>Ticket or hotel booking</b></td><td>Advanced</td><td>Contention on scarce inventory</td><td>Conditional updates, holds with expiry, waiting room</td><td><a href="system-design/ticket-booking/index.html">V.8</a></td></tr>
       <tr data-l="Advanced"><td><b>Ride sharing</b></td><td>Advanced</td><td>Location firehose plus exclusive matching</td><td>In memory geo index, compare and set</td><td><a href="system-design/ride-sharing/index.html">V.9</a></td></tr>
-      <tr data-l="Advanced"><td><b>Video streaming</b></td><td>Advanced</td><td>Bandwidth and transcoding</td><td>Segment DAG, adaptive bitrate, CDN</td><td><a href="#c-video">V.10</a></td></tr>
+      <tr data-l="Advanced"><td><b>Video streaming</b></td><td>Advanced</td><td>Bandwidth and transcoding</td><td>Segment DAG, adaptive bitrate, CDN</td><td><a href="system-design/video-streaming/index.html">V.10</a></td></tr>
       <tr data-l="Advanced"><td><b>File sync</b></td><td>Advanced</td><td>Send only what changed, never lose data</td><td>Content hashed blocks, versioned commits</td><td><a href="system-design/file-sync/index.html">V.11</a></td></tr>
-      <tr data-l="Advanced"><td><b>Collaborative editor</b></td><td>Advanced</td><td>Concurrent edits must converge</td><td>OT or CRDT, one server per document</td><td><a href="#c-docs">V.12</a></td></tr>
-      <tr data-l="Advanced"><td><b>Key value store</b></td><td>Advanced</td><td>Partitioning with high availability</td><td>Consistent hashing, quorums, vector clocks</td><td><a href="#c-kv">V.13</a></td></tr>
-      <tr data-l="Advanced"><td><b>Payment system</b></td><td>Advanced</td><td>Correctness over unreliable networks</td><td>Idempotency keys, ledger, reconciliation</td><td><a href="#c-pay">V.14</a></td></tr>
+      <tr data-l="Advanced"><td><b>Collaborative editor</b></td><td>Advanced</td><td>Concurrent edits must converge</td><td>OT or CRDT, one server per document</td><td><a href="system-design/collaborative-editor/index.html">V.12</a></td></tr>
+      <tr data-l="Advanced"><td><b>Key value store</b></td><td>Advanced</td><td>Partitioning with high availability</td><td>Consistent hashing, quorums, vector clocks</td><td><a href="system-design/key-value-store/index.html">V.13</a></td></tr>
+      <tr data-l="Advanced"><td><b>Payment system</b></td><td>Advanced</td><td>Correctness over unreliable networks</td><td>Idempotency keys, ledger, reconciliation</td><td><a href="system-design/payment-system/index.html">V.14</a></td></tr>
       <tr data-l="Advanced"><td><b>Metrics and monitoring</b></td><td>Advanced</td><td>Huge volumes of time series writes</td><td>Time series storage, downsampling, push or pull collection</td><td><a href="#faq">VI.1</a></td></tr>
       <tr data-l="Advanced"><td><b>Ad click aggregation</b></td><td>Advanced</td><td>Exact counts in near real time</td><td>Stream processing with windows, idempotent sinks, reconciliation</td><td><a href="#queues">IV.5</a></td></tr>
     </tbody>
@@ -1742,644 +1830,18 @@
   <p class="sim-note">Spot the families: booking, payments and ride matching are all contention problems; feeds, chat and notifications are fan-out problems; autocomplete, crawlers and nearby search are indexing problems.</p>
 </section>
 
-<!-- V.1 URL shortener: its own page now, lab/system-design/url-shortener/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.1</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><span class="tag g" data-done-for="c-url" hidden>Done ✓</span></div>
-    <h2><a href="system-design/url-shortener/index.html">URL shortener</a></h2>
-    <p class="sub">Base62 codes from leased ID ranges, a cache in front of the store, and why most shorteners answer with a 302.</p>
-  </header>
-  <p><a class="go" href="system-design/url-shortener/index.html">Design a URL shortener like TinyURL: video, calculator and base62 lab →</a></p>
-</section>
 
-<!-- V.2 News feed: its own page now, lab/system-design/news-feed/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.2</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-feed" hidden>Done ✓</span></div>
-    <h2><a href="system-design/news-feed/index.html">News feed</a></h2>
-    <p class="sub">Push, pull or the hybrid every large feed uses, with a calculator for what one post and one feed open cost.</p>
-  </header>
-  <p><a class="go" href="system-design/news-feed/index.html">Design a news feed like Twitter: push or pull, with a cost calculator →</a></p>
-</section>
 
-<!-- V.3 Chat system: its own page now, lab/system-design/chat-system/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.3</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-chat" hidden>Done ✓</span></div>
-    <h2><a href="system-design/chat-system/index.html">Chat system</a></h2>
-    <p class="sub">WebSockets, Snowflake IDs and inbox queues, with a step through of one message to a user who is online or offline.</p>
-  </header>
-  <p><a class="go" href="system-design/chat-system/index.html">Design a chat system like WhatsApp: WebSockets and message order →</a></p>
-</section>
 
-<!-- V.4 Notifications -->
-<section class="sheet" id="c-notify">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.4</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Notification system</h2>
-    <p class="sub">Many services, three channels, unreliable third party providers. The design is about keeping channels isolated from each other, retrying without spamming, and respecting what each user asked for.</p>
-  </header>
-  <div class="vplayer" data-v="notify"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design a system that sends push notifications, SMS and email on behalf of every team in the company.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Send through push (iOS, Android), SMS and email.</li><li>Respect per user preferences, opt-outs and quiet hours.</li><li>Immediate, scheduled and bulk campaign sends from templates.</li><li>Track sent, delivered and opened.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Urgent messages such as login codes arrive within seconds.</li><li>No lost notifications, and no duplicates the user can see.</li><li>A slow provider in one channel never delays the others.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Daily volume </span> 10M push + 1M SMS + 5M email       = <b>16M per day</b>, ≈ 185/s
-<span class="k">Campaign peak</span> 10M pushes in 10 minutes           ≈ <b>17,000/s</b>
-<span class="k">Log storage  </span> 16M × 500 B × 365 days             ≈ <b>2.9 TB per year</b></pre>
-  <div class="cols">
-    <div><h4>API</h4>
-<pre class="code">POST /v1/notifications
-{ "eventId": "evt_8812", "userId": 42,
-  "template": "payment_succeeded",
-  "params": { "amount": "€50" },
-  "channels": ["push", "email"],
-  "priority": "high" }
-<span class="c">→ 202 Accepted { "notificationId": "ntf_19a" }</span></pre></div>
-    <div><h4>Data model</h4>
-<pre class="code">devices        user_id, token, platform
-preferences    user_id, category, channel,
-               enabled, quiet_hours
-notifications  id PK, event_id UNIQUE,
-               user_id, channel, status,
-               sent_at, opened_at</pre></div>
-  </div>
 
-  <h3>Deep dive: delivery you can trust</h3>
-  <ul class="plain">
-    <li><b>Persist first.</b> Write the notification row, then enqueue it. If a worker crashes, a sweeper finds rows stuck in <code>PENDING</code> and re-enqueues them.</li>
-    <li><b>Deduplicate by event ID.</b> The unique constraint on <code>event_id</code> means a service that publishes the same event twice still produces one notification.</li>
-    <li><b>One queue per channel, with priority lanes.</b> Login codes and payment alerts never wait behind a ten million user marketing campaign.</li>
-    <li><b>Retry with exponential backoff and jitter</b>, within each provider’s rate limits. After a fixed number of attempts, move the message to a dead letter queue and alert.</li>
-    <li><b>Close the loop.</b> Providers report delivery through callbacks; the app reports opens. Both update the status row.</li>
-  </ul>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Channel</th><th>Provider examples</th><th>Watch out for</th></tr></thead>
-    <tbody>
-      <tr><td><b>Push</b></td><td>APNs (Apple), FCM (Google)</td><td>Device tokens go stale. Delete a token when the provider reports the app as unregistered.</td></tr>
-      <tr><td><b>SMS</b></td><td>Twilio, Vonage</td><td>Cost per message, country specific sender rules, and abuse such as SMS pumping fraud.</td></tr>
-      <tr><td><b>Email</b></td><td>Amazon SES, SendGrid</td><td>Bounces and spam complaints damage your sender reputation. Marketing email needs an unsubscribe link.</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: not annoying people</h3>
-  <p>Check preferences at <b>send</b> time, not when the message is queued, because a user may opt out in between. Cap marketing messages per user per day, hold non-urgent messages during quiet hours in the user’s own time zone, and bundle bursts into digests: “12 people liked your post” instead of twelve pings.</p>
 
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you send a campaign to 10M users without breaking anything?</summary><p>A scheduler expands the audience in batches of a few thousand and feeds the low priority lane. Workers throttle to each provider’s quota. Transactional messages use their own lane and workers, so they are unaffected.</p></details>
-    <details class="qa"><summary>A login code must arrive fast. How?</summary><p>A dedicated high priority queue with reserved workers, a short expiry (a code that arrives after it expires is useless), and a fallback from push to SMS if no delivery receipt arrives within a few seconds.</p></details>
-    <details class="qa"><summary>The same event is published twice. Does the user get two pushes?</summary><p>No. The second insert violates the unique <code>event_id</code> and is dropped. As a second guard, the app ignores notification IDs it has already shown.</p></details>
-    <details class="qa"><summary>How do you know a notification was opened?</summary><p>The app reports opens with the notification ID; emails use a tracking pixel and wrapped links. Events stream into analytics and update the status row.</p></details>
-  </div>
-</section>
 
-<!-- V.5 Autocomplete -->
-<section class="sheet" id="c-auto">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.5</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Search autocomplete</h2>
-    <p class="sub">Every keystroke is a request, which makes this one of the busiest endpoints a company runs. The trick is to do the expensive ranking offline and make serving a plain memory lookup.</p>
-  </header>
-  <div class="vplayer" data-v="auto"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the suggestions that appear under a search box as the user types.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Return the top 5 completions for a prefix, ranked by popularity.</li><li>Trending searches appear within about an hour.</li><li>Offensive and blocked terms never appear.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Under 100 ms end to end, so the server budget is about 20 ms.</li><li>Highly available; if suggestions fail, search still works.</li><li>Freshness of minutes to hours is fine.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Requests    </span> 10M DAU × 10 searches × 20 keystrokes = <b>2B per day</b>, ≈ 23,000/s
-<span class="k">Peak        </span> ≈ 2×                                   ≈ <b>50,000/s</b>
-<span class="k">Prefix index</span> ≈ 1B prefixes × 5 IDs × 8 B         ≈ <b>40 GB</b> plus keys, so shard it</pre>
-  <div class="cols">
-    <div><h4>API</h4>
-<pre class="code">GET /v1/suggest?q=tw&amp;lang=en
-<span class="c">→ 200 Cache-Control: max-age=3600
-  { "suggestions": ["twitter", "twitch",
-    "twilight", "twins", "tweetdeck"] }</span></pre></div>
-    <div><h4>What each trie node stores</h4>
-<pre class="code">prefix  top 5 completions, precomputed
-t       twitter, twitch, tiktok, target, translate
-tw      twitter, twitch, twilight, twins, tweetdeck
-twi     twitter, twitch, twilight, twins, twine</pre></div>
-  </div>
-  <p>Storing the top five at every node is what makes serving fast: a lookup walks down as many nodes as the prefix has characters and returns the stored list, with no need to search the subtree below.</p>
 
-  <h3>Deep dive: where suggestions live</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Approach</th><th>Serving</th><th>Updating</th><th>Fits when</th></tr></thead>
-    <tbody>
-      <tr><td><b>Trie in memory, top 5 per node</b> <span class="tag g">Common pick</span></td><td>Walk the prefix, return the list</td><td>Rebuilt offline and swapped in</td><td>The classic interview answer</td></tr>
-      <tr><td><b>Prefix → top 5 in a key value store</b></td><td>One GET per keystroke</td><td>Batch write every prefix</td><td>Simple to shard and cache, more storage</td></tr>
-      <tr><td><b>Search engine completion suggester</b></td><td>In memory automaton with fuzzy matching</td><td>Near real time indexing</td><td>You already run Elasticsearch or OpenSearch and need typo tolerance</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: the data pipeline</h3>
-  <p>Search logs flow into a stream. A batch job counts queries over the last few weeks with older counts weighted less; a streaming job counts the last hour to catch trending terms. The scores are merged, a builder produces a new trie, writes it to object storage, and serving nodes load it and swap it in atomically. Reads never wait for writes.</p>
-  <h3>Deep dive: cutting the load</h3>
-  <ul class="plain">
-    <li><b>Debounce</b> in the client: send only after a short pause in typing.</li>
-    <li><b>Cache</b> responses in the browser, and at the CDN for short prefixes, which are the hottest and identical for everyone.</li>
-    <li><b>Shard by prefix range</b> using a shard map balanced by traffic, because far more queries start with “s” than with “x”.</li>
-  </ul>
 
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>A harmful term starts trending. How do you remove it right now?</summary><p>Filter results against a blocklist at serving time, before returning them. The next rebuild removes the term from the trie itself.</p></details>
-    <details class="qa"><summary>How would you personalize suggestions?</summary><p>Blend the global top results with the user’s own recent searches, kept on the device or in a small per user store, and merge them in the client or at the edge.</p></details>
-    <details class="qa"><summary>How do you handle typos?</summary><p>Fuzzy matching by edit distance. It is much more expensive, so run it only when the exact prefix returns few results; completion suggesters in search engines support it directly.</p></details>
-    <details class="qa"><summary>What about other languages?</summary><p>Build one trie per language or region, normalize Unicode, and for languages typed through an input method, such as Chinese pinyin, index the typed form as well as the final characters.</p></details>
-  </div>
-</section>
 
-<!-- V.6 Web crawler -->
-<section class="sheet" id="c-crawl">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.6</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Web crawler</h2>
-    <p class="sub">A crawler is a loop: take a URL, fetch it, extract its links, repeat. At a billion pages the hard parts are staying polite to every website, never fetching the same thing twice, and surviving the strange corners of the web.</p>
-  </header>
-  <div class="vplayer" data-v="crawl"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design a web crawler that collects a billion pages a month for a search engine.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Start from seed URLs and follow links.</li><li>Store page content for indexing.</li><li>Recrawl pages according to how often they change.</li><li>Obey robots.txt.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Politeness: never overload any single website.</li><li>Scales to hundreds of fetcher machines.</li><li>Robust to broken HTML, slow servers and crawler traps.</li><li>Extensible to new content types such as PDFs.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Fetch rate </span> 1B pages ÷ 2.6M s per month         ≈ <b>385 pages/s</b>, peak ≈ 800
-<span class="k">Storage    </span> 1B × 500 KB                         = <b>500 TB per month</b>, ≈ 30 PB in 5 years
-<span class="k">URL seen   </span> 10B URLs in a Bloom filter at 1%    ≈ <b>12 GB</b> of memory</pre>
 
-  <h3>Deep dive: the URL frontier</h3>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="frontier-svg" role="img" aria-label="URL frontier: a prioritizer feeds front queues by priority, a host router moves URLs into one back queue per host, and fetchers take from a host only when its delay has passed"></svg></div>
-    <figcaption><b>Front queues decide what matters, back queues decide when.</b> The prioritizer ranks URLs by importance and how often the page changes. The router keeps one back queue per host, and a fetcher may take that host’s next URL only after its politeness delay has passed, tracked in a heap of next allowed times.</figcaption>
-  </figure>
-  <h3>Deep dive: never twice</h3>
-  <div class="cols">
-    <div>
-      <h4>Same URL</h4>
-      <p>Normalize first: lowercase the host, drop fragments, sort query parameters, strip tracking parameters. Then check a <b>Bloom filter</b> of URLs already seen. A false positive means a page is occasionally skipped, which is acceptable; it never causes a duplicate fetch.</p>
-    </div>
-    <div>
-      <h4>Same content</h4>
-      <p>Mirrors and session parameters serve identical pages under many URLs. A checksum of the content catches exact copies; <b>SimHash</b> catches near duplicates, such as the same article with a different ad block.</p>
-    </div>
-  </div>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Trap</th><th>What happens</th><th>Defense</th></tr></thead>
-    <tbody>
-      <tr><td><b>Endless calendars</b></td><td>“Next month” links forever</td><td>Maximum depth and pages per host</td></tr>
-      <tr><td><b>Session IDs in URLs</b></td><td>Every visit looks like a new page</td><td>Strip known parameters, content dedupe</td></tr>
-      <tr><td><b>Generated link farms</b></td><td>Pages that link to ever new pages</td><td>URL length limits, per host budgets</td></tr>
-      <tr><td><b>Slow servers</b></td><td>Fetchers sit idle waiting</td><td>Tight timeouts; one host per back queue isolates it</td></tr>
-    </tbody>
-  </table></div>
 
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you decide when to recrawl a page?</summary><p>Estimate each page’s change rate from past crawls: news front pages hourly, documentation monthly. Use conditional requests with <code>If-Modified-Since</code> or <code>ETag</code>, so unchanged pages return a 304 with no body.</p></details>
-    <details class="qa"><summary>What about pages built with JavaScript?</summary><p>Send them to a separate render queue served by headless browsers. Rendering costs far more than fetching, so do it only when the static HTML lacks the content.</p></details>
-    <details class="qa"><summary>How are hosts split across crawler machines?</summary><p>Hash the hostname to a machine with consistent hashing. One machine then owns all politeness state for a host, and adding machines moves only some hosts.</p></details>
-    <details class="qa"><summary>DNS turns out to be the bottleneck. Why, and what helps?</summary><p>Each lookup can take tens to hundreds of milliseconds and many resolvers are single threaded. Run a caching resolver on every crawler machine and respect record TTLs.</p></details>
-  </div>
-</section>
 
-<!-- V.4 Nearby places -->
-<section class="sheet" id="c-geo">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Nearby places</h2>
-    <p class="sub">A read heavy search problem with a twist: databases index one dimension well, and location has two. The design is mostly about the geospatial index.</p>
-  </header>
-  <div class="vplayer" data-v="geo"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the backend for “restaurants near me” as in Yelp or Google Maps: given a location and a radius, return nearby businesses.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Search by location and radius: 0.5, 1, 2, 5 or 20 km.</li><li>View business details.</li><li>Owners add and update businesses; changes may appear the next day.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Low search latency.</li><li>Handles lunch and dinner peaks.</li><li>User locations are private and not stored longer than needed.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Searches   </span> 100M DAU × 5 searches ÷ 86,400 s     ≈ <b>5,800 QPS</b>, peak ≈ 15,000
-<span class="k">Businesses </span> 200M × 1 KB                           ≈ <b>200 GB</b>
-<span class="k">Geo index  </span> 200M × (6 B geohash + 8 B ID)         ≈ <b>3 GB</b>, fits in memory</pre>
-  <h3>Why a plain index fails</h3>
-<pre class="code">SELECT id FROM business
-WHERE lat BETWEEN 48.853 AND 48.863
-  AND lng BETWEEN 2.284 AND 2.305;</pre>
-  <p>An index on latitude returns a thin strip around the whole planet, and one on longitude returns another. The database has to intersect two huge sets. What we need is a way to map two dimensions to one so that points close on the map stay close in the index.</p>
-  <p><b>Geohash</b> does this. Split the world in half by longitude and write 1 if the point is in the upper half, 0 if lower. Then split by latitude, then longitude again, alternating. Every 5 bits become one base32 character, and each extra character makes the cell 32 times smaller. Nearby points usually share a prefix, so “everything in this cell” becomes a prefix lookup.</p>
-
-  <div class="plate">
-    <h4>Explorer: encode a location</h4>
-    <div class="controls">
-      <div class="seg" id="gh-preset" role="group" aria-label="Preset location">
-        <button type="button" data-v="0" aria-pressed="true">Eiffel Tower</button>
-        <button type="button" data-v="1" aria-pressed="false">Times Square</button>
-        <button type="button" data-v="2" aria-pressed="false">Tokyo Tower</button>
-        <button type="button" data-v="3" aria-pressed="false">Sydney Opera House</button>
-      </div>
-    </div>
-    <div class="split">
-      <div>
-        <div class="est-inputs">
-          <label class="field" for="gh-lat">Latitude<input type="number" id="gh-lat" step="0.0001" min="-90" max="90" value="48.8584"></label>
-          <label class="field" for="gh-lng">Longitude<input type="number" id="gh-lng" step="0.0001" min="-180" max="180" value="2.2945"></label>
-          <label class="field" for="gh-rad">Search radius<select id="gh-rad"><option value="0.5" selected>0.5 km</option><option value="1">1 km</option><option value="2">2 km</option><option value="5">5 km</option><option value="20">20 km</option></select></label>
-          <label class="field" for="gh-p"><span class="row">Precision <output id="gh-p-o">6</output></span><input type="range" id="gh-p" min="1" max="9" step="1" value="6"></label>
-        </div>
-        <h4>Geohash</h4>
-        <div class="gh-hash" id="gh-hash" aria-live="polite"></div>
-        <h4>Bits, 5 per character <span style="text-transform:none;letter-spacing:0">(<span style="color:var(--blue)">blue</span> longitude, <span style="color:var(--red)">red</span> latitude)</span></h4>
-        <div class="gh-chunks" id="gh-chunks"></div>
-        <h4>First splits</h4>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Axis</th><th>Range</th><th class="num">Midpoint</th><th class="num">Bit</th></tr></thead>
-          <tbody id="gh-steps"></tbody>
-        </table></div>
-      </div>
-      <div>
-        <svg class="dg sq" id="gh-svg" role="img" aria-label="The point's geohash cell and its eight neighbors, with the search radius drawn around the point"></svg>
-        <dl class="readout" style="margin-top:12px">
-          <div><dt>Cell size here</dt><dd id="gh-size"></dd></div>
-          <div><dt>Suggested precision</dt><dd id="gh-sugg"></dd></div>
-        </dl>
-        <p class="sim-note" id="gh-note"></p>
-      </div>
-    </div>
-  </div>
-
-  <h3>The boundary problem</h3>
-  <p>Two cafés across a street can sit in different cells with no shared prefix. So never search only the user’s cell: query the cell and its <b>eight neighbors</b>, compute exact distances for the candidates, drop those outside the radius and sort. If too few results come back, drop one character of precision and search again.</p>
-
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Index</th><th>Idea</th><th>Strength</th><th>Weakness</th></tr></thead>
-    <tbody>
-      <tr><td><b>Geohash</b></td><td>Fixed grid, cell ID is a string prefix</td><td>Works in any database or Redis (<code>GEOSEARCH</code>); simple to shard and cache</td><td>Fixed cell size regardless of density</td></tr>
-      <tr><td><b>Quadtree</b></td><td>In memory tree; split any cell holding more than K places into four</td><td>Adapts to density: small cells in Manhattan, huge ones in a desert</td><td>Built at startup, harder to update live</td></tr>
-      <tr><td><b>S2 or H3</b></td><td>Hierarchical cells on a sphere (S2 squares on a Hilbert curve, Uber’s H3 hexagons)</td><td>Covers any shape well; good for geofences</td><td>More complex to explain and operate</td></tr>
-    </tbody>
-  </table></div>
-
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="geo-svg" role="img" aria-label="Nearby places architecture: a read-only location service with a geo cache and read replicas, and a separate business service writing to the primary"></svg></div>
-    <figcaption><b>Split reads from writes.</b> The location service is stateless and scales out for 15,000 QPS. It looks up the nine cells in the geo cache, falls back to read replicas, then hydrates business details. Owner edits go through a separate low traffic service to the primary; a nightly job rebuilds the index. The 3 GB index is replicated to every read node rather than sharded.</figcaption>
-  </figure>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>What changes for moving objects, like ride share drivers?</summary><p>Locations update every few seconds, so it becomes write heavy. Keep driver positions in memory (Redis geo sets or an in memory grid keyed by cell) with short TTLs, and never write every update to the main database.</p></details>
-    <details class="qa"><summary>Should we shard the geo index?</summary><p>Not by default. At 3 GB it fits in memory on every replica, and sharding by region creates hot shards in big cities. Replicate it and shard only the business table, by business ID.</p></details>
-    <details class="qa"><summary>How do you cache searches when every user is at a different point?</summary><p>Cache by cell, not by coordinates: key is the geohash at the precision for the radius, value is the list of business IDs. Every user in the same cell shares the entry.</p></details>
-  </div>
-</section>
-
-<!-- V.8 Ticket booking -->
-<section class="sheet" id="c-ticket">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Ticket booking</h2>
-    <p class="sub">Thousands of people want the same few seats in the same second. The design is about contention: exactly one buyer gets each seat, holds expire cleanly, and the on-sale spike never takes the site down.</p>
-  </header>
-  <div class="vplayer" data-v="ticket"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design Ticketmaster: users find an event, choose seats and buy tickets.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Browse events and see a seat map with availability.</li><li>Hold seats for a few minutes during checkout.</li><li>Pay and receive tickets.</li><li>No seat is ever sold twice.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Strong consistency for seat state.</li><li>Survive on-sale spikes of millions of users.</li><li>Fair access; bots kept out.</li><li>Browsing may be a few seconds stale.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Normal day </span> 1M tickets per day                  ≈ <b>12 per second</b>
-<span class="k">Big on-sale</span> 2M fans for 50,000 seats            = <b>40 fans per seat</b>
-<span class="k">Seat map   </span> 2M fans refreshing every 5 s         = <b>400,000 reads/s</b>, so cache and push</pre>
-  <div class="cols">
-    <div><h4>Data model</h4>
-<pre class="code">events    event_id, venue_id, on_sale_at
-seats     event_id, seat_id, section, price,
-          status FREE | HELD | SOLD,
-          held_by, hold_expires_at, version
-bookings  booking_id, user_id, event_id,
-          seat_ids, payment_id, status</pre></div>
-    <div><h4>The one statement that matters</h4>
-<pre class="code">UPDATE seats
-SET status = 'HELD', held_by = :user,
-    hold_expires_at = now() + interval '10 min'
-WHERE event_id = :event AND seat_id = :seat
-  AND (status = 'FREE' OR
-      (status = 'HELD' AND hold_expires_at &lt; now()));
-<span class="c">/* 1 row changed: you hold it.
-   0 rows: someone else does. */</span></pre></div>
-  </div>
-
-  <h3>Deep dive: preventing double booking</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Approach</th><th>How</th><th>Tradeoff</th></tr></thead>
-    <tbody>
-      <tr><td><b>Pessimistic lock</b></td><td><code>SELECT … FOR UPDATE</code> inside a transaction</td><td>Simple; contenders queue on the row lock</td></tr>
-      <tr><td><b>Optimistic lock</b></td><td>Read <code>version</code>, then <code>UPDATE … WHERE version = :v</code></td><td>No locks; under heavy contention most attempts fail and retry</td></tr>
-      <tr><td><b>Conditional update</b> <span class="tag g">Common pick</span></td><td>One <code>UPDATE</code> with the status check in <code>WHERE</code></td><td>Atomic, one round trip, no retry loop</td></tr>
-      <tr><td><b>Redis hold with expiry</b></td><td><code>SET seat:A12 user NX PX 600000</code></td><td>Fast holds off the database; the database must still enforce the final sale</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: surviving the on-sale</h3>
-  <ul class="plain">
-    <li><b>Virtual waiting room.</b> Fans get a place in line and a signed admission token; the booking service only accepts requests with a valid token and admits at the rate it can serve.</li>
-    <li><b>Seat map from cache, changes pushed.</b> Serve the map from a cache refreshed every second or two and push seat changes over server-sent events. The hold step is authoritative, so a slightly stale map is harmless.</li>
-    <li><b>Split the hot event.</b> One event cannot be sharded by event ID; partition its seats by section instead.</li>
-  </ul>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>The hold expires while the fan is paying. Now what?</summary><p>Confirmation re-checks the hold. Extend it once when payment starts; if it was lost anyway and the charge succeeded, refund automatically and tell the fan clearly.</p></details>
-    <details class="qa"><summary>Why not keep seat state in application memory?</summary><p>There are many application servers and their memory is not shared. One authority, the database or a single Redis key per seat, must arbitrate.</p></details>
-    <details class="qa"><summary>How do you stop bots from buying everything?</summary><p>Verified fan presales, per account and per card limits, a challenge at waiting room entry, and device fingerprinting.</p></details>
-    <details class="qa"><summary>How does this change for hotels or flights?</summary><p>Same core: conditional updates on inventory counts, holds with expiry and idempotent confirmation. Airlines also deliberately overbook, which is a business rule layered on top.</p></details>
-  </div>
-</section>
-
-<!-- V.9 Ride sharing: its own page now, lab/system-design/ride-sharing/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.9</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ride" hidden>Done ✓</span></div>
-    <h2><a href="system-design/ride-sharing/index.html">Ride sharing</a></h2>
-    <p class="sub">Hundreds of thousands of location updates a second, matching by ETA, and a compare and set so no driver gets two rides.</p>
-  </header>
-  <p><a class="go" href="system-design/ride-sharing/index.html">Design a ride sharing app like Uber: locations and matching →</a></p>
-</section>
-
-<!-- V.10 Video streaming -->
-<section class="sheet" id="c-video">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Video streaming</h2>
-    <p class="sub">Uploads are heavy but rare; views are light but constant and enormous. Most decisions trade compute at upload time for bandwidth at view time, and bandwidth is the bill that matters.</p>
-  </header>
-  <div class="vplayer" data-v="video"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design YouTube: creators upload videos, and hundreds of millions of people watch them on any device and any connection.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Upload large files reliably.</li><li>Transcode into formats for every device and network.</li><li>Stream with fast start and few pauses.</li><li>Metadata, thumbnails, view counts.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Playback starts quickly and rarely rebuffers.</li><li>Highly available, and originals are never lost.</li><li>Cost efficient: egress dominates the bill.</li></ul></div>
-  </div>
-  <h4>Estimates (assumptions)</h4>
-<pre class="calc"><span class="k">Uploads </span> 1M videos per day × 300 MB          = <b>300 TB per day</b> of originals
-<span class="k">Views   </span> 1B views per day × 100 MB            = <b>100 PB per day</b>
-<span class="k">Egress  </span> 100 PB ÷ 86,400 s                    ≈ <b>1.2 TB/s</b>, about 9 Tbps
-<span class="k">Verdict </span> bandwidth dwarfs everything, so the CDN is the core of the design</pre>
-  <h4>API</h4>
-<pre class="code">POST /v1/uploads                    <span class="c">→ { uploadId, chunkUrls[] }</span>
-PUT  {chunkUrl}                     <span class="c">8 MB chunk, resumable</span>
-POST /v1/uploads/{id}/complete
-GET  /v1/videos/{id}/master.m3u8    <span class="c">→ list of renditions</span></pre>
-
-  <h3>Deep dive: the transcoding pipeline</h3>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="vdag-svg" role="img" aria-label="Transcoding graph: the original is split into segments, each encoded into several renditions in parallel, then packaged for HLS and DASH and published to the CDN origin"></svg></div>
-    <figcaption><b>Encoding fans out.</b> Every segment and every rendition is an independent task, so a two hour film finishes in minutes on many machines. Thumbnails, captions and content checks run as side branches of the same graph.</figcaption>
-  </figure>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Rendition</th><th class="num">Typical bitrate, H.264</th><th>Used for</th></tr></thead>
-    <tbody>
-      <tr><td>240p</td><td class="num">≈ 0.4 Mbps</td><td>Weak mobile networks</td></tr>
-      <tr><td>480p</td><td class="num">≈ 1.2 Mbps</td><td>Phones on cellular</td></tr>
-      <tr><td>720p</td><td class="num">≈ 2.5 Mbps</td><td>Laptops, good mobile</td></tr>
-      <tr><td>1080p</td><td class="num">≈ 5 Mbps</td><td>Desktop, TV</td></tr>
-      <tr><td>2160p (4K)</td><td class="num">≈ 15 Mbps</td><td>Large TVs on fast broadband</td></tr>
-    </tbody>
-  </table></div>
-  <p class="sim-note">Bitrates vary a lot with content and encoder; treat these as orders of magnitude.</p>
-  <h3>Deep dive: adaptive bitrate streaming</h3>
-  <p>Each rendition is cut into segments of a few seconds and listed in a manifest (HLS or DASH). The player downloads segments one at a time, measures throughput and how much video is buffered, and picks the quality of the next segment accordingly. That is why video drops to a blurrier picture instead of freezing when the train enters a tunnel.</p>
-  <h3>Deep dive: spending to save</h3>
-  <p>Newer codecs such as VP9 and AV1 need noticeably less bandwidth for the same quality but cost far more to encode. Spend that compute on popular videos, where every saved byte is multiplied by millions of views; keep the long tail on cheaper encodes. Push popular videos to edge caches ahead of demand; Netflix goes further and places its own cache servers inside internet providers’ networks.</p>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you count billions of views?</summary><p>Players send events to a stream; a job aggregates them per video per minute and updates counters in batches. Show an approximate count live and reconcile the exact one later, deduplicating by session.</p></details>
-    <details class="qa"><summary>What changes for live streaming?</summary><p>There is no time for a big transcoding graph. Ingest over RTMP or SRT, transcode a few renditions in real time, and use segments of one or two seconds (low latency HLS). The CDN still does the fan-out.</p></details>
-    <details class="qa"><summary>How do you resume where the viewer stopped?</summary><p>The player reports its position every few seconds to a per user key value store, read on the next play.</p></details>
-    <details class="qa"><summary>How do you detect copyrighted uploads?</summary><p>Fingerprint the audio and video during processing and compare against a reference database, then block, monetize or track according to the owner’s policy.</p></details>
-  </div>
-</section>
-
-<!-- V.11 File sync: its own page now, lab/system-design/file-sync/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-sync" hidden>Done ✓</span></div>
-    <h2><a href="system-design/file-sync/index.html">File sync</a></h2>
-    <p class="sub">Content hashed blocks, deduplication, and a commit protocol that turns two edits at once into a conflicted copy.</p>
-  </header>
-  <p><a class="go" href="system-design/file-sync/index.html">Design Dropbox: file sync, blocks and deduplication →</a></p>
-</section>
-
-<!-- V.12 Collaborative editor -->
-<section class="sheet" id="c-docs">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.12</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Collaborative editor</h2>
-    <p class="sub">Several people type into the same paragraph at once, and everyone must end up with exactly the same text. That convergence guarantee is the whole problem; the rest is routing every editor of a document to the same place.</p>
-  </header>
-  <div class="vplayer" data-v="docs"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design Google Docs: several users edit one document at the same time and see each other’s changes and cursors live.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Real time co-editing of rich text.</li><li>Collaborators’ cursors and selections.</li><li>Comments and version history.</li><li>Offline edits merge on reconnect.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Remote edits appear within about 100 ms in the same region.</li><li>All copies converge to the same text.</li><li>No acknowledged keystroke is lost.</li></ul></div>
-  </div>
-  <h4>Estimates (assumptions)</h4>
-<pre class="calc"><span class="k">Peak load </span> 1M open documents × 2 editors × 1 op/s ≈ <b>2M operations/s</b>
-<span class="k">Servers   </span> ≈ 10,000 active documents per server    ≈ <b>100+ collaboration servers</b>
-<span class="k">Op log    </span> ≈ 50B ops per day × 100 B                ≈ <b>5 TB per day</b> before compaction</pre>
-  <div class="cols">
-    <div><h4>Data model</h4>
-<pre class="code">documents   doc_id, title, owner,
-            snapshot_version
-snapshots   doc_id, version, content
-operations  doc_id, version, author,
-            op, created_at
-            <span class="c">append only, version + 1 each</span></pre></div>
-    <div><h4>An operation on the wire</h4>
-<pre class="code">{ "doc": "d_71", "baseVersion": 4182,
-  "op": { "insert": "X", "at": 1 },
-  "clientOpId": "c9-0012" }
-<span class="c">→ { "ack": "c9-0012", "version": 4183 }</span></pre></div>
-  </div>
-
-  <h3>Deep dive: OT or CRDT</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th></th><th>Operational transformation (OT)</th><th>CRDT</th></tr></thead>
-    <tbody>
-      <tr><td><b>How it converges</b></td><td>A server orders operations and transforms each against concurrent ones it already applied</td><td>Every character gets a unique ID; merges are commutative, so any order gives the same result</td></tr>
-      <tr><td><b>Server</b></td><td>Required, one authority per document</td><td>Optional; peers can sync directly</td></tr>
-      <tr><td><b>Offline editing</b></td><td>Possible, but long divergence is hard</td><td>Natural fit</td></tr>
-      <tr><td><b>Overhead</b></td><td>Small operations</td><td>More metadata: IDs per character, deletion markers</td></tr>
-      <tr><td><b>Examples</b></td><td>Google Docs</td><td>Yjs, Automerge, many local-first apps</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: one document, one server</h3>
-  <p>Transformation needs a single ordering point, so every editor of a document must reach the same collaboration server. Route by <code>doc_id</code> with consistent hashing and a lookup service. That server holds the document in memory, assigns each operation the next version, appends it to the log, and broadcasts it. A client sends each operation with the version it was based on; if the server has moved on, it transforms the operation before applying it.</p>
-  <p>Cursors and selections are presence data: broadcast a few times per second, never persisted.</p>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>The server for a document crashes.</summary><p>Another server claims the <code>doc_id</code>, loads the latest snapshot plus the operations after it, and clients reconnect. Each client resends unacknowledged operations with their base version and client operation ID, and the server transforms them and drops any it already applied.</p></details>
-    <details class="qa"><summary>How does version history work?</summary><p>Replay operations from the nearest snapshot to reach any version. For the history panel, group operations into sessions by author and time.</p></details>
-    <details class="qa"><summary>Why not just lock the paragraph being edited?</summary><p>It is simpler but feels broken: people expect to type anywhere. OT and CRDTs give lock-free editing.</p></details>
-    <details class="qa"><summary>What about very large documents?</summary><p>Split them into blocks or pages, load lazily, and scope operations to blocks so a change in chapter 9 never touches chapter 1.</p></details>
-  </div>
-</section>
-<!-- V.5 KV store -->
-<section class="sheet" id="c-kv">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.13</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Distributed key value store</h2>
-    <p class="sub">The advanced classic, modeled on Amazon’s Dynamo paper. Every technique from Part IV shows up here, combined, and the interviewer will ask what each one costs.</p>
-  </header>
-  <div class="vplayer" data-v="kv"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design a key value store like Dynamo or Cassandra: <code>put(key, value)</code> and <code>get(key)</code> across hundreds of nodes, always writable.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li><code>put</code> and <code>get</code> for values under 10 KB.</li><li>Tunable consistency per request.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Petabytes of data, horizontal scaling, no downtime to add nodes.</li><li>High availability: writes succeed even during failures.</li><li>Low latency at the 99th percentile.</li></ul></div>
-  </div>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Problem</th><th>Technique</th><th>What it gives you</th></tr></thead>
-    <tbody>
-      <tr><td>Data larger than one machine</td><td><b>Consistent hashing</b> with virtual nodes</td><td>Even spread; adding a node moves only its share</td></tr>
-      <tr><td>Node loss</td><td><b>Replicate</b> to the next N distinct nodes clockwise</td><td>Copies on separate machines, racks and zones</td></tr>
-      <tr><td>Freshness against latency</td><td><b>Quorums</b> N, R, W</td><td>Choose per request</td></tr>
-      <tr><td>Concurrent writes to one key</td><td><b>Vector clocks</b> or last write wins</td><td>Detect conflicts, then resolve them</td></tr>
-      <tr><td>Temporary failure</td><td><b>Sloppy quorum</b> and <b>hinted handoff</b></td><td>Writes succeed while a replica is down</td></tr>
-      <tr><td>Permanent failure, drift</td><td><b>Anti-entropy</b> with Merkle trees</td><td>Replicas resync, moving only what differs</td></tr>
-      <tr><td>Knowing who is alive</td><td><b>Gossip</b> protocol</td><td>No central monitor; news spreads in O(log N) rounds</td></tr>
-      <tr><td>Fast writes</td><td><b>LSM tree</b>: commit log, memtable, SSTables</td><td>Sequential disk writes only</td></tr>
-    </tbody>
-  </table></div>
-  <p>Partitioning and replication use exactly the ring from <a href="#hashing">IV.3</a>: pick a key there to see its three replicas.</p>
-
-  <div class="plate">
-    <h4>Simulator: quorum reads and writes</h4>
-    <div class="controls">
-      <span class="inline-field">Presets</span>
-      <button class="btn sm" type="button" data-q="3,2,2">Balanced (3, 2, 2)</button>
-      <button class="btn sm" type="button" data-q="3,3,1">Fast reads (3, 3, 1)</button>
-      <button class="btn sm" type="button" data-q="3,1,3">Fast writes (3, 1, 3)</button>
-      <button class="btn sm" type="button" data-q="3,1,1">Eventual (3, 1, 1)</button>
-    </div>
-    <div class="est-inputs" style="margin-bottom:12px">
-      <label class="field" for="q-n"><span class="row">N, replicas <output id="q-n-o">3</output></span><input type="range" id="q-n" min="1" max="7" step="1" value="3"></label>
-      <label class="field" for="q-w"><span class="row">W, write acks needed <output id="q-w-o">2</output></span><input type="range" id="q-w" min="1" max="3" step="1" value="2"></label>
-      <label class="field" for="q-r"><span class="row">R, replicas read <output id="q-r-o">2</output></span><input type="range" id="q-r" min="1" max="3" step="1" value="2"></label>
-    </div>
-    <div class="plate-scroll"><svg class="dg" id="quorum-svg" role="img" aria-label="Replicas that acknowledged the latest write and the replicas a read contacts in the worst case"></svg></div>
-    <dl class="readout" style="margin-top:12px">
-      <div><dt>Consistency</dt><dd id="q-verdict"></dd></div>
-      <div><dt>Writes survive</dt><dd id="q-wf"></dd></div>
-      <div><dt>Reads survive</dt><dd id="q-rf"></dd></div>
-    </dl>
-    <p class="sim-note" id="qr-note"></p>
-  </div>
-
-  <h3>Deep dive: conflicts and vector clocks</h3>
-  <p>With W below N, two clients can update the same key on different replicas at once. A vector clock is a list of <code>[server, counter]</code> pairs attached to each version. If one version’s counters are all greater or equal, it descends from the other and wins. If neither dominates, the writes were concurrent and the system keeps both for the client to merge.</p>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="vc-svg" role="img" aria-label="Vector clock history: D1 and D2 written by Sx, then concurrent D3 by Sy and D4 by Sz, merged into D5"></svg></div>
-    <figcaption><b>D3 and D4 conflict.</b> Each has a counter the other lacks (Sy versus Sz), so neither descends from the other. The next reader receives both, merges them (for a shopping cart, the union of items) and writes D5, which dominates both. Last write wins would have silently dropped one.</figcaption>
-  </figure>
-
-  <h3>Deep dive: failures</h3>
-  <div class="cols">
-    <div>
-      <h4>Detecting them</h4>
-      <p>Every node keeps a membership list with heartbeat counters and gossips it to a few random peers each second. If a node’s counter stops rising for a while, peers mark it down. News reaches every node in about log N rounds, with no single monitor to fail.</p>
-    </div>
-    <div>
-      <h4>Surviving them</h4>
-      <p><b>Hinted handoff:</b> if a replica is down, the write goes to the next healthy node with a note naming the real owner, and is handed back when it returns. <b>Merkle trees</b> let two replicas compare hashes of key ranges and sync only the branches that differ.</p>
-    </div>
-  </div>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="lsm-svg" role="img" aria-label="LSM storage engine: writes append to a commit log and a memtable, which flushes to SSTables; reads check the memtable, bloom filters and then SSTables"></svg></div>
-    <figcaption><b>Why writes are fast.</b> A write is one sequential append to the commit log plus an in memory insert; the memtable is flushed to an immutable sorted file when full. Reads check the memtable first, then use bloom filters to skip SSTables that cannot contain the key. Background compaction merges SSTables.</figcaption>
-  </figure>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>Why not just use last write wins?</summary><p>It is simple but silently discards one of two concurrent writes, and clock skew between servers makes the choice arbitrary. Fine for caches and full overwrites; wrong for carts or counters where both updates should survive.</p></details>
-    <details class="qa"><summary>How does a read find the latest version?</summary><p>The coordinator reads R replicas and returns the newest version, or all concurrent ones. Replicas that returned stale data are fixed in the background (read repair).</p></details>
-    <details class="qa"><summary>How do you add a node with no downtime?</summary><p>The new node takes its virtual positions on the ring, streams the key ranges it now owns from their current owners, then starts serving. Only neighboring ranges move.</p></details>
-    <details class="qa"><summary>How do you place replicas across data centers?</summary><p>Walk the ring but skip nodes in a rack or zone that already holds a copy, so N replicas land in N failure domains. Cassandra calls this a network topology strategy.</p></details>
-  </div>
-</section>
-
-<!-- V.6 Payments -->
-<section class="sheet" id="c-pay">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Payment system</h2>
-    <p class="sub">Low throughput, zero tolerance. Here the hard part is not scale but correctness across unreliable networks: never charge twice, never lose money, and prove it with a ledger.</p>
-  </header>
-  <div class="vplayer" data-v="pay"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the payment backend for a marketplace: customers pay, sellers get paid out, and the books always balance.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Pay-in: charge the customer through a payment service provider (PSP) such as Stripe or Adyen.</li><li>Pay-out to sellers, refunds.</li><li>Reconciliation with the PSP.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Correctness first: no double charges, no lost payments.</li><li>Auditable history of every movement of money.</li><li>Card data never stored by us (PCI DSS scope).</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Payments </span> 1M per day ÷ 86,400 s     ≈ <b>12 per second</b>
-<span class="k">Peak     </span> Black Friday, 10×         ≈ <b>120 per second</b>
-<span class="k">Verdict  </span> one database handles this; spend the design effort on correctness</pre>
-
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="pay-svg" role="img" aria-label="Payment architecture: payment service, payment executor, PSP, card networks, webhook back to the payment service, wallet and ledger, and a nightly reconciliation job"></svg></div>
-    <figcaption><b>Money moves in the PSP; we move records.</b> The payment service records the order before calling out, the PSP confirms by webhook, and only then do the wallet and ledger change. Reconciliation compares the PSP’s settlement file with the ledger every night.</figcaption>
-  </figure>
-  <h4>The flow</h4>
-  <ol class="plain">
-    <li>Checkout sends a payment request with an idempotency key, for example the order ID. The payment service stores the order as <code>NOT_STARTED</code>.</li>
-    <li>The executor calls the PSP. Card details never touch our servers: the PSP’s hosted page or SDK turns them into a token.</li>
-    <li>The PSP answers, or calls our webhook later, and the order moves to <code>SUCCESS</code> or <code>FAILED</code>.</li>
-    <li>On success, the wallet balance and ledger entries are written in one transaction, or through the outbox pattern if they live in different services.</li>
-    <li>Nightly, reconciliation matches the PSP settlement file line by line against the ledger and flags every mismatch.</li>
-  </ol>
-
-  <div class="plate">
-    <h4>Simulator: a timeout, a retry, and the idempotency key</h4>
-    <div class="controls">
-      <label class="check" for="pay-key"><input type="checkbox" id="pay-key" checked>Client sends an Idempotency-Key header</label>
-      <button class="btn primary" type="button" id="pay-run">Run: pay €50, lose the response, retry</button>
-    </div>
-    <ul class="log" id="pay-log" aria-live="polite"></ul>
-    <div class="cols" style="margin-top:12px">
-      <div><h4>Charges at the PSP</h4><dl class="readout"><div><dt>Charges</dt><dd id="pay-n">0</dd></div><div><dt>Buyer charged</dt><dd id="pay-amt">€0</dd></div></dl></div>
-      <div><h4>Idempotency table</h4><div class="tbl-wrap" style="margin:0"><table><thead><tr><th>Key</th><th>Stored result</th></tr></thead><tbody id="pay-keys"><tr><td colspan="2" class="warn" style="color:var(--ink-3)">Empty</td></tr></tbody></table></div></div>
-    </div>
-    <p class="sim-note">A timeout does not mean the charge failed. The server may have finished the work and only the response was lost. Retrying is necessary (at least once), and the idempotency key makes the retry harmless (at most once). Together they give the exactly once effect.</p>
-  </div>
-
-  <h3>Deep dive: the double entry ledger</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Entry</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
-    <tbody>
-      <tr><td class="num" style="text-align:left">1</td><td>Buyer, card via PSP</td><td class="num">€50.00</td><td class="num"></td></tr>
-      <tr><td class="num" style="text-align:left">2</td><td>Seller payable</td><td class="num"></td><td class="num">€45.00</td></tr>
-      <tr><td class="num" style="text-align:left">3</td><td>Platform fee revenue</td><td class="num"></td><td class="num">€5.00</td></tr>
-      <tr><td></td><td><b>Total</b></td><td class="num"><b>€50.00</b></td><td class="num"><b>€50.00</b></td></tr>
-    </tbody>
-  </table></div>
-  <p>Every transaction debits and credits the same total, so the sum of all entries is always zero. Entries are append only: a refund is a new pair of entries, never an edit. If the books ever fail to balance, you can trace exactly which transaction broke them.</p>
-  <h3>Deep dive: retries and distributed steps</h3>
-  <ul class="plain">
-    <li><b>Retry with exponential backoff and jitter</b>: about 1, 2, 4, 8 seconds, each randomized so thousands of clients do not retry in lockstep. Then stop and alert.</li>
-    <li><b>Check before retrying an unknown outcome</b>: query the PSP for the payment’s status using the same key.</li>
-    <li><b>Outbox pattern</b>: write the state change and the event to publish in the same database transaction; a relay publishes the event afterwards. No “saved but never announced” gaps.</li>
-    <li><b>Saga</b> for multi-step flows: each step has a compensating action (a refund undoes a charge) instead of a distributed lock.</li>
-    <li><b>Store money as integers</b> in minor units (cents) with a currency code. Floating point cannot represent 0.10 exactly.</li>
-  </ul>
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>The PSP is down. What do customers see?</summary><p>Route to a secondary PSP where contracts allow, protected by a circuit breaker so failing calls stop quickly. If none is available, fail fast with a clear error; never leave a payment in an unknown state without a follow up job to resolve it.</p></details>
-    <details class="qa"><summary>How are sellers paid out?</summary><p>A daily batch sends pay-outs through the PSP or a bank, with the same idempotency keys and ledger entries. Funds are held for a period so refunds and chargebacks can be covered.</p></details>
-    <details class="qa"><summary>What does reconciliation do with a mismatch?</summary><p>Classify it. Known patterns (a delayed webhook) are fixed automatically; unknown ones go to a finance queue for manual review. The point is that no discrepancy goes unnoticed for more than a day.</p></details>
-    <details class="qa"><summary>What is a chargeback, and how does the ledger handle it?</summary><p>The customer disputes the charge with their bank, which pulls the money back. The ledger records reversing entries against the seller’s balance, which may go negative until the next pay-out settles it.</p></details>
-  </div>
-</section>
 
 <!-- ================= PART V ================= -->
 <div class="part-head" id="part-5">

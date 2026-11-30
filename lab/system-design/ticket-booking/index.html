@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Design Ticketmaster: Seat Holds and Contention</title>
+<meta name="description" content="How to design Ticketmaster: one conditional update per seat, holds that expire, and a waiting room for on-sales of 2M fans.">
+<meta name="author" content="Arman Ajabkhani">
+<meta property="og:title" content="Design Ticketmaster: Seat Holds and Contention">
+<meta property="og:description" content="How to design Ticketmaster: one conditional update per seat, holds that expire, and a waiting room for on-sales of 2M fans.">
+<meta property="og:url" content="https://armantik.com/lab/system-design/ticket-booking/">
+<link rel="canonical" href="https://armantik.com/lab/system-design/ticket-booking/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="armantik.com">
+<meta property="article:modified_time" content="2026-11-30">
+<meta property="og:image" content="https://armantik.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arman Ajabkhani, Senior Backend Engineer: Java and Go, AI engineering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://armantik.com/assets/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "@id": "https://armantik.com/lab/system-design/ticket-booking/#guide", "name": "Design Ticketmaster: Seat Holds and Contention", "headline": "Design a Ticket Booking System Like Ticketmaster", "description": "How to design Ticketmaster: one conditional update per seat, holds that expire, and a waiting room for on-sales of 2M fans.", "url": "https://armantik.com/lab/system-design/ticket-booking/", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "dateModified": "2026-11-30", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Case study", "educationalLevel": "Advanced", "about": ["System design", "System design interview", "Ticket booking", "Contention"], "teaches": ["Preventing double booking with a conditional update", "Holds with an expiry", "A virtual waiting room for spikes", "Serving a seat map from cache"], "isPartOf": {"@id": "https://armantik.com/lab/system-design-casebook.html#guide"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "armantik.com", "item": "https://armantik.com/"}, {"@type": "ListItem", "position": 2, "name": "Learning Lab", "item": "https://armantik.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "System Design Casebook", "item": "https://armantik.com/lab/system-design-casebook.html"}, {"@type": "ListItem", "position": 4, "name": "Ticket booking", "item": "https://armantik.com/lab/system-design/ticket-booking/"}]}]}</script>
+<link rel="icon" href="../../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../../assets/fonts/casebook.css">
+<link rel="stylesheet" href="../../../assets/whiteboard.css">
+<link rel="stylesheet" href="../casebook.css">
+<link rel="stylesheet" href="../../../assets/help-foot.css">
+</head>
+<body>
+<nav class="aa-labbar aa-pad" aria-label="armantik.com"><a class="aa-home" href="../../../index.html"><svg data-logo="logo" viewBox="0 0 475.9 100" width="76" height="16" role="img" aria-label="Arman Ajabkhani" style="--logo-tick:var(--aa-accent)"><path fill="currentColor" d="M0 98.6 24.9 0H46.6L71.6 98.6H54.3L48.9 74.7H22.7L17.3 98.6ZM25.8 60.9H45.8L39.9 34.5Q38.4 27.8 37.3 22.5Q36.2 17.2 35.8 14.7Q35.4 17.2 34.4 22.5Q33.4 27.8 31.8 34.3ZM89.1 98.6V24.3H105V38.5H109.2L104.2 47.2Q104.2 35.1 109.6 29.1Q115 23 125.5 23Q137.6 23 144.5 30.4Q151.4 37.8 151.4 50.9V56.4H133.6V52.2Q133.6 45 129.9 41.1Q126.2 37.2 119.7 37.2Q113.1 37.2 109.5 41.1Q105.9 45 105.9 52.2V98.6ZM164.5 98.6V24.3H178.2V34.3H181.1L178.8 36.8Q178.8 30.5 182.3 26.8Q185.8 23 191.4 23Q197.3 23 200.6 27.8Q203.9 32.7 203.9 40.9L200.9 34.3H205.5L203.8 36.8Q203.8 30.5 207.3 26.8Q210.8 23 216.6 23Q223.5 23 227.6 28.1Q231.6 33.2 231.6 42V98.6H216.8V42.7Q216.8 39.1 215.1 37Q213.5 34.9 210.4 34.9Q207.4 34.9 205.7 36.9Q204.1 38.9 204.1 42.7V98.6H191.9V42.7Q191.9 38.9 190.3 36.9Q188.6 34.9 185.5 34.9Q182.4 34.9 180.9 36.9Q179.3 38.9 179.3 42.7V98.6ZM270.8 100Q259.3 100 252.7 93.9Q246.1 87.8 246.1 77.6Q246.1 66.6 253.4 60.7Q260.7 54.7 274.1 54.7H292.6V48.4Q292.6 43 289.1 39.9Q285.5 36.9 279.5 36.9Q273.9 36.9 270.3 39.3Q266.6 41.8 265.9 45.9H249.5Q250.7 35.4 258.9 29.2Q267.2 23 280 23Q293.6 23 301.6 29.8Q309.5 36.6 309.5 48.2V98.6H293.1V85.7H290.4L293.1 82Q293.1 90.3 287 95.1Q280.9 100 270.8 100ZM276.4 87.3Q283.5 87.3 288 83.6Q292.6 80 292.6 74.2V65.1H274.3Q269.2 65.1 266.1 68.1Q263 71.1 263 75.9Q263 81.2 266.6 84.3Q270.1 87.3 276.4 87.3ZM330 98.6V24.3H346.5V38.5H351.1L346.5 42.4Q346.5 33.2 351.8 28.1Q357.2 23 366.5 23Q377.4 23 384 30.3Q390.5 37.6 390.5 49.9V98.6H373.6V51.6Q373.6 44.9 370.1 41.2Q366.6 37.6 360.3 37.6Q354.1 37.6 350.5 41.4Q346.9 45.1 346.9 52.2V98.6Z"/><path style="fill:var(--logo-tick,#0F5C55)" d="M426.0 49.3 436.3 89.7 458.9 0.0 475.9 0.0 451.0 98.6 438.5 98.6 434.0 98.6 421.5 98.6 409.0 49.3Z"/></svg></a><span class="aa-right"><a class="aa-crumb" href="../../system-design-casebook.html">Lab / System design / Casebook</a><a href="../../index.html">← All Lab guides</a><button type="button" data-theme-toggle aria-label="Switch theme">Theme</button></span></nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-ink"/></marker>
+    <marker id="ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-hot"/></marker>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-blue"/></marker>
+  </defs>
+</svg>
+
+<div class="shell case">
+<main>
+<section class="sheet case-sheet" id="c-ticket">
+  <header class="case-head">
+    <div class="sheet-meta"><span class="code-tag">Case study V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h1>Design a Ticket Booking System Like Ticketmaster</h1>
+    <p class="sub">Thousands of people want the same few seats in the same second. The design is about contention: exactly one buyer gets each seat, holds expire cleanly, and the on-sale spike never takes the site down.</p>
+    <p class="byline">By <a href="../../../index.html">Arman Ajabkhani</a>, Senior Backend Engineer · Updated <time datetime="2026-11-30">30 Nov 2026</time></p>
+  </header>
+
+  <section class="answer" aria-labelledby="answer-h">
+    <h2 id="answer-h">The short answer</h2>
+    <p><b>Requirements.</b> Browse events and a seat map, hold seats for a few minutes during checkout, pay and get tickets, and never sell a seat twice; seat state is strongly consistent, on-sale spikes of millions of fans are survived, access is fair and bots stay out, and browsing may be a few seconds stale.</p>
+    <dl class="facts">
+      <div><dt>Normal day</dt><dd>12 per second<small>1M tickets a day</small></dd></div>
+      <div><dt>Big on-sale</dt><dd>40 fans per seat<small>2M fans for 50,000 seats</small></dd></div>
+      <div><dt>Seat map reads</dt><dd>400,000 per second<small>2M fans refreshing every 5 s</small></dd></div>
+    </dl>
+    <p><b>The design.</b> One conditional update decides who gets a seat: it sets the seat to held only if it is free or its hold has expired, so exactly one buyer changes the row and everyone else changes none. A hold lasts 10 minutes while the fan pays; then the booking marks the seat sold. For an on-sale, a virtual waiting room admits fans at the rate the booking service can serve, the seat map comes from a cache refreshed every second or two with changes pushed, and a hot event’s seats are split by section.</p>
+  </section>
+
+  <div class="vplayer" data-v="ticket"></div>
+  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design Ticketmaster: users find an event, choose seats and buy tickets.</p></div>
+  <h2>Requirements and estimates</h2>
+  <div class="cols">
+    <div><h3 class="lbl">Functional requirements</h3><ul class="plain"><li>Browse events and see a seat map with availability.</li><li>Hold seats for a few minutes during checkout.</li><li>Pay and receive tickets.</li><li>No seat is ever sold twice.</li></ul></div>
+    <div><h3 class="lbl">Non-functional requirements</h3><ul class="plain"><li>Strong consistency for seat state.</li><li>Survive on-sale spikes of millions of users.</li><li>Fair access; bots kept out.</li><li>Browsing may be a few seconds stale.</li></ul></div>
+  </div>
+  <h3 class="lbl">Estimates</h3>
+<pre class="calc"><span class="k">Normal day </span> 1M tickets per day                  ≈ <b>12 per second</b>
+<span class="k">Big on-sale</span> 2M fans for 50,000 seats            = <b>40 fans per seat</b>
+<span class="k">Seat map   </span> 2M fans refreshing every 5 s         = <b>400,000 reads/s</b>, so cache and push</pre>
+  <h2>Data model and the hold</h2>
+  <div class="cols">
+    <div><h3 class="lbl">Data model</h3>
+<pre class="code">events    event_id, venue_id, on_sale_at
+seats     event_id, seat_id, section, price,
+          status FREE | HELD | SOLD,
+          held_by, hold_expires_at, version
+bookings  booking_id, user_id, event_id,
+          seat_ids, payment_id, status</pre></div>
+    <div><h3 class="lbl">The one statement that matters</h3>
+<pre class="code">UPDATE seats
+SET status = 'HELD', held_by = :user,
+    hold_expires_at = now() + interval '10 min'
+WHERE event_id = :event AND seat_id = :seat
+  AND (status = 'FREE' OR
+      (status = 'HELD' AND hold_expires_at &lt; now()));
+<span class="c">/* 1 row changed: you hold it.
+   0 rows: someone else does. */</span></pre></div>
+  </div>
+
+
+  <h2 id="whiteboard">Whiteboard</h2>
+  <p>What you sketch in the first five minutes: two fans and one seat, then the line in front of the on-sale.</p>
+  <div class="wb-grid">
+    <article class="wb" aria-labelledby="wb-ticket-race">
+      <h3 id="wb-ticket-race">1. Two fans, one seat</h3>
+      <p><b>Say:</b> the database decides, in one statement, who holds the seat.</p>
+      <!-- wb:ticket-race --><svg class="wb-draw" viewBox="0 0 480 300" role="img" aria-label="Two fans, one seat. Fan 1 and fan 2 both try to hold seat A12 in the same second with the same conditional update, which only changes the seat if it is free. Fan 1’s update changes 1 row, so fan 1 holds A12; fan 2’s changes 0 rows, so the seat is taken. A seat goes from FREE to HELD for 10 minutes and to SOLD when paid; a hold that expires makes it free again."><path class="sg" stroke-width="2.4" d="M9.8 28.2 C31.8 27.6, 50 27.3, 100.3 28.1 M9.7 29.5 C33 29.2, 56.4 29.5, 101.3 29.2 M103.6 30.4 C103.2 40.8, 103.4 50.2, 103.5 71.8 M101.5 29.1 C101.2 40.3, 101.7 49.9, 102.3 69.7 M101.4 72.1 C82.7 67.9, 61 70.1, 8.2 70.2 M102.2 69.3 C75.5 68.8, 48.1 69.5, 9.1 70.2 M10 69.6 C9.3 56.9, 11.4 40.9, 9.4 31.5 M11.1 69.1 C10.4 59.6, 10.2 48.2, 10.6 29.1"/><text class="tg" font-size="15" text-anchor="middle" x="56" y="55.3">fan 1</text><path class="sr" stroke-width="2.4" d="M8.5 121.4 C29.3 121.9, 51.6 118.5, 101.6 120.7 M10 120.9 C36.5 119.6, 61.5 119.3, 101.8 121.1 M103 120.7 C102.5 130.7, 103.4 142, 102.9 158.7 M102.9 119.3 C103.2 133.2, 102.6 144.3, 101.6 158.9 M100.4 159.6 C80.2 159.8, 58.4 161.5, 8 162 M102.3 160.2 C76.5 161.4, 52.3 161.9, 9 159.2 M11.4 161.5 C8.6 151.9, 8.8 142.4, 7.9 118 M10.2 159.1 C10.9 149.3, 9 141.2, 10 119.1"/><text class="tr" font-size="15" text-anchor="middle" x="56" y="145.3">fan 2</text><text class="tm" font-size="12" text-anchor="middle" x="56" y="22">same second</text><path class="sg" stroke-width="1.8" d="M105.7 50.3 C121 59.3, 138.5 64.8, 176.9 82.9 M104.4 50.1 C125.8 60.2, 146.4 71.6, 176.2 84.8"/><path class="sg" stroke-width="1.8" d="M176.2 83.6 C172.7 84.2, 171 83.9, 164.9 85.4 M176.4 83.6 C172.7 83.9, 169.9 84.3, 166.4 84.9"/><path class="sg" stroke-width="1.8" d="M175.6 83 C174.6 81.7, 173.7 80, 169.7 75.8 M175.5 84.3 C173.6 81, 171.8 78.2, 169.6 76.1"/><path class="sr" stroke-width="1.8" d="M101.9 141.3 C122 129.9, 138.8 123.7, 176.5 104 M103.4 139.9 C130.8 126.8, 157.1 115.9, 175.4 106"/><path class="sr" stroke-width="1.8" d="M176.5 106.1 C174.1 108.7, 173 109.6, 171 114.4 M175.9 105.5 C173.9 108.5, 171.4 112.1, 170 113.9"/><path class="sr" stroke-width="1.8" d="M175.9 105.5 C174.2 106.2, 172 105.8, 165.4 104.9 M176.1 106.2 C173.7 106.5, 172.4 105.4, 166.2 105.1"/><path class="sk" stroke-width="2.2" d="M209.5 61.5 C217.7 60.8, 231.5 60.7, 241.9 60.8 C252.3 60.9, 263.3 61.1, 271.9 61.9 C280.4 62.6, 289.4 64.1, 293.4 65.5 C297.5 66.9, 298 69.1, 296.3 70.4 C294.5 71.7, 289.9 72.3, 283 73.3 C276 74.3, 265.1 76.3, 254.8 76.5 C244.5 76.7, 231 75.1, 221.2 74.7 C211.4 74.2, 202 74.8, 195.7 73.7 C189.5 72.6, 184.8 69.4, 183.8 68 C182.7 66.6, 184.5 66.4, 189.5 65.3 C194.5 64.2, 209.1 62.2, 214 61.4 C218.8 60.5, 218.2 60, 218.8 60.1 M260.2 60 C269.7 60.3, 280.7 62.7, 286.8 64.1 C292.9 65.6, 296 67, 296.6 68.5 C297.2 69.9, 295.6 71.8, 290.5 72.9 C285.4 74, 275.4 74.4, 266.1 75 C256.8 75.6, 244.9 76.4, 234.7 76.4 C224.6 76.5, 213.4 76, 205 75.2 C196.6 74.3, 187.6 73, 184.3 71.5 C180.9 70, 182.3 67.6, 184.9 66.2 C187.5 64.8, 192.6 64.1, 200.2 63.2 C207.7 62.2, 220 61.1, 230.1 60.5 C240.3 59.9, 255.8 59.6, 261.1 59.6 C266.5 59.6, 262.2 60.1, 262.1 60.6"/><path class="sk" stroke-width="2.2" d="M181.7 69.1 C180.2 79.1, 179.7 93.1, 181.4 121.7 M180.9 69 C179.9 82, 178.4 94.4, 179.1 120.9 M180 122 C219.7 134, 258.5 133.7, 298.6 124 M180.8 121.3 C219.8 131.7, 258.8 130.4, 301.6 121.9 M299.5 122.6 C298.2 112.1, 299 99.4, 299.6 67.6 M299.1 122.8 C299.1 109.2, 298.6 95.1, 300.8 67.6"/><text class="tk" font-size="15" text-anchor="middle" x="240" y="106.3">seat A12</text><text class="tm" font-size="12" text-anchor="middle" x="240" y="158">UPDATE ... WHERE status = FREE</text><text class="tg" font-size="15" text-anchor="middle" font-weight="700" x="392" y="40">1 row changed</text><text class="tg" font-size="14" text-anchor="middle" x="392" y="62">fan 1 holds A12</text><text class="tr" font-size="15" text-anchor="middle" font-weight="700" x="392" y="120">0 rows changed</text><text class="tr" font-size="14" text-anchor="middle" x="392" y="142">seat taken</text><path class="sg" stroke-width="1.6" d="M302.4 84 C310.2 74.6, 315.8 70.5, 328.3 50 M301.1 84.2 C309.4 76, 317.3 67.9, 329.5 52.8"/><path class="sg" stroke-width="1.6" d="M329.6 51.4 C329.3 55, 328.3 57.1, 327.7 62.1 M329.8 51.7 C329 54.9, 328.4 57.8, 327.8 62"/><path class="sg" stroke-width="1.6" d="M329 53 C328.6 53, 325.8 54.3, 321.1 54.9 M329.9 52.4 C327.4 53, 324.3 53.8, 320.8 55.6"/><path class="sr" stroke-width="1.6" d="M303 104.9 C307.3 108.9, 316.4 116.7, 327.9 129.5 M302.3 104 C311.6 111.9, 320.1 120.8, 330.9 128"/><path class="sr" stroke-width="1.6" d="M329.9 127.9 C328.1 126.9, 325 126, 319.8 125.8 M330.3 127.6 C326.3 127.1, 323.3 126.5, 319.8 125.8"/><path class="sr" stroke-width="1.6" d="M329.3 127.3 C328.3 124.9, 328.7 123, 326.7 117.6 M330.5 128.3 C328.2 124.1, 327.1 120.4, 326.3 118.4"/><path class="sm" stroke-width="1.2" d="M15.2 185.3 C115.5 185.2, 218.6 183.7, 467.3 186.4 M13.5 183.8 C194.4 185, 374.6 186.7, 466.1 185.5"/><text class="tk" font-size="15" text-anchor="start" font-weight="700" x="30" y="212">FREE</text><path class="sk" stroke-width="1.6" d="M78.4 207.8 C91 207.9, 99.6 206.3, 126.8 205.8 M77.6 206 C88.9 208.6, 99.7 207, 128.5 205.9"/><path class="sk" stroke-width="1.6" d="M127.6 206.8 C125.6 207.9, 124.4 208.8, 119.3 212.5 M128 207.2 C125.5 208.7, 124.2 209.8, 119.7 212.2"/><path class="sk" stroke-width="1.6" d="M127 206.3 C126.6 205.2, 123 204.5, 120 202 M128.2 206.8 C126.1 206.1, 123.3 204.5, 118.9 202.5"/><text class="to" font-size="15" text-anchor="start" font-weight="700" x="136" y="212">HELD</text><path class="sk" stroke-width="1.6" d="M187 208.8 C195.7 208.5, 208 206.2, 234.4 204.9 M186.8 207.9 C200.4 207.8, 215.4 206.5, 235.7 207.3"/><path class="sk" stroke-width="1.6" d="M235.9 207.3 C234.2 208.7, 232.6 209.2, 227.1 212.1 M235.5 207.1 C233.2 208.7, 230.7 210.3, 227.3 211.8"/><path class="sk" stroke-width="1.6" d="M235.3 206.7 C235.1 206, 231.2 204.9, 227.8 201.6 M235.7 206.7 C232.7 205.5, 229.8 203.8, 227.6 202.1"/><text class="tg" font-size="15" text-anchor="start" font-weight="700" x="244" y="212">SOLD</text><text class="to" font-size="13" text-anchor="middle" x="158" y="236">hold: 10 min</text><path class="sm" stroke-width="1.4" d="M150 226 C118.4 207.7, 83 205.6, 50.3 227 M149.3 225.9 C118.9 207.2, 84.5 205.5, 52.7 223.7"/><path class="sm" stroke-width="1.4" d="M52.2 226.8 C53.8 223.3, 54.9 222.6, 56.6 217.1 M52.1 225.9 C53.7 222.7, 55.2 219.8, 56.7 216.9"/><path class="sm" stroke-width="1.4" d="M51.6 226.2 C53.7 226.7, 55.8 226.3, 62.3 224.4 M52.3 225.5 C55.6 225.5, 60 225.3, 61.9 225"/><text class="tm" font-size="13" text-anchor="middle" x="100" y="272">expired: free again</text><text class="tg" font-size="13" text-anchor="middle" x="264" y="236">when paid</text></svg><!-- /wb:ticket-race -->
+      <ol class="wb-steps">
+        <li>Both fans click A12 in the same second, and both send the same conditional update.</li>
+        <li>Only one update finds the seat free and changes 1 row: that fan holds it for 10 minutes.</li>
+        <li>The other changes 0 rows and is told the seat is taken.</li>
+      </ol>
+      <p class="wb-catch"><b>Next question:</b> the hold expires while the fan is paying. Extend it once when payment starts; if it was lost anyway and the charge went through, refund it automatically.</p>
+    </article>
+    <article class="wb" aria-labelledby="wb-ticket-room">
+      <h3 id="wb-ticket-room">2. The line in front of the on-sale</h3>
+      <p><b>Say:</b> 2M fans for 50,000 seats is 40 per seat; let them in at the rate you can serve.</p>
+      <!-- wb:ticket-room --><svg class="wb-draw" viewBox="0 0 480 300" role="img" aria-label="The line in front of the on-sale. 2M fans want 50,000 seats, 40 per seat. They join a virtual waiting room and get a place in line, and are admitted in batches with a signed token at the rate booking can serve; booking only accepts a valid token. The seat map, 400,000 reads a second, comes from a cache with changes pushed. One hot event cannot be sharded by event, so its seats are split by section."><text class="tk" font-size="16" text-anchor="middle" font-weight="700" x="110" y="22">2M fans</text><circle class="db" cx="19.3" cy="40.4" r="4"/><circle class="db" cx="33.7" cy="40" r="4"/><circle class="db" cx="47.7" cy="40.3" r="4"/><circle class="db" cx="62.5" cy="39.4" r="4"/><circle class="db" cx="76" cy="40.3" r="4"/><circle class="db" cx="89.2" cy="40.5" r="4"/><circle class="db" cx="104.8" cy="39.5" r="4"/><circle class="db" cx="117.4" cy="39.9" r="4"/><circle class="db" cx="132.3" cy="39.8" r="4"/><circle class="db" cx="146.1" cy="40.4" r="4"/><circle class="db" cx="159.2" cy="40.2" r="4"/><circle class="db" cx="174.1" cy="39.6" r="4"/><circle class="db" cx="188.2" cy="39.5" r="4"/><circle class="db" cx="20.8" cy="54.6" r="4"/><circle class="db" cx="34.5" cy="54.7" r="4"/><circle class="db" cx="48.1" cy="54.2" r="4"/><circle class="db" cx="61.2" cy="53.4" r="4"/><circle class="db" cx="76.7" cy="54.7" r="4"/><circle class="db" cx="90.4" cy="54.4" r="4"/><circle class="db" cx="104.3" cy="53.3" r="4"/><circle class="db" cx="117.5" cy="54.8" r="4"/><circle class="db" cx="131.3" cy="54.7" r="4"/><circle class="db" cx="146.2" cy="54.7" r="4"/><circle class="db" cx="159.6" cy="54.3" r="4"/><circle class="db" cx="173.9" cy="53.4" r="4"/><circle class="db" cx="187.6" cy="54" r="4"/><text class="tr" font-size="14" text-anchor="middle" x="110" y="86">40 per seat</text><path class="sk" stroke-width="1.8" d="M108.5 97.4 C108.8 103.3, 110.4 105.3, 109.6 120.7 M110 96.9 C111.2 102.6, 110.6 108.9, 109.8 121.1"/><path class="sk" stroke-width="1.8" d="M110.8 120.1 C109 118.5, 108.7 115.4, 105.7 110.7 M110.2 120 C108.8 117.2, 106.8 115.2, 105.3 111.6"/><path class="sk" stroke-width="1.8" d="M110.2 119.6 C110.1 118.1, 111.8 115.6, 113.7 112 M110.4 119.6 C111.3 117, 113.3 114.5, 115.1 111.5"/><path class="so" stroke-width="2.4" d="M29.2 122 C65.7 123.9, 102.5 124.1, 189.2 123.8 M29 124.7 C83.9 122.2, 139 122.2, 188.9 124.3 M189.5 125.5 C191.7 140.7, 190.5 155.6, 188.9 168 M190.8 124 C190.9 137.6, 191.5 153.7, 189.8 169 M189.6 171.1 C146.2 171.3, 101.2 171.2, 31.9 168.5 M190.5 170.8 C126.5 170.5, 61.9 170.1, 31 170.4 M31.2 168.4 C31 155, 29.9 142.5, 32 124.6 M29.8 169.1 C29 154.7, 28.8 140.2, 30.3 123"/><text class="to" font-size="16" text-anchor="middle" x="110" y="152.6">waiting room</text><text class="tm" font-size="13" text-anchor="middle" x="110" y="192">a place in line</text><path class="sg" stroke-width="2" d="M191.9 148.3 C211.8 144.5, 228.5 146, 266.5 145 M193.4 146.9 C220.9 146.1, 247.1 147.6, 265.4 147"/><path class="sg" stroke-width="2" d="M266.5 147.1 C263.5 149, 261.7 149.1, 258.1 152.1 M265.9 146.5 C262.7 148.3, 259.2 150.6, 257.2 151.7"/><path class="sg" stroke-width="2" d="M265.9 146.5 C264.5 146.3, 262.5 144.9, 256.6 141.6 M266.1 147.2 C263.9 146.6, 262.9 144.6, 257.4 141.9"/><text class="tg" font-size="13" text-anchor="middle" font-weight="700" x="230" y="136">token</text><text class="tm" font-size="12" text-anchor="middle" x="230" y="168">in batches</text><path class="sk" stroke-width="2.4" d="M268.5 121.8 C295.3 123.3, 322.1 123.9, 390.1 125.5 M270.6 123.6 C298.3 124.3, 324.5 123.9, 390.8 123.2 M391.9 122.2 C392.3 135.8, 389.7 145.2, 390.6 168.6 M389.9 124.9 C389.4 141.6, 390.1 160.6, 389.4 170.6 M389.9 170.2 C349.9 170.4, 309.7 167.9, 271.1 171.1 M390.7 170.2 C353.6 170.1, 318.2 170.7, 270.7 170.6 M268 171.5 C271.7 159.5, 271.7 148.2, 270.3 123.7 M270.8 169.1 C270.8 151.5, 270.6 133.4, 270 123"/><text class="tk" font-size="16" text-anchor="middle" x="330" y="152.6">booking</text><text class="tg" font-size="13" text-anchor="middle" x="330" y="192">valid token only</text><path class="sk" stroke-width="2.2" d="M447.7 120.7 C453.5 121.1, 461.1 122.2, 464.5 123.4 C467.9 124.6, 468.8 126, 468 127.9 C467.3 129.8, 463.9 133.3, 459.8 134.7 C455.6 136.1, 449.1 136.6, 443.1 136.4 C437.1 136.2, 428.9 134.7, 423.7 133.4 C418.5 132.2, 413.4 130.6, 411.7 129 C409.9 127.4, 410.1 125.2, 413 123.8 C416 122.4, 422.3 121.1, 429.2 120.5 C436.1 119.9, 449.5 119.9, 454.5 120.2 C459.5 120.5, 459.6 122.2, 459.2 122.5 M438.5 118.5 C444.2 118.7, 451.6 122.1, 456.7 123.4 C461.8 124.6, 467.7 124.7, 469.2 126 C470.7 127.3, 468.5 129.5, 465.6 131 C462.8 132.6, 457.6 134.5, 451.9 135.3 C446.3 136, 437.8 136, 431.7 135.3 C425.6 134.7, 418.2 132.8, 415.1 131.3 C412 129.8, 412.4 127.9, 413.2 126.5 C413.9 125.1, 415.4 124.1, 419.7 123.1 C424 122.2, 435.9 121.3, 439 120.7 C442.1 120.1, 437.9 119.9, 438.2 119.8"/><path class="sk" stroke-width="2.2" d="M410.4 128 C412.1 135.1, 411.4 147.1, 408.3 166 M409.1 128.2 C409.8 139.1, 410.1 150.5, 409.5 168.8 M410 168 C428 179.5, 448.8 178.7, 469 166.8 M409.9 167 C431.2 179.4, 452.1 177.4, 472 167.1 M469.8 169.1 C471.5 154.6, 468.7 141.5, 468 127.6 M470.1 168.9 C470.5 152.4, 470.2 135.5, 469.4 128.9"/><text class="tk" font-size="12" text-anchor="middle" x="440" y="158.2">seats</text><path class="sk" stroke-width="1.6" d="M391.3 146.1 C395.2 148.2, 398 148.2, 407.7 147.5 M391.6 146.5 C396 147, 400.6 146.9, 408 147.5"/><path class="sk" stroke-width="1.6" d="M407 148 C406.7 148.3, 404.1 150, 399.7 151.2 M407.9 147.4 C405.6 148.5, 402.6 149.6, 399.4 151.9"/><path class="sk" stroke-width="1.6" d="M408.5 147.5 C405.4 145.8, 404.8 145.9, 398.2 142.9 M408.1 147 C405.1 145.2, 401.8 144, 399.7 142.2"/><text class="tk" font-size="15" text-anchor="middle" font-weight="700" x="330" y="40">seat map</text><text class="tm" font-size="13" text-anchor="middle" x="330" y="62">from a cache, changes pushed</text><text class="tr" font-size="13" text-anchor="middle" x="330" y="82">400,000 reads a second</text><text class="tg" font-size="15" text-anchor="middle" font-weight="700" x="240" y="236">admit at the rate booking can serve</text><text class="tk" font-size="14" text-anchor="middle" x="240" y="262">50,000 seats, one hot event:</text><text class="tk" font-size="14" text-anchor="middle" x="240" y="282">split its seats by section</text></svg><!-- /wb:ticket-room -->
+      <ol class="wb-steps">
+        <li>Fans join a virtual waiting room and get a place in line.</li>
+        <li>They are admitted in batches with a signed token, at the rate booking can serve.</li>
+        <li>Booking only accepts requests with a valid token.</li>
+      </ol>
+      <p class="wb-catch"><b>Next question:</b> how do you stop bots? Verified fan presales, limits per account and per card, and a challenge at the door of the waiting room.</p>
+    </article>
+  </div>
+
+  <h2>Preventing double booking</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Approach</th><th>How</th><th>Tradeoff</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pessimistic lock</b></td><td><code>SELECT … FOR UPDATE</code> inside a transaction</td><td>Simple; contenders queue on the row lock</td></tr>
+      <tr><td><b>Optimistic lock</b></td><td>Read <code>version</code>, then <code>UPDATE … WHERE version = :v</code></td><td>No locks; under heavy contention most attempts fail and retry</td></tr>
+      <tr><td><b>Conditional update</b> <span class="tag g">Common pick</span></td><td>One <code>UPDATE</code> with the status check in <code>WHERE</code></td><td>Atomic, one round trip, no retry loop</td></tr>
+      <tr><td><b>Redis hold with expiry</b></td><td><code>SET seat:A12 user NX PX 600000</code></td><td>Fast holds off the database; the database must still enforce the final sale</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Surviving the on-sale</h2>
+  <ul class="plain">
+    <li><b>Virtual waiting room.</b> Fans get a place in line and a signed admission token; the booking service only accepts requests with a valid token and admits at the rate it can serve.</li>
+    <li><b>Seat map from cache, changes pushed.</b> Serve the map from a cache refreshed every second or two and push seat changes over server-sent events. The hold step is authoritative, so a slightly stale map is harmless.</li>
+    <li><b>Split the hot event.</b> One event cannot be sharded by event ID; partition its seats by section instead.</li>
+  </ul>
+
+  <div class="probe">
+    <h2>What the interviewer probes next</h2>
+    <details class="qa"><summary>The hold expires while the fan is paying. Now what?</summary><p>Confirmation re-checks the hold. Extend it once when payment starts; if it was lost anyway and the charge succeeded, refund automatically and tell the fan clearly.</p></details>
+    <details class="qa"><summary>Why not keep seat state in application memory?</summary><p>There are many application servers and their memory is not shared. One authority, the database or a single Redis key per seat, must arbitrate.</p></details>
+    <details class="qa"><summary>How do you stop bots from buying everything?</summary><p>Verified fan presales, per account and per card limits, a challenge at waiting room entry, and device fingerprinting.</p></details>
+    <details class="qa"><summary>How does this change for hotels or flights?</summary><p>Same core: conditional updates on inventory counts, holds with expiry and idempotent confirmation. Airlines also deliberately overbook, which is a business rule layered on top.</p></details>
+  </div>
+
+  <h2>Building blocks used here</h2>
+  <ul class="blocks-list">
+      <li><a href="../../system-design-casebook.html#cap"><span class="code">IV.4</span><b>CAP and consistency</b><span class="why">strongly consistent seat state</span></a></li>
+      <li><a href="../../system-design-casebook.html#dbperf"><span class="code">IV.16</span><b>Database performance</b><span class="why">one conditional update per seat</span></a></li>
+      <li><a href="../../system-design-casebook.html#ratelimit"><span class="code">IV.6</span><b>Rate limiting</b><span class="why">admitting fans at the rate booking can serve</span></a></li>
+  </ul>
+  <nav class="case-nav" aria-label="More case studies">
+      <a class="prev" href="../nearby-places/index.html"><span class="dir">← Previous case study</span><span class="t">V.7 · Nearby places</span></a>
+      <a class="next" href="../ride-sharing/index.html"><span class="dir">Next case study →</span><span class="t">V.9 · Ride sharing</span></a>
+  </nav>
+  <p class="case-last">Want to run this as a mock interview? See <a href="../../../help/interview-prep/index.html">interview prep</a>.</p>
+</section>
+</main>
+
+<nav class="rail" aria-label="Case studies">
+  <div class="rail-inner">
+    <a class="rail-hub" href="../../system-design-casebook.html"><b>System Design Casebook</b><span>Foundations, method and building blocks, with all 14 case studies</span></a>
+    <div class="rail-top"><span class="eyebrow">Case studies</span><span class="prog"><span id="prog-n">0</span> of <span id="prog-total">14</span> done</span></div>
+    <div class="prog-track" aria-hidden="true"><span id="prog-bar"></span></div>
+    <ol class="toc">
+      <li><a href="../url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
+      <li><a href="../news-feed/index.html" data-sheet="c-feed"><span class="code">V.2</span>News feed<span class="tick">✓</span></a></li>
+      <li><a href="../chat-system/index.html" data-sheet="c-chat"><span class="code">V.3</span>Chat system<span class="tick">✓</span></a></li>
+      <li><a href="../notifications/index.html" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
+      <li><a href="../autocomplete/index.html" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
+      <li><a href="../web-crawler/index.html" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
+      <li><a href="../nearby-places/index.html" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
+      <li><a href="index.html" data-sheet="c-ticket" aria-current="page"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
+      <li><a href="../ride-sharing/index.html" data-sheet="c-ride"><span class="code">V.9</span>Ride sharing<span class="tick">✓</span></a></li>
+      <li><a href="../video-streaming/index.html" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
+      <li><a href="../file-sync/index.html" data-sheet="c-sync"><span class="code">V.11</span>File sync<span class="tick">✓</span></a></li>
+      <li><a href="../collaborative-editor/index.html" data-sheet="c-docs"><span class="code">V.12</span>Collaborative editor<span class="tick">✓</span></a></li>
+      <li><a href="../key-value-store/index.html" data-sheet="c-kv"><span class="code">V.13</span>Key value store<span class="tick">✓</span></a></li>
+      <li><a href="../payment-system/index.html" data-sheet="c-pay"><span class="code">V.14</span>Payment system<span class="tick">✓</span></a></li>
+    </ol>
+  </div>
+</nav>
+</div>
+
+<aside class="aa-helpfoot aa-pad" id="help-foot" aria-labelledby="help-foot-h">
+  <div class="aa-hf-main">
+    <p class="aa-hf-label">/help</p>
+    <h2 class="aa-hf-h" id="help-foot-h">How can I help?</h2>
+    <ul class="aa-hf-list">
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Hard to understand?</b> Tell me which part, and I'll explain it another way.</span></li>
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Interview soon?</b> We can practice it together before the real one.</span></li>
+    </ul>
+  </div>
+  <div class="aa-hf-side">
+    <p class="aa-hf-write">Write to me</p>
+    <div class="aa-hf-contact">
+      <span class="email-img" role="img" aria-label="Email address (use Copy email or Email me)"></span>
+      <a class="ico-link" data-link="ask" href="https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform" target="_blank" rel="noopener" aria-label="Ask me: a short form"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M22.9 28.8 C30.0 28.5, 37.3 20.4, 41.3 13.1 M27.0 32.5 C30.6 26.1, 33.8 22.6, 42.0 13.5 M27.6 34.5 C30.2 31.3, 36.4 26.0, 41.5 17.9 M29.4 32.8 C31.3 30.8, 35.5 24.2, 40.9 19.9 M27.8 35.6 C32.1 34.5, 31.2 33.9, 38.3 28.3 M29.0 37.2 C32.0 32.6, 35.4 31.3, 39.0 26.2 M32.0 37.4 C32.8 36.2, 34.6 35.4, 36.6 33.2 M32.3 38.3 C32.7 36.8, 33.6 35.4, 36.9 32.8 M33.2 41.1 C34.1 40.7, 34.3 39.8, 34.8 39.4 M33.4 41.1 C33.7 40.7, 34.1 40.2, 34.9 39.6" stroke-width="1.7"/><path d="M1.5 21.6 C11.0 19.5, 18.1 17.1, 42.6 5.6 M4.4 21.6 C16.5 15.9, 30.3 11.0, 44.2 7.0 M43.9 7.1 C39.5 20.9, 36.4 30.1, 31.9 41.4 M44.5 5.7 C40.0 15.5, 39.4 25.9, 34.7 41.4 M35.7 42.7 C31.5 38.4, 24.8 31.5, 24.8 28.1 M34.5 42.8 C31.1 37.7, 27.4 34.9, 24.6 30.5 M26.1 28.6 C19.6 30.2, 15.5 26.9, 4.2 21.0 M24.3 30.8 C19.6 26.9, 13.2 24.9, 3.3 22.7" stroke-width="2.9"/><path d="M45.1 4.3 C40.8 10.0, 35.5 17.1, 24.1 27.5 M44.8 7.2 C37.9 15.5, 30.7 23.8, 24.8 30.7" stroke-width="2.9"/><path d="M23.8 31.0 C22.6 31.0, 23.9 34.8, 22.8 40.3 M23.4 30.2 C23.2 34.3, 22.2 37.6, 21.4 40.2 M21.5 40.7 C25.0 38.1, 26.2 35.9, 28.5 35.9 M21.5 40.1 C23.1 38.7, 24.3 37.5, 27.7 35.1" stroke-width="2.9"/><path d="M3.2 34.3 C5.7 34.0, 6.4 33.2, 11.2 29.3 M3.7 33.7 C6.9 32.8, 10.8 30.4, 11.7 30.0" stroke-width="2.9"/><path d="M8.9 41.7 C10.7 41.5, 11.2 41.1, 15.8 37.7 M7.8 42.5 C10.3 41.2, 11.4 40.2, 15.9 36.9" stroke-width="2.9"/></svg><span class="ico-cap">ask me</span></a>
+      <button class="copy-ico" type="button" data-copy-email aria-label="Copy email"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.5 8.4 C16.3 8.7, 17.0 5.7, 19.4 5.0 M15.6 9.3 C17.2 7.7, 18.5 5.5, 19.2 4.5 M15.7 14.4 C17.4 13.8, 19.2 11.0, 22.8 3.8 M14.4 13.5 C18.5 11.4, 20.8 7.3, 23.0 5.7 M14.3 21.0 C15.9 16.3, 21.5 11.6, 28.6 6.8 M14.9 19.6 C19.5 12.2, 24.3 6.8, 25.9 4.6 M14.3 22.8 C20.3 15.0, 27.3 8.1, 32.1 5.2 M14.1 22.8 C19.8 16.9, 27.9 11.4, 29.9 5.1 M12.2 29.5 C24.8 20.8, 30.1 9.4, 33.3 2.2 M15.1 26.6 C22.3 20.4, 30.6 10.7, 34.9 5.2 M16.0 34.3 C21.6 25.1, 31.9 17.2, 40.6 3.9 M15.8 32.7 C19.3 25.9, 26.8 17.7, 40.3 5.5 M16.2 37.3 C25.4 27.9, 25.8 24.6, 42.9 9.4 M17.7 35.9 C21.6 29.6, 28.1 21.1, 41.8 6.8 M19.1 33.2 C23.3 27.1, 30.3 20.8, 43.3 8.9 M20.8 34.5 C24.9 27.9, 31.0 23.6, 42.2 9.9 M26.8 32.3 C33.8 26.1, 39.9 19.0, 42.7 13.1 M24.8 35.5 C28.6 29.4, 32.7 25.1, 40.4 17.4 M27.1 35.9 C30.7 29.8, 33.4 28.6, 44.3 20.6 M29.3 34.5 C34.2 31.1, 37.6 25.0, 40.9 20.0 M30.8 36.7 C34.8 31.6, 35.1 32.4, 41.6 25.7 M32.7 35.9 C34.7 31.8, 39.3 27.3, 40.7 24.9 M35.3 34.6 C37.1 33.2, 40.4 32.1, 41.9 28.5 M35.8 35.4 C36.8 34.0, 38.9 33.1, 41.4 28.9 M40.4 35.2 C40.5 34.9, 40.9 34.8, 41.1 34.5 M40.4 35.2 C40.7 34.9, 41.0 34.6, 41.1 34.5" stroke-width="1.7"/><path d="M14.0 7.4 C19.9 4.6, 24.7 6.8, 42.0 3.1 M14.0 5.5 C24.7 5.1, 33.3 3.9, 41.4 6.2 M43.1 6.1 C40.8 17.8, 42.8 28.8, 42.3 37.2 M41.9 4.2 C41.5 16.2, 40.1 28.1, 41.2 35.5 M41.3 33.0 C30.6 34.6, 25.4 34.0, 16.2 33.4 M40.0 34.9 C31.7 35.6, 22.3 35.4, 14.6 35.6 M13.9 36.7 C15.5 23.8, 16.9 13.1, 15.7 6.6 M15.9 35.7 C13.9 25.7, 15.2 16.7, 15.8 5.0" stroke-width="2.9"/><path d="M14.3 13.3 C14.3 12.7, 12.9 13.8, 8.3 13.3 M14.8 12.9 C12.6 13.0, 10.7 13.2, 9.3 13.3 M9 13 C9.2 14.6, 8.4 12.7, 4.8 16.6 M9.0 14.5 C6.5 11.2, 7.9 14.3, 7.7 15.6 M7.6 14.8 C6.5 21.7, 6.2 31.9, 9.0 41.7 M7.8 16.1 C7.3 22.4, 7.2 29.2, 6.1 40.8 M7 41 C9.1 40.7, 6.9 40.7, 7.1 44.9 M6.0 39.9 C4.8 42.6, 6.7 42.6, 8.3 42.7 M7.9 40.6 C15.8 43.2, 22.9 42.9, 32.4 41.8 M9.1 43.0 C15.3 43.1, 24.0 42.0, 32.2 43.6 M31 43 C34.4 45.3, 32.7 44.2, 32.1 41.2 M29.9 40.7 C32.0 44.6, 34.1 44.0, 32.1 40.3 M32.9 41.5 C32.7 39.4, 32.2 37.3, 33.2 35.3 M33.2 40.7 C32.9 39.1, 32.9 37.1, 32.6 35.0" stroke-width="2.9"/></svg><span class="copy-cap">copy email</span></button>
+      <a class="ico-link" data-email-link href="#help-foot" aria-label="Email me"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M9.6 14.7 C10.0 14.2, 10.4 13.9, 11.0 13.1 M9.5 14.8 C9.7 14.5, 10.2 13.9, 10.6 13.3 M12.3 16.3 C12.3 15.2, 14.2 14.3, 14.4 12.4 M11.9 16.6 C12.9 15.1, 14.2 14.6, 14.7 13.0 M13.9 18.0 C15.6 17.3, 18.3 15.5, 18.8 13.0 M13.5 19.0 C15.0 16.6, 17.0 14.8, 19.0 13.2 M17.2 18.9 C18.8 18.4, 21.4 13.9, 21.8 14.4 M16.9 20.0 C19.4 18.0, 21.7 14.8, 23.2 13.4 M20.9 22.7 C22.3 20.4, 24.6 17.1, 28.6 13.4 M18.7 21.1 C20.3 20.5, 23.4 17.4, 27.3 12.8 M21.9 24.1 C22.1 19.7, 25.8 15.6, 29.8 11.7 M20.8 24.4 C23.8 20.9, 27.9 16.3, 30.7 12.6 M22.5 24.8 C27.6 21.1, 29.4 17.5, 35.7 12.6 M24.4 24.6 C25.7 23.7, 27.6 20.4, 34.6 12.8 M31.9 20.9 C34.5 17.8, 35.5 16.6, 40.1 13.3 M32.1 20.5 C33.8 17.8, 35.6 16.5, 39.2 12.3" stroke-width="1.7"/><path d="M3.5 12.5 C11.2 9.1, 21.9 9.3, 42.8 12.5 M5.9 10.7 C14.9 10.7, 22.3 10.9, 40.8 9.8 M43.7 11.4 C41.0 18.7, 41.8 23.0, 39.5 37.9 M41.1 11.1 C40.9 20.5, 42.7 31.9, 42.9 38.2 M40.2 39.0 C33.4 36.6, 23.3 35.3, 7.0 39.0 M43.2 38.1 C33.2 36.6, 22.0 36.0, 6.7 37.5 M6.4 35.1 C6.4 28.2, 4.0 19.2, 3.7 12.7 M7.1 38.0 C6.4 25.9, 5.3 15.7, 6.3 10.7" stroke-width="2.9"/><path d="M8.1 13.2 C10.3 17.1, 11.9 16.3, 26.3 25.5 M7.3 11.8 C11.1 15.3, 16.3 20.7, 23.4 27.0 M25.1 26.7 C26.4 23.4, 32.4 19.7, 42.7 15.3 M24.7 26.3 C29.0 22.4, 31.4 19.3, 41.2 13.4" stroke-width="2.9"/><path d="M6.7 35.0 C11.6 34.0, 12.1 29.6, 18.0 25.2 M7.7 36.3 C9.4 31.2, 13.1 28.7, 18.9 23.6" stroke-width="2.9"/><path d="M39.4 33.9 C38.1 33.1, 38.0 30.0, 29.3 23.4 M42.0 35.5 C37.8 32.9, 33.9 27.3, 29.4 23.3" stroke-width="2.9"/></svg><span class="ico-cap">email me</span></a>
+      <a class="ico-link" data-link="linkedin" href="https://www.linkedin.com/in/arman-ajabkhani/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="txt-mark" aria-hidden="true"><b>[</b>in<b>]</b></span><span class="ico-cap">linkedin</span></a>
+      <a class="ico-link" data-link="medium" href="https://armantik.medium.com/" target="_blank" rel="noopener" aria-label="Medium"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M15.6 13.6 C17.1 12.4, 16.9 12.2, 18.2 9.3 M15.2 14.7 C16.2 12.6, 17.6 11.5, 19.0 9.6 M16.5 17.7 C18.6 15.7, 22.0 14.0, 22.4 8.3 M16.4 16.6 C18.7 15.3, 21.1 12.9, 22.9 9.6 M20.2 17.9 C22.0 15.2, 22.5 14.9, 27.4 11.5 M19.8 18.3 C22.8 14.9, 24.8 12.9, 26.6 10.4 M24.2 17.6 C25.2 16.6, 27.2 15.1, 28.2 13.3 M24.9 17.7 C25.1 16.3, 26.1 15.2, 28.3 13.0" stroke-width="1.7"/><path d="M11.8 3.4 C16.3 5.0, 18.1 6.3, 29.7 5.5 M9.7 5.0 C15.6 4.8, 18.6 4.8, 29.8 3.8 M28.3 5.7 C31.8 5.2, 33.3 8.9, 39.9 14.0 M29.7 4.5 C33.5 7.6, 37.0 10.9, 40.2 14.8 M42.4 13.8 C41.6 21.4, 39.4 28.1, 40.2 44.6 M40.9 14.3 C40.2 21.2, 41.4 27.4, 40.5 44.8 M38.5 46.2 C30.1 43.1, 15.8 45.1, 8.1 41.9 M38.9 44.8 C30.3 45.2, 22.2 43.9, 9.0 44.7 M8.6 44.6 C8.0 30.0, 11.4 16.8, 11.4 5.1 M10.7 43.7 C10.5 30.8, 9.7 16.5, 9.8 3.1" stroke-width="2.9"/><path d="M30.2 3.1 C29.7 6.0, 31.0 6.8, 30.6 13.8 M30.0 4.0 C30.2 6.6, 30.5 8.7, 30.2 13.7 M31.0 12.8 C31.5 15.1, 33.8 14.4, 39.5 14.7 M30.6 14.5 C31.9 14.0, 34.7 14.4, 39.8 14.2" stroke-width="2.9"/><path d="M15.1 25.6 C20.9 22.9, 22.0 22.1, 31.9 26.2 M16.5 23.2 C20.6 24.0, 25.5 22.8, 34.8 23.3" stroke-width="2.9"/><path d="M13.8 31.5 C18.3 29.2, 23.7 29.6, 33.3 31.4 M16.9 31.6 C20.3 31.0, 25.3 31.4, 33.0 30.0" stroke-width="2.9"/><path d="M16.7 37.5 C18.8 38.9, 22.2 37.1, 28.4 37.1 M15.3 37.9 C20.2 37.9, 23.5 37.8, 27.7 38.6" stroke-width="2.9"/></svg><span class="ico-cap">medium</span></a>
+    </div>
+    <p class="aa-hf-cta"><a data-show="help" href="../../../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../../../help/index.html">All the ways I help</a></p>
+  </div>
+</aside>
+
+<script src="../casebook.js"></script>
+<script src="../../../content.js"></script>
+<script src="../../../assets/site.js"></script>
+</body></html>

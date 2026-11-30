@@ -10,8 +10,17 @@ The guides are written by Arman in his own words. Each one works on its own page
 - [Design a URL Shortener](https://armantik.com/lab/system-design/url-shortener/): requirements, estimates, base62 codes and caching.
 - [Design a News Feed](https://armantik.com/lab/system-design/news-feed/): fan-out on write or on read, and the hybrid for celebrities.
 - [Design a Chat System](https://armantik.com/lab/system-design/chat-system/): WebSockets, Snowflake IDs and message order.
+- [Design a Notification System](https://armantik.com/lab/system-design/notifications/): one queue per channel, deduplication by event ID and retries.
+- [Design Search Autocomplete](https://armantik.com/lab/system-design/autocomplete/): a trie with the top 5 at every node, built offline.
+- [Design a Web Crawler](https://armantik.com/lab/system-design/web-crawler/): a URL frontier, politeness per host and a Bloom filter.
+- [Design Nearby Places Search](https://armantik.com/lab/system-design/nearby-places/): geohash cells and their eight neighbors.
+- [Design Ticketmaster](https://armantik.com/lab/system-design/ticket-booking/): seat holds, one conditional update and a waiting room.
 - [Design a Ride Sharing App](https://armantik.com/lab/system-design/ride-sharing/): driver locations, geohash or H3 indexes and matching.
+- [Design YouTube](https://armantik.com/lab/system-design/video-streaming/): parallel transcoding, adaptive bitrate and the CDN.
 - [Design Dropbox](https://armantik.com/lab/system-design/file-sync/): blocks named by hash, deduplication and conflict copies.
+- [Design Google Docs](https://armantik.com/lab/system-design/collaborative-editor/): OT or CRDTs and one server per document.
+- [Design a Key Value Store](https://armantik.com/lab/system-design/key-value-store/): consistent hashing, quorums and vector clocks.
+- [Design a Payment System](https://armantik.com/lab/system-design/payment-system/): idempotency keys, a double entry ledger and reconciliation.
 - [Rate Limiter Algorithms](https://armantik.com/lab/rate-limiter.html): fixed window, sliding log, sliding counter and token bucket side by side.
 - [AI Engineering Patterns](https://armantik.com/lab/ai-engineering-patterns.html): when to use prompting, RAG, workflows or agents, and what each costs.
 
