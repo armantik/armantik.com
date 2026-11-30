@@ -169,9 +169,10 @@ if (guides.length) {
     });
     if (new Set(counts.map((c) => c.n)).size > 1) r.error(page, `${g.title}: the number of solutions differs: ${counts.map((c) => `${c.where} says ${c.n}`).join("; ")}`);
 
-    /* the problem links at the top of the guide are the ones in content.js */
+    /* the problem links at the top of the guide are the ones in content.js. Only links to other sites count:
+       the "Related in the Lab" line at the end of a guide reuses the aa-prob style for links between guides. */
     const want = (g.problems || []).map((p) => p.href);
-    const have = $(".aa-prob a[href]").map((_, a) => $(a).attr("href")).get();
+    const have = $(".aa-prob a[href^='http']").map((_, a) => $(a).attr("href")).get();
     if (want.length || have.length) {
       const miss = want.filter((h) => !have.includes(h));
       const extra = have.filter((h) => !want.includes(h));
