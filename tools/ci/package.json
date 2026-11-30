@@ -13,11 +13,12 @@
     "html": "node html.mjs",
     "smoke": "node smoke.mjs",
     "casebook": "node check-casebook.mjs",
+    "seo": "node check-seo.mjs",
     "layout": "node layout.mjs",
     "links": "node check-links.mjs",
     "whiteboards": "node export-whiteboards.mjs",
     "cases": "node check-cases.mjs",
-    "all": "node check-site.mjs && node check-privacy.mjs && node check-facts.mjs && node check-guide.mjs && node check-bank.mjs && node spelling.mjs && node html.mjs && node smoke.mjs && node check-casebook.mjs && node check-cases.mjs && node layout.mjs"
+    "all": "node check-site.mjs && node check-seo.mjs && node check-privacy.mjs && node check-facts.mjs && node check-guide.mjs && node check-bank.mjs && node spelling.mjs && node html.mjs && node smoke.mjs && node check-casebook.mjs && node check-cases.mjs && node layout.mjs"
   },
   "devDependencies": {
     "cheerio": "1.2.0",

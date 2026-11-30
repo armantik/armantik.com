@@ -1,0 +1,51 @@
+# Arman Ajabkhani
+
+> Personal site of Arman Ajabkhani, a Senior Backend Engineer in Malmö, Sweden, with twenty years of backend work, mostly Java and Go. The site holds free interactive guides on system design, algorithms and Java, plus ways he can help: interview prep, mentoring, technical hiring, workshops and AI-assisted development.
+
+The guides are written by Arman in his own words. Each one works on its own page and needs no sign in. The Learning Lab list is at https://armantik.com/lab/.
+
+## System design
+
+- [System Design Casebook](https://armantik.com/lab/system-design-casebook.html): foundations, building blocks, simulators and case studies, from a URL shortener to a payment system.
+- [Design a URL Shortener](https://armantik.com/lab/system-design/url-shortener/): requirements, estimates, base62 codes and caching.
+- [Design a News Feed](https://armantik.com/lab/system-design/news-feed/): fan-out on write or on read, and the hybrid for celebrities.
+- [Design a Chat System](https://armantik.com/lab/system-design/chat-system/): WebSockets, Snowflake IDs and message order.
+- [Design a Notification System](https://armantik.com/lab/system-design/notifications/): one queue per channel, deduplication by event ID and retries.
+- [Design Search Autocomplete](https://armantik.com/lab/system-design/autocomplete/): a trie with the top 5 at every node, built offline.
+- [Design a Web Crawler](https://armantik.com/lab/system-design/web-crawler/): a URL frontier, politeness per host and a Bloom filter.
+- [Design Nearby Places Search](https://armantik.com/lab/system-design/nearby-places/): geohash cells and their eight neighbors.
+- [Design Ticketmaster](https://armantik.com/lab/system-design/ticket-booking/): seat holds, one conditional update and a waiting room.
+- [Design a Ride Sharing App](https://armantik.com/lab/system-design/ride-sharing/): driver locations, geohash or H3 indexes and matching.
+- [Design YouTube](https://armantik.com/lab/system-design/video-streaming/): parallel transcoding, adaptive bitrate and the CDN.
+- [Design Dropbox](https://armantik.com/lab/system-design/file-sync/): blocks named by hash, deduplication and conflict copies.
+- [Design Google Docs](https://armantik.com/lab/system-design/collaborative-editor/): OT or CRDTs and one server per document.
+- [Design a Key Value Store](https://armantik.com/lab/system-design/key-value-store/): consistent hashing, quorums and vector clocks.
+- [Design a Payment System](https://armantik.com/lab/system-design/payment-system/): idempotency keys, a double entry ledger and reconciliation.
+- [Rate Limiter Algorithms](https://armantik.com/lab/rate-limiter.html): fixed window, sliding log, sliding counter and token bucket side by side.
+- [AI Engineering Patterns](https://armantik.com/lab/ai-engineering-patterns.html): when to use prompting, RAG, workflows or agents, and what each costs.
+
+## Algorithms and data structures
+
+- [Basic Data Structures](https://armantik.com/lab/data-structures.html): ten structures drawn by hand with Big O costs and the Java class to use.
+- [Two Sum](https://armantik.com/lab/two-sum.html), [Merge Intervals](https://armantik.com/lab/merge-intervals.html), [Kth Largest Element](https://armantik.com/lab/kth-largest.html), [Number of Islands](https://armantik.com/lab/number-of-islands.html), [Word Search](https://armantik.com/lab/word-search.html), [BFS and DFS](https://armantik.com/lab/bfs-dfs.html): LeetCode problems solved several ways in Java, step by step.
+- [LRU and LFU Cache](https://armantik.com/lab/lru-lfu-cache.html), [Logger Rate Limiter](https://armantik.com/lab/logger-rate-limiter.html), [Hit Counter](https://armantik.com/lab/hit-counter.html): design problems in Java, visualized.
+
+## Java
+
+- [Java Collections Field Guide](https://armantik.com/lab/java-collections.html): the Big O cost of each operation and the pitfalls of each collection.
+- [Senior Java Backend Guide](https://armantik.com/lab/java-backend-guide.html): senior Java backend interview questions with answers.
+
+## How Arman helps
+
+- [How I help](https://armantik.com/help/): the five ways below, in one place.
+- [Interview prep](https://armantik.com/help/interview-prep/): mock system design and Java coding interviews for senior and staff backend roles.
+- [Mentoring](https://armantik.com/help/mentoring/): one to one mentoring for junior developers and people moving into backend.
+- [Technical hiring](https://armantik.com/help/technical-hiring/): an interview process for hiring backend engineers.
+- [Workshops](https://armantik.com/help/workshops/): hands on workshops for engineering teams on system design, modern Java and AI engineering.
+- [AI-assisted development](https://armantik.com/help/ai-assisted-development/): Claude Code setup and training for developers and teams.
+
+## Optional
+
+- [Writing](https://armantik.com/writing/): articles and posts on backend engineering, Java, Go and AI engineering.
+- [Privacy](https://armantik.com/privacy/): no cookies, no analytics or trackers.
+- [LinkedIn](https://www.linkedin.com/in/arman-ajabkhani/) and [Medium](https://armantik.medium.com/): Arman's profiles elsewhere.
