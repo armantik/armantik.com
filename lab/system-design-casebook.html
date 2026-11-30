@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
 <script>/* case studies that moved to their own page: old links such as #c-url forward there */
-(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-notify":"notifications","c-auto":"autocomplete","c-crawl":"web-crawler","c-ride":"ride-sharing","c-sync":"file-sync"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
+(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-notify":"notifications","c-auto":"autocomplete","c-crawl":"web-crawler","c-geo":"nearby-places","c-ticket":"ticket-booking","c-ride":"ride-sharing","c-video":"video-streaming","c-sync":"file-sync"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
 <link rel="stylesheet" href="../assets/fonts/casebook.css">
 <link rel="stylesheet" href="system-design/casebook.css">
 <link rel="stylesheet" href="../assets/whiteboard.css">
@@ -86,10 +86,10 @@
       <li><a href="system-design/notifications/index.html" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
       <li><a href="system-design/autocomplete/index.html" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
       <li><a href="system-design/web-crawler/index.html" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
-      <li><a href="#c-geo" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
-      <li><a href="#c-ticket" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
+      <li><a href="system-design/nearby-places/index.html" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
+      <li><a href="system-design/ticket-booking/index.html" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
       <li><a href="system-design/ride-sharing/index.html" data-sheet="c-ride"><span class="code">V.9</span>Ride sharing<span class="tick">✓</span></a></li>
-      <li><a href="#c-video" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
+      <li><a href="system-design/video-streaming/index.html" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
       <li><a href="system-design/file-sync/index.html" data-sheet="c-sync"><span class="code">V.11</span>File sync<span class="tick">✓</span></a></li>
       <li><a href="#c-docs" data-sheet="c-docs"><span class="code">V.12</span>Collaborative editor<span class="tick">✓</span></a></li>
       <li><a href="#c-kv" data-sheet="c-kv"><span class="code">V.13</span>Key value store<span class="tick">✓</span></a></li>
@@ -1751,13 +1751,13 @@
       </article>
       <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-geo">
         <div class="sheet-meta"><span class="code-tag">V.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-geo" hidden>Done ✓</span></div>
-        <h3 id="cc-c-geo"><a href="#c-geo">Nearby places</a></h3>
+        <h3 id="cc-c-geo"><a href="system-design/nearby-places/index.html">Nearby places</a></h3>
         <p class="cc-line">Databases index one dimension well and location has two: a geohash or a quadtree fixes that.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#cache"><span class="code">IV.2</span>Caching</a></p>
       </article>
       <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-ticket">
         <div class="sheet-meta"><span class="code-tag">V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ticket" hidden>Done ✓</span></div>
-        <h3 id="cc-c-ticket"><a href="#c-ticket">Ticket booking</a></h3>
+        <h3 id="cc-c-ticket"><a href="system-design/ticket-booking/index.html">Ticket booking</a></h3>
         <p class="cc-line">Thousands want the same seat in the same second, and exactly one buyer gets it.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a></p>
       </article>
@@ -1769,7 +1769,7 @@
       </article>
       <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-video">
         <div class="sheet-meta"><span class="code-tag">V.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-video" hidden>Done ✓</span></div>
-        <h3 id="cc-c-video"><a href="#c-video">Video streaming</a></h3>
+        <h3 id="cc-c-video"><a href="system-design/video-streaming/index.html">Video streaming</a></h3>
         <p class="cc-line">Spend compute once at upload to save bandwidth on every view.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
       </article>
@@ -1811,13 +1811,13 @@
       <tr data-l="Intermediate"><td><b>Notification system</b></td><td>Intermediate</td><td>Many channels, flaky providers</td><td>Per channel queues, dedupe, retries, dead letters</td><td><a href="system-design/notifications/index.html">V.4</a></td></tr>
       <tr data-l="Intermediate"><td><b>Search autocomplete</b></td><td>Intermediate</td><td>Prefix lookups in milliseconds</td><td>Trie with top K per node, offline rebuild</td><td><a href="system-design/autocomplete/index.html">V.5</a></td></tr>
       <tr data-l="Intermediate"><td><b>Web crawler</b></td><td>Intermediate</td><td>Politeness and dedupe at scale</td><td>URL frontier, Bloom filter, SimHash</td><td><a href="system-design/web-crawler/index.html">V.6</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Nearby places</b></td><td>Intermediate</td><td>Two dimensional search</td><td>Geohash, quadtree, nine cell query</td><td><a href="#c-geo">V.7</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Nearby places</b></td><td>Intermediate</td><td>Two dimensional search</td><td>Geohash, quadtree, nine cell query</td><td><a href="system-design/nearby-places/index.html">V.7</a></td></tr>
       <tr data-l="Intermediate"><td><b>Distributed cache</b></td><td>Intermediate</td><td>Hot keys and resizing</td><td>Consistent hashing, LRU, replication</td><td><a href="#cache">IV.2</a>, <a href="#hashing">IV.3</a></td></tr>
       <tr data-l="Intermediate"><td><b>Message queue</b></td><td>Intermediate</td><td>Durability with ordering</td><td>Partitioned log, offsets, consumer groups</td><td><a href="#queues">IV.5</a></td></tr>
       <tr data-l="Intermediate"><td><b>Leaderboard or top K</b></td><td>Intermediate</td><td>Ranking a changing set</td><td>Redis sorted sets; count-min sketch for streams</td><td><a href="#faq">VI.1</a></td></tr>
-      <tr data-l="Advanced"><td><b>Ticket or hotel booking</b></td><td>Advanced</td><td>Contention on scarce inventory</td><td>Conditional updates, holds with expiry, waiting room</td><td><a href="#c-ticket">V.8</a></td></tr>
+      <tr data-l="Advanced"><td><b>Ticket or hotel booking</b></td><td>Advanced</td><td>Contention on scarce inventory</td><td>Conditional updates, holds with expiry, waiting room</td><td><a href="system-design/ticket-booking/index.html">V.8</a></td></tr>
       <tr data-l="Advanced"><td><b>Ride sharing</b></td><td>Advanced</td><td>Location firehose plus exclusive matching</td><td>In memory geo index, compare and set</td><td><a href="system-design/ride-sharing/index.html">V.9</a></td></tr>
-      <tr data-l="Advanced"><td><b>Video streaming</b></td><td>Advanced</td><td>Bandwidth and transcoding</td><td>Segment DAG, adaptive bitrate, CDN</td><td><a href="#c-video">V.10</a></td></tr>
+      <tr data-l="Advanced"><td><b>Video streaming</b></td><td>Advanced</td><td>Bandwidth and transcoding</td><td>Segment DAG, adaptive bitrate, CDN</td><td><a href="system-design/video-streaming/index.html">V.10</a></td></tr>
       <tr data-l="Advanced"><td><b>File sync</b></td><td>Advanced</td><td>Send only what changed, never lose data</td><td>Content hashed blocks, versioned commits</td><td><a href="system-design/file-sync/index.html">V.11</a></td></tr>
       <tr data-l="Advanced"><td><b>Collaborative editor</b></td><td>Advanced</td><td>Concurrent edits must converge</td><td>OT or CRDT, one server per document</td><td><a href="#c-docs">V.12</a></td></tr>
       <tr data-l="Advanced"><td><b>Key value store</b></td><td>Advanced</td><td>Partitioning with high availability</td><td>Consistent hashing, quorums, vector clocks</td><td><a href="#c-kv">V.13</a></td></tr>
@@ -1835,210 +1835,9 @@
 
 
 
-<!-- V.4 Nearby places -->
-<section class="sheet" id="c-geo">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Nearby places</h2>
-    <p class="sub">A read heavy search problem with a twist: databases index one dimension well, and location has two. The design is mostly about the geospatial index.</p>
-  </header>
-  <div class="vplayer" data-v="geo"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the backend for “restaurants near me” as in Yelp or Google Maps: given a location and a radius, return nearby businesses.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Search by location and radius: 0.5, 1, 2, 5 or 20 km.</li><li>View business details.</li><li>Owners add and update businesses; changes may appear the next day.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Low search latency.</li><li>Handles lunch and dinner peaks.</li><li>User locations are private and not stored longer than needed.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Searches   </span> 100M DAU × 5 searches ÷ 86,400 s     ≈ <b>5,800 QPS</b>, peak ≈ 15,000
-<span class="k">Businesses </span> 200M × 1 KB                           ≈ <b>200 GB</b>
-<span class="k">Geo index  </span> 200M × (6 B geohash + 8 B ID)         ≈ <b>3 GB</b>, fits in memory</pre>
-  <h3>Why a plain index fails</h3>
-<pre class="code">SELECT id FROM business
-WHERE lat BETWEEN 48.853 AND 48.863
-  AND lng BETWEEN 2.284 AND 2.305;</pre>
-  <p>An index on latitude returns a thin strip around the whole planet, and one on longitude returns another. The database has to intersect two huge sets. What we need is a way to map two dimensions to one so that points close on the map stay close in the index.</p>
-  <p><b>Geohash</b> does this. Split the world in half by longitude and write 1 if the point is in the upper half, 0 if lower. Then split by latitude, then longitude again, alternating. Every 5 bits become one base32 character, and each extra character makes the cell 32 times smaller. Nearby points usually share a prefix, so “everything in this cell” becomes a prefix lookup.</p>
-
-  <div class="plate">
-    <h4>Explorer: encode a location</h4>
-    <div class="controls">
-      <div class="seg" id="gh-preset" role="group" aria-label="Preset location">
-        <button type="button" data-v="0" aria-pressed="true">Eiffel Tower</button>
-        <button type="button" data-v="1" aria-pressed="false">Times Square</button>
-        <button type="button" data-v="2" aria-pressed="false">Tokyo Tower</button>
-        <button type="button" data-v="3" aria-pressed="false">Sydney Opera House</button>
-      </div>
-    </div>
-    <div class="split">
-      <div>
-        <div class="est-inputs">
-          <label class="field" for="gh-lat">Latitude<input type="number" id="gh-lat" step="0.0001" min="-90" max="90" value="48.8584"></label>
-          <label class="field" for="gh-lng">Longitude<input type="number" id="gh-lng" step="0.0001" min="-180" max="180" value="2.2945"></label>
-          <label class="field" for="gh-rad">Search radius<select id="gh-rad"><option value="0.5" selected>0.5 km</option><option value="1">1 km</option><option value="2">2 km</option><option value="5">5 km</option><option value="20">20 km</option></select></label>
-          <label class="field" for="gh-p"><span class="row">Precision <output id="gh-p-o">6</output></span><input type="range" id="gh-p" min="1" max="9" step="1" value="6"></label>
-        </div>
-        <h4>Geohash</h4>
-        <div class="gh-hash" id="gh-hash" aria-live="polite"></div>
-        <h4>Bits, 5 per character <span style="text-transform:none;letter-spacing:0">(<span style="color:var(--blue)">blue</span> longitude, <span style="color:var(--red)">red</span> latitude)</span></h4>
-        <div class="gh-chunks" id="gh-chunks"></div>
-        <h4>First splits</h4>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Axis</th><th>Range</th><th class="num">Midpoint</th><th class="num">Bit</th></tr></thead>
-          <tbody id="gh-steps"></tbody>
-        </table></div>
-      </div>
-      <div>
-        <svg class="dg sq" id="gh-svg" role="img" aria-label="The point's geohash cell and its eight neighbors, with the search radius drawn around the point"></svg>
-        <dl class="readout" style="margin-top:12px">
-          <div><dt>Cell size here</dt><dd id="gh-size"></dd></div>
-          <div><dt>Suggested precision</dt><dd id="gh-sugg"></dd></div>
-        </dl>
-        <p class="sim-note" id="gh-note"></p>
-      </div>
-    </div>
-  </div>
-
-  <h3>The boundary problem</h3>
-  <p>Two cafés across a street can sit in different cells with no shared prefix. So never search only the user’s cell: query the cell and its <b>eight neighbors</b>, compute exact distances for the candidates, drop those outside the radius and sort. If too few results come back, drop one character of precision and search again.</p>
-
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Index</th><th>Idea</th><th>Strength</th><th>Weakness</th></tr></thead>
-    <tbody>
-      <tr><td><b>Geohash</b></td><td>Fixed grid, cell ID is a string prefix</td><td>Works in any database or Redis (<code>GEOSEARCH</code>); simple to shard and cache</td><td>Fixed cell size regardless of density</td></tr>
-      <tr><td><b>Quadtree</b></td><td>In memory tree; split any cell holding more than K places into four</td><td>Adapts to density: small cells in Manhattan, huge ones in a desert</td><td>Built at startup, harder to update live</td></tr>
-      <tr><td><b>S2 or H3</b></td><td>Hierarchical cells on a sphere (S2 squares on a Hilbert curve, Uber’s H3 hexagons)</td><td>Covers any shape well; good for geofences</td><td>More complex to explain and operate</td></tr>
-    </tbody>
-  </table></div>
-
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="geo-svg" role="img" aria-label="Nearby places architecture: a read-only location service with a geo cache and read replicas, and a separate business service writing to the primary"></svg></div>
-    <figcaption><b>Split reads from writes.</b> The location service is stateless and scales out for 15,000 QPS. It looks up the nine cells in the geo cache, falls back to read replicas, then hydrates business details. Owner edits go through a separate low traffic service to the primary; a nightly job rebuilds the index. The 3 GB index is replicated to every read node rather than sharded.</figcaption>
-  </figure>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>What changes for moving objects, like ride share drivers?</summary><p>Locations update every few seconds, so it becomes write heavy. Keep driver positions in memory (Redis geo sets or an in memory grid keyed by cell) with short TTLs, and never write every update to the main database.</p></details>
-    <details class="qa"><summary>Should we shard the geo index?</summary><p>Not by default. At 3 GB it fits in memory on every replica, and sharding by region creates hot shards in big cities. Replicate it and shard only the business table, by business ID.</p></details>
-    <details class="qa"><summary>How do you cache searches when every user is at a different point?</summary><p>Cache by cell, not by coordinates: key is the geohash at the precision for the radius, value is the list of business IDs. Every user in the same cell shares the entry.</p></details>
-  </div>
-</section>
-
-<!-- V.8 Ticket booking -->
-<section class="sheet" id="c-ticket">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Ticket booking</h2>
-    <p class="sub">Thousands of people want the same few seats in the same second. The design is about contention: exactly one buyer gets each seat, holds expire cleanly, and the on-sale spike never takes the site down.</p>
-  </header>
-  <div class="vplayer" data-v="ticket"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design Ticketmaster: users find an event, choose seats and buy tickets.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Browse events and see a seat map with availability.</li><li>Hold seats for a few minutes during checkout.</li><li>Pay and receive tickets.</li><li>No seat is ever sold twice.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Strong consistency for seat state.</li><li>Survive on-sale spikes of millions of users.</li><li>Fair access; bots kept out.</li><li>Browsing may be a few seconds stale.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Normal day </span> 1M tickets per day                  ≈ <b>12 per second</b>
-<span class="k">Big on-sale</span> 2M fans for 50,000 seats            = <b>40 fans per seat</b>
-<span class="k">Seat map   </span> 2M fans refreshing every 5 s         = <b>400,000 reads/s</b>, so cache and push</pre>
-  <div class="cols">
-    <div><h4>Data model</h4>
-<pre class="code">events    event_id, venue_id, on_sale_at
-seats     event_id, seat_id, section, price,
-          status FREE | HELD | SOLD,
-          held_by, hold_expires_at, version
-bookings  booking_id, user_id, event_id,
-          seat_ids, payment_id, status</pre></div>
-    <div><h4>The one statement that matters</h4>
-<pre class="code">UPDATE seats
-SET status = 'HELD', held_by = :user,
-    hold_expires_at = now() + interval '10 min'
-WHERE event_id = :event AND seat_id = :seat
-  AND (status = 'FREE' OR
-      (status = 'HELD' AND hold_expires_at &lt; now()));
-<span class="c">/* 1 row changed: you hold it.
-   0 rows: someone else does. */</span></pre></div>
-  </div>
-
-  <h3>Deep dive: preventing double booking</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Approach</th><th>How</th><th>Tradeoff</th></tr></thead>
-    <tbody>
-      <tr><td><b>Pessimistic lock</b></td><td><code>SELECT … FOR UPDATE</code> inside a transaction</td><td>Simple; contenders queue on the row lock</td></tr>
-      <tr><td><b>Optimistic lock</b></td><td>Read <code>version</code>, then <code>UPDATE … WHERE version = :v</code></td><td>No locks; under heavy contention most attempts fail and retry</td></tr>
-      <tr><td><b>Conditional update</b> <span class="tag g">Common pick</span></td><td>One <code>UPDATE</code> with the status check in <code>WHERE</code></td><td>Atomic, one round trip, no retry loop</td></tr>
-      <tr><td><b>Redis hold with expiry</b></td><td><code>SET seat:A12 user NX PX 600000</code></td><td>Fast holds off the database; the database must still enforce the final sale</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: surviving the on-sale</h3>
-  <ul class="plain">
-    <li><b>Virtual waiting room.</b> Fans get a place in line and a signed admission token; the booking service only accepts requests with a valid token and admits at the rate it can serve.</li>
-    <li><b>Seat map from cache, changes pushed.</b> Serve the map from a cache refreshed every second or two and push seat changes over server-sent events. The hold step is authoritative, so a slightly stale map is harmless.</li>
-    <li><b>Split the hot event.</b> One event cannot be sharded by event ID; partition its seats by section instead.</li>
-  </ul>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>The hold expires while the fan is paying. Now what?</summary><p>Confirmation re-checks the hold. Extend it once when payment starts; if it was lost anyway and the charge succeeded, refund automatically and tell the fan clearly.</p></details>
-    <details class="qa"><summary>Why not keep seat state in application memory?</summary><p>There are many application servers and their memory is not shared. One authority, the database or a single Redis key per seat, must arbitrate.</p></details>
-    <details class="qa"><summary>How do you stop bots from buying everything?</summary><p>Verified fan presales, per account and per card limits, a challenge at waiting room entry, and device fingerprinting.</p></details>
-    <details class="qa"><summary>How does this change for hotels or flights?</summary><p>Same core: conditional updates on inventory counts, holds with expiry and idempotent confirmation. Airlines also deliberately overbook, which is a business rule layered on top.</p></details>
-  </div>
-</section>
 
 
-<!-- V.10 Video streaming -->
-<section class="sheet" id="c-video">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Video streaming</h2>
-    <p class="sub">Uploads are heavy but rare; views are light but constant and enormous. Most decisions trade compute at upload time for bandwidth at view time, and bandwidth is the bill that matters.</p>
-  </header>
-  <div class="vplayer" data-v="video"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design YouTube: creators upload videos, and hundreds of millions of people watch them on any device and any connection.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Upload large files reliably.</li><li>Transcode into formats for every device and network.</li><li>Stream with fast start and few pauses.</li><li>Metadata, thumbnails, view counts.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Playback starts quickly and rarely rebuffers.</li><li>Highly available, and originals are never lost.</li><li>Cost efficient: egress dominates the bill.</li></ul></div>
-  </div>
-  <h4>Estimates (assumptions)</h4>
-<pre class="calc"><span class="k">Uploads </span> 1M videos per day × 300 MB          = <b>300 TB per day</b> of originals
-<span class="k">Views   </span> 1B views per day × 100 MB            = <b>100 PB per day</b>
-<span class="k">Egress  </span> 100 PB ÷ 86,400 s                    ≈ <b>1.2 TB/s</b>, about 9 Tbps
-<span class="k">Verdict </span> bandwidth dwarfs everything, so the CDN is the core of the design</pre>
-  <h4>API</h4>
-<pre class="code">POST /v1/uploads                    <span class="c">→ { uploadId, chunkUrls[] }</span>
-PUT  {chunkUrl}                     <span class="c">8 MB chunk, resumable</span>
-POST /v1/uploads/{id}/complete
-GET  /v1/videos/{id}/master.m3u8    <span class="c">→ list of renditions</span></pre>
 
-  <h3>Deep dive: the transcoding pipeline</h3>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="vdag-svg" role="img" aria-label="Transcoding graph: the original is split into segments, each encoded into several renditions in parallel, then packaged for HLS and DASH and published to the CDN origin"></svg></div>
-    <figcaption><b>Encoding fans out.</b> Every segment and every rendition is an independent task, so a two hour film finishes in minutes on many machines. Thumbnails, captions and content checks run as side branches of the same graph.</figcaption>
-  </figure>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Rendition</th><th class="num">Typical bitrate, H.264</th><th>Used for</th></tr></thead>
-    <tbody>
-      <tr><td>240p</td><td class="num">≈ 0.4 Mbps</td><td>Weak mobile networks</td></tr>
-      <tr><td>480p</td><td class="num">≈ 1.2 Mbps</td><td>Phones on cellular</td></tr>
-      <tr><td>720p</td><td class="num">≈ 2.5 Mbps</td><td>Laptops, good mobile</td></tr>
-      <tr><td>1080p</td><td class="num">≈ 5 Mbps</td><td>Desktop, TV</td></tr>
-      <tr><td>2160p (4K)</td><td class="num">≈ 15 Mbps</td><td>Large TVs on fast broadband</td></tr>
-    </tbody>
-  </table></div>
-  <p class="sim-note">Bitrates vary a lot with content and encoder; treat these as orders of magnitude.</p>
-  <h3>Deep dive: adaptive bitrate streaming</h3>
-  <p>Each rendition is cut into segments of a few seconds and listed in a manifest (HLS or DASH). The player downloads segments one at a time, measures throughput and how much video is buffered, and picks the quality of the next segment accordingly. That is why video drops to a blurrier picture instead of freezing when the train enters a tunnel.</p>
-  <h3>Deep dive: spending to save</h3>
-  <p>Newer codecs such as VP9 and AV1 need noticeably less bandwidth for the same quality but cost far more to encode. Spend that compute on popular videos, where every saved byte is multiplied by millions of views; keep the long tail on cheaper encodes. Push popular videos to edge caches ahead of demand; Netflix goes further and places its own cache servers inside internet providers’ networks.</p>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you count billions of views?</summary><p>Players send events to a stream; a job aggregates them per video per minute and updates counters in batches. Show an approximate count live and reconcile the exact one later, deduplicating by session.</p></details>
-    <details class="qa"><summary>What changes for live streaming?</summary><p>There is no time for a big transcoding graph. Ingest over RTMP or SRT, transcode a few renditions in real time, and use segments of one or two seconds (low latency HLS). The CDN still does the fan-out.</p></details>
-    <details class="qa"><summary>How do you resume where the viewer stopped?</summary><p>The player reports its position every few seconds to a per user key value store, read on the next play.</p></details>
-    <details class="qa"><summary>How do you detect copyrighted uploads?</summary><p>Fingerprint the audio and video during processing and compare against a reference database, then block, monetize or track according to the owner’s policy.</p></details>
-  </div>
-</section>
 
 
 <!-- V.12 Collaborative editor -->

@@ -13,7 +13,7 @@ armantik.com/
 │   ├── *.html                 one file per guide; each one works on its own
 │   ├── system-design-casebook.html   the System Design Casebook: the hub for its case studies
 │   ├── system-design/
-│   │   ├── <name>/index.html  one page per case study (url-shortener, news-feed, chat-system, notifications, autocomplete, web-crawler, ride-sharing, file-sync)
+│   │   ├── <name>/index.html  one page per case study (url-shortener, news-feed, chat-system, notifications, autocomplete, web-crawler, nearby-places, ticket-booking, ride-sharing, video-streaming, file-sync)
 │   │   ├── casebook.css       the casebook's styles, shared by the hub and the case study pages
 │   │   └── casebook.js        the casebook's simulators, videos and progress ticks, shared the same way
 │   └── data/                  question bank for the Senior Java Backend Guide
