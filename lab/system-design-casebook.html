@@ -79,7 +79,7 @@
       <li><a href="#sketches" data-sheet="sketches"><span class="code">IV.15</span>Probabilistic data structures<span class="tick">✓</span></a></li>
       <li><a href="#dbperf" data-sheet="dbperf"><span class="code">IV.16</span>Database performance<span class="tick">✓</span></a></li>
       <li class="part">Part V · Case studies</li>
-      <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Use case map<span class="tick">✓</span></a></li>
+      <li><a href="#usecases" data-sheet="usecases"><span class="code">V.0</span>Case studies<span class="tick">✓</span></a></li>
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
       <li><a href="system-design/news-feed/index.html" data-sheet="c-feed"><span class="code">V.2</span>News feed<span class="tick">✓</span></a></li>
       <li><a href="system-design/chat-system/index.html" data-sheet="c-chat"><span class="code">V.3</span>Chat system<span class="tick">✓</span></a></li>
@@ -1696,22 +1696,110 @@
   <p>Fourteen prompts that come up again and again, in order of difficulty. Each opens with a short video of the system at work, then follows the 45 minute plan: requirements, estimates, API and data model, the design, and the deep dives interviewers push on. The URL shortener, news feed, chat system, ride sharing and file sync each have a page of their own.</p>
 </div>
 
-<!-- V.0 Use case map -->
+<!-- V.0 Case studies: a card for each, then the use case map -->
 <section class="sheet" id="usecases">
   <header class="sheet-head">
     <div class="sheet-meta"><span class="code-tag">V.0</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Mixed</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Use case map</h2>
-    <p class="sub">The design prompts that come up again and again, what each one is really testing, and where to practice it here. Most prompts are a new costume on a handful of core problems.</p>
+    <h2>Case studies</h2>
+    <p class="sub">Fourteen design interviews, from a URL shortener to a payment system. Each card says what the case teaches and which building blocks from Part IV it leans on.</p>
   </header>
   <div class="controls">
     <span class="inline-field">Show</span>
-    <div class="seg" id="uc-filter" role="group" aria-label="Filter use cases">
+    <div class="seg" id="uc-filter" role="group" aria-label="Filter case studies and prompts by level">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="Basic" aria-pressed="false">Basic</button>
       <button type="button" data-v="Intermediate" aria-pressed="false">Intermediate</button>
       <button type="button" data-v="Advanced" aria-pressed="false">Advanced</button>
     </div>
   </div>
+  <div class="case-cards">
+      <article class="case-card" data-l="Basic" aria-labelledby="cc-c-url">
+        <div class="sheet-meta"><span class="code-tag">V.1</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><span class="tag g" data-done-for="c-url" hidden>Done ✓</span></div>
+        <h3 id="cc-c-url"><a href="system-design/url-shortener/index.html">URL shortener</a></h3>
+        <p class="cc-line">Base62 codes from leased ID ranges, a cache in front of the store, and a 302 redirect.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#estimate"><span class="code">II.2</span>Envelope math</a> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#lb"><span class="code">IV.1</span>Load balancing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-feed">
+        <div class="sheet-meta"><span class="code-tag">V.2</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-feed" hidden>Done ✓</span></div>
+        <h3 id="cc-c-feed"><a href="system-design/news-feed/index.html">News feed</a></h3>
+        <p class="cc-line">Push, pull or the hybrid every large feed uses, and what one post really costs.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-chat">
+        <div class="sheet-meta"><span class="code-tag">V.3</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-chat" hidden>Done ✓</span></div>
+        <h3 id="cc-c-chat"><a href="system-design/chat-system/index.html">Chat system</a></h3>
+        <p class="cc-line">WebSockets, Snowflake IDs and inbox queues, for users who are online or offline.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-comm"><span class="code">I.7</span>Communication patterns</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#lb"><span class="code">IV.1</span>Load balancing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-notify">
+        <div class="sheet-meta"><span class="code-tag">V.4</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-notify" hidden>Done ✓</span></div>
+        <h3 id="cc-c-notify"><a href="#c-notify">Notification system</a></h3>
+        <p class="cc-line">Three channels and flaky providers: keep the channels apart and retry without sending twice.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#ratelimit"><span class="code">IV.6</span>Rate limiting</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-auto">
+        <div class="sheet-meta"><span class="code-tag">V.5</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-auto" hidden>Done ✓</span></div>
+        <h3 id="cc-c-auto"><a href="#c-auto">Search autocomplete</a></h3>
+        <p class="cc-line">A request on every keystroke: rank offline, then answer each prefix in milliseconds.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-crawl">
+        <div class="sheet-meta"><span class="code-tag">V.6</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-crawl" hidden>Done ✓</span></div>
+        <h3 id="cc-c-crawl"><a href="#c-crawl">Web crawler</a></h3>
+        <p class="cc-line">Fetch a billion pages politely, and never fetch or store the same page twice.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#sketches"><span class="code">IV.15</span>Probabilistic data structures</a></p>
+      </article>
+      <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-geo">
+        <div class="sheet-meta"><span class="code-tag">V.7</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-geo" hidden>Done ✓</span></div>
+        <h3 id="cc-c-geo"><a href="#c-geo">Nearby places</a></h3>
+        <p class="cc-line">Databases index one dimension well and location has two: a geohash or a quadtree fixes that.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#cache"><span class="code">IV.2</span>Caching</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-ticket">
+        <div class="sheet-meta"><span class="code-tag">V.8</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ticket" hidden>Done ✓</span></div>
+        <h3 id="cc-c-ticket"><a href="#c-ticket">Ticket booking</a></h3>
+        <p class="cc-line">Thousands want the same seat in the same second, and exactly one buyer gets it.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#dbperf"><span class="code">IV.16</span>Database performance</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-ride">
+        <div class="sheet-meta"><span class="code-tag">V.9</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ride" hidden>Done ✓</span></div>
+        <h3 id="cc-c-ride"><a href="system-design/ride-sharing/index.html">Ride sharing</a></h3>
+        <p class="cc-line">Hundreds of thousands of location updates a second, and no driver gets two rides.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-comm"><span class="code">I.7</span>Communication patterns</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-video">
+        <div class="sheet-meta"><span class="code-tag">V.10</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-video" hidden>Done ✓</span></div>
+        <h3 id="cc-c-video"><a href="#c-video">Video streaming</a></h3>
+        <p class="cc-line">Spend compute once at upload to save bandwidth on every view.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-sync">
+        <div class="sheet-meta"><span class="code-tag">V.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-sync" hidden>Done ✓</span></div>
+        <h3 id="cc-c-sync"><a href="system-design/file-sync/index.html">File sync</a></h3>
+        <p class="cc-line">Content hashed blocks, deduplication, and two edits at once that become a copy.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#f-data"><span class="code">I.6</span>Data models</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-docs">
+        <div class="sheet-meta"><span class="code-tag">V.12</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-docs" hidden>Done ✓</span></div>
+        <h3 id="cc-c-docs"><a href="#c-docs">Collaborative editor</a></h3>
+        <p class="cc-line">Several people type into one paragraph, and everyone ends up with the same text.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#events"><span class="code">IV.10</span>Event driven architecture</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-kv">
+        <div class="sheet-meta"><span class="code-tag">V.13</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-kv" hidden>Done ✓</span></div>
+        <h3 id="cc-c-kv"><a href="#c-kv">Distributed key value store</a></h3>
+        <p class="cc-line">Dynamo piece by piece: partitions, quorums, vector clocks and what happens when nodes fail.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#hashing"><span class="code">IV.3</span>Consistent hashing</a> <a href="#cap"><span class="code">IV.4</span>CAP and consistency</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a></p>
+      </article>
+      <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-pay">
+        <div class="sheet-meta"><span class="code-tag">V.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-pay" hidden>Done ✓</span></div>
+        <h3 id="cc-c-pay"><a href="#c-pay">Payment system</a></h3>
+        <p class="cc-line">Low throughput, zero tolerance: never charge twice and never lose money.</p>
+        <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#events"><span class="code">IV.10</span>Event driven architecture</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#api"><span class="code">IV.8</span>API design</a></p>
+      </article>
+  </div>
+  <h3>Use case map</h3>
+  <p>The design prompts that come up again and again, what each one is really testing, and where to practice it here. Most prompts are a new costume on a handful of core problems.</p>
   <div class="tbl-wrap"><table class="uc-table">
     <thead><tr><th>Prompt</th><th>Level</th><th>The core problem</th><th>Key techniques</th><th>Practice it</th></tr></thead>
     <tbody>
@@ -1741,35 +1829,8 @@
   <p class="sim-note">Spot the families: booking, payments and ride matching are all contention problems; feeds, chat and notifications are fan-out problems; autocomplete, crawlers and nearby search are indexing problems.</p>
 </section>
 
-<!-- V.1 URL shortener: its own page now, lab/system-design/url-shortener/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.1</span><span class="level"><span class="pips"><i class="on"></i><i></i><i></i></span>Basic</span><span class="tag g" data-done-for="c-url" hidden>Done ✓</span></div>
-    <h2><a href="system-design/url-shortener/index.html">URL shortener</a></h2>
-    <p class="sub">Base62 codes from leased ID ranges, a cache in front of the store, and why most shorteners answer with a 302.</p>
-  </header>
-  <p><a class="go" href="system-design/url-shortener/index.html">Design a URL shortener like TinyURL: video, calculator and base62 lab →</a></p>
-</section>
 
-<!-- V.2 News feed: its own page now, lab/system-design/news-feed/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.2</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-feed" hidden>Done ✓</span></div>
-    <h2><a href="system-design/news-feed/index.html">News feed</a></h2>
-    <p class="sub">Push, pull or the hybrid every large feed uses, with a calculator for what one post and one feed open cost.</p>
-  </header>
-  <p><a class="go" href="system-design/news-feed/index.html">Design a news feed like Twitter: push or pull, with a cost calculator →</a></p>
-</section>
 
-<!-- V.3 Chat system: its own page now, lab/system-design/chat-system/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.3</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-chat" hidden>Done ✓</span></div>
-    <h2><a href="system-design/chat-system/index.html">Chat system</a></h2>
-    <p class="sub">WebSockets, Snowflake IDs and inbox queues, with a step through of one message to a user who is online or offline.</p>
-  </header>
-  <p><a class="go" href="system-design/chat-system/index.html">Design a chat system like WhatsApp: WebSockets and message order →</a></p>
-</section>
 
 <!-- V.4 Notifications -->
 <section class="sheet" id="c-notify">
@@ -2095,15 +2156,6 @@ WHERE event_id = :event AND seat_id = :seat
   </div>
 </section>
 
-<!-- V.9 Ride sharing: its own page now, lab/system-design/ride-sharing/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.9</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-ride" hidden>Done ✓</span></div>
-    <h2><a href="system-design/ride-sharing/index.html">Ride sharing</a></h2>
-    <p class="sub">Hundreds of thousands of location updates a second, matching by ETA, and a compare and set so no driver gets two rides.</p>
-  </header>
-  <p><a class="go" href="system-design/ride-sharing/index.html">Design a ride sharing app like Uber: locations and matching →</a></p>
-</section>
 
 <!-- V.10 Video streaming -->
 <section class="sheet" id="c-video">
@@ -2159,15 +2211,6 @@ GET  /v1/videos/{id}/master.m3u8    <span class="c">→ list of renditions</span
   </div>
 </section>
 
-<!-- V.11 File sync: its own page now, lab/system-design/file-sync/ -->
-<section class="sheet sheet-link">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.11</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-sync" hidden>Done ✓</span></div>
-    <h2><a href="system-design/file-sync/index.html">File sync</a></h2>
-    <p class="sub">Content hashed blocks, deduplication, and a commit protocol that turns two edits at once into a conflicted copy.</p>
-  </header>
-  <p><a class="go" href="system-design/file-sync/index.html">Design Dropbox: file sync, blocks and deduplication →</a></p>
-</section>
 
 <!-- V.12 Collaborative editor -->
 <section class="sheet" id="c-docs">
