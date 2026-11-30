@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
 <script>/* case studies that moved to their own page: old links such as #c-url forward there */
-(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-ride":"ride-sharing","c-sync":"file-sync"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
+(function(){var M={"c-url":"url-shortener","c-feed":"news-feed","c-chat":"chat-system","c-notify":"notifications","c-auto":"autocomplete","c-crawl":"web-crawler","c-ride":"ride-sharing","c-sync":"file-sync"};function go(){var p=M[location.hash.slice(1)];if(p)location.replace('system-design/'+p+(location.protocol==='file:'?'/index.html':'/'));}go();window.addEventListener('hashchange',go);})();</script>
 <link rel="stylesheet" href="../assets/fonts/casebook.css">
 <link rel="stylesheet" href="system-design/casebook.css">
 <link rel="stylesheet" href="../assets/whiteboard.css">
@@ -83,9 +83,9 @@
       <li><a href="system-design/url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
       <li><a href="system-design/news-feed/index.html" data-sheet="c-feed"><span class="code">V.2</span>News feed<span class="tick">✓</span></a></li>
       <li><a href="system-design/chat-system/index.html" data-sheet="c-chat"><span class="code">V.3</span>Chat system<span class="tick">✓</span></a></li>
-      <li><a href="#c-notify" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
-      <li><a href="#c-auto" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
-      <li><a href="#c-crawl" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
+      <li><a href="system-design/notifications/index.html" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
+      <li><a href="system-design/autocomplete/index.html" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
+      <li><a href="system-design/web-crawler/index.html" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
       <li><a href="#c-geo" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
       <li><a href="#c-ticket" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
       <li><a href="system-design/ride-sharing/index.html" data-sheet="c-ride"><span class="code">V.9</span>Ride sharing<span class="tick">✓</span></a></li>
@@ -1733,19 +1733,19 @@
       </article>
       <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-notify">
         <div class="sheet-meta"><span class="code-tag">V.4</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-notify" hidden>Done ✓</span></div>
-        <h3 id="cc-c-notify"><a href="#c-notify">Notification system</a></h3>
+        <h3 id="cc-c-notify"><a href="system-design/notifications/index.html">Notification system</a></h3>
         <p class="cc-line">Three channels and flaky providers: keep the channels apart and retry without sending twice.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#ratelimit"><span class="code">IV.6</span>Rate limiting</a></p>
       </article>
       <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-auto">
         <div class="sheet-meta"><span class="code-tag">V.5</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-auto" hidden>Done ✓</span></div>
-        <h3 id="cc-c-auto"><a href="#c-auto">Search autocomplete</a></h3>
+        <h3 id="cc-c-auto"><a href="system-design/autocomplete/index.html">Search autocomplete</a></h3>
         <p class="cc-line">A request on every keystroke: rank offline, then answer each prefix in milliseconds.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#cache"><span class="code">IV.2</span>Caching</a> <a href="#dataproc"><span class="code">IV.12</span>Batch and stream processing</a></p>
       </article>
       <article class="case-card" data-l="Intermediate" aria-labelledby="cc-c-crawl">
         <div class="sheet-meta"><span class="code-tag">V.6</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><span class="tag g" data-done-for="c-crawl" hidden>Done ✓</span></div>
-        <h3 id="cc-c-crawl"><a href="#c-crawl">Web crawler</a></h3>
+        <h3 id="cc-c-crawl"><a href="system-design/web-crawler/index.html">Web crawler</a></h3>
         <p class="cc-line">Fetch a billion pages politely, and never fetch or store the same page twice.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#queues"><span class="code">IV.5</span>Queues and streams</a> <a href="#sketches"><span class="code">IV.15</span>Probabilistic data structures</a></p>
       </article>
@@ -1808,9 +1808,9 @@
       <tr data-l="Basic"><td><b>Unique ID generator</b></td><td>Basic</td><td>Ordering without coordination</td><td>Snowflake IDs, time sortable keys</td><td><a href="system-design/chat-system/index.html">V.3</a></td></tr>
       <tr data-l="Intermediate"><td><b>News feed</b></td><td>Intermediate</td><td>Fan-out cost</td><td>Push, pull and hybrid; feed cache of IDs</td><td><a href="system-design/news-feed/index.html">V.2</a></td></tr>
       <tr data-l="Intermediate"><td><b>Chat or messaging</b></td><td>Intermediate</td><td>Stateful connections, ordering, offline users</td><td>WebSockets, inbox queues, presence</td><td><a href="system-design/chat-system/index.html">V.3</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Notification system</b></td><td>Intermediate</td><td>Many channels, flaky providers</td><td>Per channel queues, dedupe, retries, dead letters</td><td><a href="#c-notify">V.4</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Search autocomplete</b></td><td>Intermediate</td><td>Prefix lookups in milliseconds</td><td>Trie with top K per node, offline rebuild</td><td><a href="#c-auto">V.5</a></td></tr>
-      <tr data-l="Intermediate"><td><b>Web crawler</b></td><td>Intermediate</td><td>Politeness and dedupe at scale</td><td>URL frontier, Bloom filter, SimHash</td><td><a href="#c-crawl">V.6</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Notification system</b></td><td>Intermediate</td><td>Many channels, flaky providers</td><td>Per channel queues, dedupe, retries, dead letters</td><td><a href="system-design/notifications/index.html">V.4</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Search autocomplete</b></td><td>Intermediate</td><td>Prefix lookups in milliseconds</td><td>Trie with top K per node, offline rebuild</td><td><a href="system-design/autocomplete/index.html">V.5</a></td></tr>
+      <tr data-l="Intermediate"><td><b>Web crawler</b></td><td>Intermediate</td><td>Politeness and dedupe at scale</td><td>URL frontier, Bloom filter, SimHash</td><td><a href="system-design/web-crawler/index.html">V.6</a></td></tr>
       <tr data-l="Intermediate"><td><b>Nearby places</b></td><td>Intermediate</td><td>Two dimensional search</td><td>Geohash, quadtree, nine cell query</td><td><a href="#c-geo">V.7</a></td></tr>
       <tr data-l="Intermediate"><td><b>Distributed cache</b></td><td>Intermediate</td><td>Hot keys and resizing</td><td>Consistent hashing, LRU, replication</td><td><a href="#cache">IV.2</a>, <a href="#hashing">IV.3</a></td></tr>
       <tr data-l="Intermediate"><td><b>Message queue</b></td><td>Intermediate</td><td>Durability with ordering</td><td>Partitioned log, offsets, consumer groups</td><td><a href="#queues">IV.5</a></td></tr>
@@ -1832,179 +1832,8 @@
 
 
 
-<!-- V.4 Notifications -->
-<section class="sheet" id="c-notify">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.4</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Notification system</h2>
-    <p class="sub">Many services, three channels, unreliable third party providers. The design is about keeping channels isolated from each other, retrying without spamming, and respecting what each user asked for.</p>
-  </header>
-  <div class="vplayer" data-v="notify"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design a system that sends push notifications, SMS and email on behalf of every team in the company.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Send through push (iOS, Android), SMS and email.</li><li>Respect per user preferences, opt-outs and quiet hours.</li><li>Immediate, scheduled and bulk campaign sends from templates.</li><li>Track sent, delivered and opened.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Urgent messages such as login codes arrive within seconds.</li><li>No lost notifications, and no duplicates the user can see.</li><li>A slow provider in one channel never delays the others.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Daily volume </span> 10M push + 1M SMS + 5M email       = <b>16M per day</b>, ≈ 185/s
-<span class="k">Campaign peak</span> 10M pushes in 10 minutes           ≈ <b>17,000/s</b>
-<span class="k">Log storage  </span> 16M × 500 B × 365 days             ≈ <b>2.9 TB per year</b></pre>
-  <div class="cols">
-    <div><h4>API</h4>
-<pre class="code">POST /v1/notifications
-{ "eventId": "evt_8812", "userId": 42,
-  "template": "payment_succeeded",
-  "params": { "amount": "€50" },
-  "channels": ["push", "email"],
-  "priority": "high" }
-<span class="c">→ 202 Accepted { "notificationId": "ntf_19a" }</span></pre></div>
-    <div><h4>Data model</h4>
-<pre class="code">devices        user_id, token, platform
-preferences    user_id, category, channel,
-               enabled, quiet_hours
-notifications  id PK, event_id UNIQUE,
-               user_id, channel, status,
-               sent_at, opened_at</pre></div>
-  </div>
 
-  <h3>Deep dive: delivery you can trust</h3>
-  <ul class="plain">
-    <li><b>Persist first.</b> Write the notification row, then enqueue it. If a worker crashes, a sweeper finds rows stuck in <code>PENDING</code> and re-enqueues them.</li>
-    <li><b>Deduplicate by event ID.</b> The unique constraint on <code>event_id</code> means a service that publishes the same event twice still produces one notification.</li>
-    <li><b>One queue per channel, with priority lanes.</b> Login codes and payment alerts never wait behind a ten million user marketing campaign.</li>
-    <li><b>Retry with exponential backoff and jitter</b>, within each provider’s rate limits. After a fixed number of attempts, move the message to a dead letter queue and alert.</li>
-    <li><b>Close the loop.</b> Providers report delivery through callbacks; the app reports opens. Both update the status row.</li>
-  </ul>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Channel</th><th>Provider examples</th><th>Watch out for</th></tr></thead>
-    <tbody>
-      <tr><td><b>Push</b></td><td>APNs (Apple), FCM (Google)</td><td>Device tokens go stale. Delete a token when the provider reports the app as unregistered.</td></tr>
-      <tr><td><b>SMS</b></td><td>Twilio, Vonage</td><td>Cost per message, country specific sender rules, and abuse such as SMS pumping fraud.</td></tr>
-      <tr><td><b>Email</b></td><td>Amazon SES, SendGrid</td><td>Bounces and spam complaints damage your sender reputation. Marketing email needs an unsubscribe link.</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: not annoying people</h3>
-  <p>Check preferences at <b>send</b> time, not when the message is queued, because a user may opt out in between. Cap marketing messages per user per day, hold non-urgent messages during quiet hours in the user’s own time zone, and bundle bursts into digests: “12 people liked your post” instead of twelve pings.</p>
 
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you send a campaign to 10M users without breaking anything?</summary><p>A scheduler expands the audience in batches of a few thousand and feeds the low priority lane. Workers throttle to each provider’s quota. Transactional messages use their own lane and workers, so they are unaffected.</p></details>
-    <details class="qa"><summary>A login code must arrive fast. How?</summary><p>A dedicated high priority queue with reserved workers, a short expiry (a code that arrives after it expires is useless), and a fallback from push to SMS if no delivery receipt arrives within a few seconds.</p></details>
-    <details class="qa"><summary>The same event is published twice. Does the user get two pushes?</summary><p>No. The second insert violates the unique <code>event_id</code> and is dropped. As a second guard, the app ignores notification IDs it has already shown.</p></details>
-    <details class="qa"><summary>How do you know a notification was opened?</summary><p>The app reports opens with the notification ID; emails use a tracking pixel and wrapped links. Events stream into analytics and update the status row.</p></details>
-  </div>
-</section>
-
-<!-- V.5 Autocomplete -->
-<section class="sheet" id="c-auto">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.5</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Search autocomplete</h2>
-    <p class="sub">Every keystroke is a request, which makes this one of the busiest endpoints a company runs. The trick is to do the expensive ranking offline and make serving a plain memory lookup.</p>
-  </header>
-  <div class="vplayer" data-v="auto"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the suggestions that appear under a search box as the user types.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Return the top 5 completions for a prefix, ranked by popularity.</li><li>Trending searches appear within about an hour.</li><li>Offensive and blocked terms never appear.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Under 100 ms end to end, so the server budget is about 20 ms.</li><li>Highly available; if suggestions fail, search still works.</li><li>Freshness of minutes to hours is fine.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Requests    </span> 10M DAU × 10 searches × 20 keystrokes = <b>2B per day</b>, ≈ 23,000/s
-<span class="k">Peak        </span> ≈ 2×                                   ≈ <b>50,000/s</b>
-<span class="k">Prefix index</span> ≈ 1B prefixes × 5 IDs × 8 B         ≈ <b>40 GB</b> plus keys, so shard it</pre>
-  <div class="cols">
-    <div><h4>API</h4>
-<pre class="code">GET /v1/suggest?q=tw&amp;lang=en
-<span class="c">→ 200 Cache-Control: max-age=3600
-  { "suggestions": ["twitter", "twitch",
-    "twilight", "twins", "tweetdeck"] }</span></pre></div>
-    <div><h4>What each trie node stores</h4>
-<pre class="code">prefix  top 5 completions, precomputed
-t       twitter, twitch, tiktok, target, translate
-tw      twitter, twitch, twilight, twins, tweetdeck
-twi     twitter, twitch, twilight, twins, twine</pre></div>
-  </div>
-  <p>Storing the top five at every node is what makes serving fast: a lookup walks down as many nodes as the prefix has characters and returns the stored list, with no need to search the subtree below.</p>
-
-  <h3>Deep dive: where suggestions live</h3>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Approach</th><th>Serving</th><th>Updating</th><th>Fits when</th></tr></thead>
-    <tbody>
-      <tr><td><b>Trie in memory, top 5 per node</b> <span class="tag g">Common pick</span></td><td>Walk the prefix, return the list</td><td>Rebuilt offline and swapped in</td><td>The classic interview answer</td></tr>
-      <tr><td><b>Prefix → top 5 in a key value store</b></td><td>One GET per keystroke</td><td>Batch write every prefix</td><td>Simple to shard and cache, more storage</td></tr>
-      <tr><td><b>Search engine completion suggester</b></td><td>In memory automaton with fuzzy matching</td><td>Near real time indexing</td><td>You already run Elasticsearch or OpenSearch and need typo tolerance</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Deep dive: the data pipeline</h3>
-  <p>Search logs flow into a stream. A batch job counts queries over the last few weeks with older counts weighted less; a streaming job counts the last hour to catch trending terms. The scores are merged, a builder produces a new trie, writes it to object storage, and serving nodes load it and swap it in atomically. Reads never wait for writes.</p>
-  <h3>Deep dive: cutting the load</h3>
-  <ul class="plain">
-    <li><b>Debounce</b> in the client: send only after a short pause in typing.</li>
-    <li><b>Cache</b> responses in the browser, and at the CDN for short prefixes, which are the hottest and identical for everyone.</li>
-    <li><b>Shard by prefix range</b> using a shard map balanced by traffic, because far more queries start with “s” than with “x”.</li>
-  </ul>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>A harmful term starts trending. How do you remove it right now?</summary><p>Filter results against a blocklist at serving time, before returning them. The next rebuild removes the term from the trie itself.</p></details>
-    <details class="qa"><summary>How would you personalize suggestions?</summary><p>Blend the global top results with the user’s own recent searches, kept on the device or in a small per user store, and merge them in the client or at the edge.</p></details>
-    <details class="qa"><summary>How do you handle typos?</summary><p>Fuzzy matching by edit distance. It is much more expensive, so run it only when the exact prefix returns few results; completion suggesters in search engines support it directly.</p></details>
-    <details class="qa"><summary>What about other languages?</summary><p>Build one trie per language or region, normalize Unicode, and for languages typed through an input method, such as Chinese pinyin, index the typed form as well as the final characters.</p></details>
-  </div>
-</section>
-
-<!-- V.6 Web crawler -->
-<section class="sheet" id="c-crawl">
-  <header class="sheet-head">
-    <div class="sheet-meta"><span class="code-tag">V.6</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Intermediate</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
-    <h2>Web crawler</h2>
-    <p class="sub">A crawler is a loop: take a URL, fetch it, extract its links, repeat. At a billion pages the hard parts are staying polite to every website, never fetching the same thing twice, and surviving the strange corners of the web.</p>
-  </header>
-  <div class="vplayer" data-v="crawl"></div>
-  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design a web crawler that collects a billion pages a month for a search engine.</p></div>
-  <div class="cols">
-    <div><h4>Functional requirements</h4><ul class="plain"><li>Start from seed URLs and follow links.</li><li>Store page content for indexing.</li><li>Recrawl pages according to how often they change.</li><li>Obey robots.txt.</li></ul></div>
-    <div><h4>Non-functional requirements</h4><ul class="plain"><li>Politeness: never overload any single website.</li><li>Scales to hundreds of fetcher machines.</li><li>Robust to broken HTML, slow servers and crawler traps.</li><li>Extensible to new content types such as PDFs.</li></ul></div>
-  </div>
-  <h4>Estimates</h4>
-<pre class="calc"><span class="k">Fetch rate </span> 1B pages ÷ 2.6M s per month         ≈ <b>385 pages/s</b>, peak ≈ 800
-<span class="k">Storage    </span> 1B × 500 KB                         = <b>500 TB per month</b>, ≈ 30 PB in 5 years
-<span class="k">URL seen   </span> 10B URLs in a Bloom filter at 1%    ≈ <b>12 GB</b> of memory</pre>
-
-  <h3>Deep dive: the URL frontier</h3>
-  <figure class="plate">
-    <div class="plate-scroll"><svg class="dg" id="frontier-svg" role="img" aria-label="URL frontier: a prioritizer feeds front queues by priority, a host router moves URLs into one back queue per host, and fetchers take from a host only when its delay has passed"></svg></div>
-    <figcaption><b>Front queues decide what matters, back queues decide when.</b> The prioritizer ranks URLs by importance and how often the page changes. The router keeps one back queue per host, and a fetcher may take that host’s next URL only after its politeness delay has passed, tracked in a heap of next allowed times.</figcaption>
-  </figure>
-  <h3>Deep dive: never twice</h3>
-  <div class="cols">
-    <div>
-      <h4>Same URL</h4>
-      <p>Normalize first: lowercase the host, drop fragments, sort query parameters, strip tracking parameters. Then check a <b>Bloom filter</b> of URLs already seen. A false positive means a page is occasionally skipped, which is acceptable; it never causes a duplicate fetch.</p>
-    </div>
-    <div>
-      <h4>Same content</h4>
-      <p>Mirrors and session parameters serve identical pages under many URLs. A checksum of the content catches exact copies; <b>SimHash</b> catches near duplicates, such as the same article with a different ad block.</p>
-    </div>
-  </div>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>Trap</th><th>What happens</th><th>Defense</th></tr></thead>
-    <tbody>
-      <tr><td><b>Endless calendars</b></td><td>“Next month” links forever</td><td>Maximum depth and pages per host</td></tr>
-      <tr><td><b>Session IDs in URLs</b></td><td>Every visit looks like a new page</td><td>Strip known parameters, content dedupe</td></tr>
-      <tr><td><b>Generated link farms</b></td><td>Pages that link to ever new pages</td><td>URL length limits, per host budgets</td></tr>
-      <tr><td><b>Slow servers</b></td><td>Fetchers sit idle waiting</td><td>Tight timeouts; one host per back queue isolates it</td></tr>
-    </tbody>
-  </table></div>
-
-  <div class="probe">
-    <h4>What the interviewer probes next</h4>
-    <details class="qa"><summary>How do you decide when to recrawl a page?</summary><p>Estimate each page’s change rate from past crawls: news front pages hourly, documentation monthly. Use conditional requests with <code>If-Modified-Since</code> or <code>ETag</code>, so unchanged pages return a 304 with no body.</p></details>
-    <details class="qa"><summary>What about pages built with JavaScript?</summary><p>Send them to a separate render queue served by headless browsers. Rendering costs far more than fetching, so do it only when the static HTML lacks the content.</p></details>
-    <details class="qa"><summary>How are hosts split across crawler machines?</summary><p>Hash the hostname to a machine with consistent hashing. One machine then owns all politeness state for a host, and adding machines moves only some hosts.</p></details>
-    <details class="qa"><summary>DNS turns out to be the bottleneck. Why, and what helps?</summary><p>Each lookup can take tens to hundreds of milliseconds and many resolvers are single threaded. Run a caching resolver on every crawler machine and respect record TTLs.</p></details>
-  </div>
-</section>
 
 <!-- V.4 Nearby places -->
 <section class="sheet" id="c-geo">
