@@ -91,6 +91,10 @@ SECTIONS.push({
   glossary: [["API design", "Networking"], ["Client server", "Networking"], ["REST", "Networking"], ["GraphQL", "Networking"], ["gRPC", "Networking"], ["Serialization", "Networking"]],
   faq: ["What makes a good REST API?", "JSON or Protobuf: how should services serialize data?"],
   quiz: "A client pages through a feed with OFFSET while new posts arrive", tradeoff: "Offset or cursor pagination",
+  boards: {
+    "api-paging": ["30 to 26", "27 to 23", "the last one shown", "25 to 21"],
+    "api-styles": ["3 round trips", "1 query", "gRPC"],
+  },
   sim: async (page, bad) => {
     const last = async (id) => ((await page.locator(`#${id} li`).last().textContent()) || "").replace(/\s+/g, " ").trim();
     const has = async (id, part) => { const t = await text(page, id); if (!t.includes(part)) bad(`#${id} shows "${t}", expected "${part}"`); };
