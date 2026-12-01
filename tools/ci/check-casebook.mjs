@@ -230,6 +230,10 @@ SECTIONS.push({
   glossary: [["Blue green deployment", "Operations"], ["Canary release", "Operations"], ["Feature flags", "Operations"], ["Rolling deploy", "Operations"]],
   faq: ["Blue green or canary: which should you use?", "What are feature flags, and what do they cost?"],
   quiz: "Version 2 fails 10% of requests", tradeoff: "Blue green or canary",
+  boards: {
+    "dp-canary": ["10%", "100,000", "1,000", "100 hit the bug", "1.1%"],
+    "dp-bluegreen": ["100,000", "10,000 hit the bug"],
+  },
   sim: async (page, bad, where) => {
     const run = async (strat, bug, hit, stop) => {
       await seg(page, "dp-strat", strat); await seg(page, "dp-bug", bug);
