@@ -61,14 +61,13 @@
 <style>
   /* Layout: header, algorithm + input pickers, then the array with live counters on the left and the Java source on the right */
   :root {
-    --bg: #f2f6f6;
-    --surface: #ffffff;
-    --ink: #162024;
-    --muted: #586a70;
-    --line: #d3dee0;
-    --line-strong: #98abb0;
-    --accent: #2457d6;
-    --accent-soft: #e3eafc;
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
     --wait: #945900;
     --wait-soft: #fbefdc;
     --ok: #1c7643;
@@ -76,27 +75,27 @@
     --bad: #b3261e;
     --cell-bg: #eef3f4;
     --cell-line: #c9d6d9;
-    --code-bg: #edf2f3;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --code-bg: #F0F4F2;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-      --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
       --wait: #f0b54d; --wait-soft: #3a2c12; --ok: #5fd08f; --ok-soft: #143524; --bad: #ff8a80;
       --cell-bg: #1c282c; --cell-line: #33454a;
-      --code-bg: #121a1d;
+      --code-bg: #121A17;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-    --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
     --wait: #f0b54d; --wait-soft: #3a2c12; --ok: #5fd08f; --ok-soft: #143524; --bad: #ff8a80;
     --cell-bg: #1c282c; --cell-line: #33454a;
-    --code-bg: #121a1d;
+    --code-bg: #121A17;
     color-scheme: dark;
   }
 
@@ -143,7 +142,7 @@
   .arr { --cell: 46px; display: flex; gap: 5px; width: max-content; margin: 0 auto; padding: 2px 4px; }
   @media (max-width: 480px) { .arr { --cell: 40px; } }
   .slot { display: grid; justify-items: center; gap: 3px; width: var(--cell); }
-  .mark { height: 18px; font: 700 12px var(--mono); color: var(--accent); display: flex; gap: 3px; }
+  .mark { height: 18px; font: 700 12px var(--mono); color: var(--cur); display: flex; gap: 3px; }
   .mark .m2 { color: var(--wait); }
   .box {
     width: var(--cell); height: var(--cell); border-radius: 7px; position: relative;
@@ -152,7 +151,7 @@
     transition: background 0.3s, border-color 0.3s, opacity 0.3s, transform 0.2s;
   }
   .sub { font: 400 10.5px var(--mono); color: var(--muted); }
-  .box.cur { border: 3px solid var(--accent); background: var(--accent-soft); }
+  .box.cur { border: 3px solid var(--cur); background: var(--cur-soft); }
   .box.probe { border: 2.5px dashed var(--wait); background: var(--wait-soft); }
   .box.found { border: 3px solid var(--ok); background: var(--ok-soft); }
   .box.done { opacity: 0.38; }
@@ -166,8 +165,8 @@
   .chip .arrow { color: var(--muted); font-weight: 400; }
   .chip.hit { border-color: var(--ok); background: var(--ok-soft); }
   .chip.miss { border-color: var(--wait); border-style: dashed; color: var(--muted); background: transparent; }
-  .chip.new { border-color: var(--accent); background: var(--accent-soft); animation: pop 0.35s ease-out; }
-  .chip.upd { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.new { border-color: var(--cur); background: var(--cur-soft); animation: pop 0.35s ease-out; }
+  .chip.upd { border-color: var(--cur); background: var(--cur-soft); }
   @keyframes pop { from { transform: translateY(-6px); opacity: 0; } }
 
   .explain { margin: 0; min-height: 3.1em; max-width: 62ch; }
@@ -179,7 +178,7 @@
 
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
   .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 2px solid transparent; }
-  .l-cur { border-color: var(--accent) !important; background: var(--accent-soft); }
+  .l-cur { border-color: var(--cur) !important; background: var(--cur-soft); }
   .l-probe { border-color: var(--wait) !important; border-style: dashed !important; background: var(--wait-soft); }
   .l-found { border-color: var(--ok) !important; background: var(--ok-soft); }
   .l-done { background: var(--cell-bg); border-color: var(--cell-line) !important; opacity: 0.4; }
@@ -189,7 +188,7 @@
   .code-head span { font-size: 12px; color: var(--muted); }
   pre.code { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 0; font: 400 12.5px/1.6 var(--mono); overflow-x: auto; }
   pre.code .ln { display: block; padding: 0 14px; white-space: pre; border-left: 3px solid transparent; transition: background 0.25s; }
-  pre.code .ln.hl { background: var(--accent-soft); border-left-color: var(--accent); }
+  pre.code .ln.hl { background: var(--cur-soft); border-left-color: var(--cur); }
   pre.code .ln.dim { color: var(--muted); }
   .note { margin: 0; font-size: 14px; color: var(--muted); }
   .note b { color: var(--ink); }
@@ -213,8 +212,8 @@
   .cmp th, .cmp td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .cmp th { font: 600 12px var(--body); color: var(--muted); }
   .cmp td.mono { font: 500 12.5px var(--mono); }
-  .cmp tr.sel td { background: var(--accent-soft); }
-  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+  .cmp tr.sel td { background: var(--cur-soft); }
+  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--cur); font-weight: 600; }
   .cmp .bad { color: var(--wait); font-weight: 600; }
   .cmp .best { color: var(--ok); font-weight: 600; }
 
@@ -227,6 +226,8 @@
     .panel { padding: 14px; }
     .counter { margin-left: 0; width: 100%; }
   }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">

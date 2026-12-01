@@ -61,37 +61,36 @@
 <style>
   /* Layout: header, algorithm + input pickers, then the number line (and graph / events) on the left and the Java source on the right */
   :root {
-    --bg: #f2f6f6;
-    --surface: #ffffff;
-    --ink: #162024;
-    --muted: #586a70;
-    --line: #d3dee0;
-    --line-strong: #98abb0;
-    --accent: #2457d6;
-    --accent-soft: #e3eafc;
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
     --wait: #945900;
     --bar: #dfe7ea;
     --bar-line: #a9bbc0;
-    --code-bg: #edf2f3;
+    --code-bg: #F0F4F2;
     --err: #b3261e;
     --c-1: #f1a7c1; --c-2: #a9c4f7; --c-3: #f6c08f; --c-4: #b9a8f0; --c-5: #8fd4c3; --c-6: #e9d27a;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-      --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
-      --wait: #f0b54d; --bar: #243136; --bar-line: #4a5f65; --code-bg: #121a1d; --err: #ff8a80;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
+      --wait: #f0b54d; --bar: #243136; --bar-line: #4a5f65; --code-bg: #121A17; --err: #ff8a80;
       --c-1: #8a3a58; --c-2: #2f4f8f; --c-3: #8a5426; --c-4: #54428f; --c-5: #22685a; --c-6: #7a6a1f;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-    --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
-    --wait: #f0b54d; --bar: #243136; --bar-line: #4a5f65; --code-bg: #121a1d; --err: #ff8a80;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
+    --wait: #f0b54d; --bar: #243136; --bar-line: #4a5f65; --code-bg: #121A17; --err: #ff8a80;
     --c-1: #8a3a58; --c-2: #2f4f8f; --c-3: #8a5426; --c-4: #54428f; --c-5: #22685a; --c-6: #7a6a1f;
     color-scheme: dark;
   }
@@ -139,15 +138,15 @@
   .row.res .lab { color: var(--ink); font-weight: 700; letter-spacing: 0.04em; }
   .bar { position: absolute; top: 2px; height: 18px; border-radius: 5px; background: var(--bar); border: 1.5px solid var(--bar-line);
     transition: left 0.4s ease, width 0.4s ease, background 0.3s, border-color 0.3s, box-shadow 0.2s; }
-  .bar.cur { box-shadow: 0 0 0 2.5px var(--accent); z-index: 2; }
-  .bar.other { box-shadow: 0 0 0 2.5px var(--accent); border-style: dashed; }
+  .bar.cur { box-shadow: 0 0 0 2.5px var(--cur); z-index: 2; }
+  .bar.other { box-shadow: 0 0 0 2.5px var(--cur); border-style: dashed; }
   .bar.open { border-color: var(--wait); border-width: 2.5px; }
   .bar.rb { font: 700 11px/15px var(--mono); color: var(--ink); text-align: center; white-space: nowrap; overflow: visible; }
-  .bar.rb.active { box-shadow: 0 0 0 2.5px var(--accent); }
+  .bar.rb.active { box-shadow: 0 0 0 2.5px var(--cur); }
   .bar.rb.new { animation: pop 0.35s ease-out; }
   .sep { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line-strong); }
-  .scan { position: absolute; top: 18px; width: 0; border-left: 2.5px solid var(--accent); transition: left 0.4s ease; z-index: 3; pointer-events: none; }
-  .scan span { position: absolute; top: -16px; left: 4px; font: 700 11px var(--mono); color: var(--accent); white-space: nowrap; }
+  .scan { position: absolute; top: 18px; width: 0; border-left: 2.5px solid var(--cur); transition: left 0.4s ease; z-index: 3; pointer-events: none; }
+  .scan span { position: absolute; top: -16px; left: 4px; font: 700 11px var(--mono); color: var(--cur); white-space: nowrap; }
 
   /* overlap graph */
   .graph-wrap { display: grid; gap: 6px; }
@@ -161,7 +160,7 @@
   .chip { display: inline-grid; place-items: center; height: 26px; padding: 0 7px; border-radius: 6px; font: 600 12px var(--mono); background: var(--surface); border: 1.5px solid var(--line-strong); }
   .chip.past { opacity: 0.45; }
   .chip.wait { border-color: var(--wait); }
-  .chip.top { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.top { border-color: var(--cur); background: var(--cur-soft); }
   .chip.new { animation: pop 0.35s ease-out; }
   @keyframes pop { from { transform: translateY(-6px); opacity: 0; } }
 
@@ -176,16 +175,16 @@
   .legend i { display: inline-block; width: 22px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 6px; border: 1.5px solid transparent; }
   .l-idle { background: var(--bar); border-color: var(--bar-line) !important; }
   .l-done { background: linear-gradient(90deg, var(--c-1) 50%, var(--c-2) 50%); }
-  .l-cur { background: var(--bar); box-shadow: 0 0 0 2.5px var(--accent); }
+  .l-cur { background: var(--bar); box-shadow: 0 0 0 2.5px var(--cur); }
   .l-open { background: var(--bar); border-color: var(--wait) !important; border-width: 2.5px !important; }
-  .l-scan { width: 3px !important; height: 14px !important; background: var(--accent); border-radius: 0 !important; }
+  .l-scan { width: 3px !important; height: 14px !important; background: var(--cur); border-radius: 0 !important; }
 
   .code-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .code-head h3 { margin: 0; font: 600 14px var(--mono); }
   .code-head span { font-size: 12px; color: var(--muted); }
   pre.code { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 0; font: 400 12.5px/1.6 var(--mono); overflow-x: auto; }
   pre.code .ln { display: block; padding: 0 14px; white-space: pre; border-left: 3px solid transparent; transition: background 0.25s; }
-  pre.code .ln.hl { background: var(--accent-soft); border-left-color: var(--accent); }
+  pre.code .ln.hl { background: var(--cur-soft); border-left-color: var(--cur); }
   pre.code .ln.dim { color: var(--muted); }
   .note { margin: 0; font-size: 14px; color: var(--muted); }
   .note b { color: var(--ink); }
@@ -207,8 +206,8 @@
   .cmp th, .cmp td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .cmp th { font: 600 12px var(--body); color: var(--muted); }
   .cmp td.mono { font: 500 12.5px var(--mono); }
-  .cmp tr.sel td { background: var(--accent-soft); }
-  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+  .cmp tr.sel td { background: var(--cur-soft); }
+  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--cur); font-weight: 600; }
   .cmp .bad { color: var(--wait); font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -220,6 +219,8 @@
     .panel { padding: 14px; }
     .counter { margin-left: 0; width: 100%; }
   }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">
@@ -771,11 +772,11 @@
     });
     if (g.pair) {
       const [a, b] = g.pair;
-      h += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" style="stroke:var(--accent);stroke-width:3;${g.pairHit ? '' : 'stroke-dasharray:5 5;opacity:.7'}"/>`;
+      h += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" style="stroke:var(--cur);stroke-width:3;${g.pairHit ? '' : 'stroke-dasharray:5 5;opacity:.7'}"/>`;
     }
     pos.forEach(([x, y], i) => {
       const fill = s.comp[i] >= 0 ? compColor(s.comp[i]) : 'var(--surface)';
-      const stroke = s.cur === i || s.other === i ? 'var(--accent)' : onStack.has(i) ? 'var(--wait)' : 'var(--line-strong)';
+      const stroke = s.cur === i || s.other === i ? 'var(--cur)' : onStack.has(i) ? 'var(--wait)' : 'var(--line-strong)';
       const sw = s.cur === i || s.other === i ? 3.5 : onStack.has(i) ? 3 : 1.5;
       h += `<circle cx="${x}" cy="${y}" r="16" style="fill:${fill};stroke:${stroke};stroke-width:${sw}"/>`;
       h += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--mono)">${L(i)}</text>`;
