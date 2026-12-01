@@ -315,6 +315,10 @@ dl.rows { margin: 0; }
 .tile-wrap:hover { border-color: var(--petrol); }
 .tile-wrap .tile { border: 0; background: transparent; padding-bottom: 12px; }
 .tile-wrap .probs { padding: 10px 18px 14px; border-top: 1px dashed var(--mist); }
+.parts-h { margin: 26px 0 12px; font: 600 12.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.tiles.parts .tile { padding: 14px 16px; }
+.tiles.parts .tile-title { font-size: 1.02rem; }
+.tiles.parts .tile-sum { font-size: .92rem; }
 
 /* services cards */
 .svcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 32px; border-top: 1px solid var(--mist); }
