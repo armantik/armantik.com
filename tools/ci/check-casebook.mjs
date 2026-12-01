@@ -172,6 +172,10 @@ SECTIONS.push({
   glossary: [["Monolith", "Architecture"], ["Microservices", "Architecture"], ["Service discovery", "Architecture"], ["Sidecar", "Architecture"], ["Service mesh", "Architecture"], ["Backend for frontend (BFF)", "Architecture"], ["Strangler pattern", "Architecture"]],
   faq: ["What is a service mesh, and do you need one?", "How do you move from a monolith to microservices without a big rewrite?"],
   quiz: "What does a sidecar proxy add to a service", tradeoff: "Client library or service mesh",
+  boards: {
+    "ms-path": ["BFF", "gateway", "2 are healthy", "mutual TLS", "control plane"],
+    "ms-strangler": ["/catalog", "/cart", "2 of 4 routes moved", "/checkout", "/account"],
+  },
   sim: async (page, bad, where) => {
     await expectText(page, where, "ms-step", "Step 1 of 6");
     for (let i = 0; i < 5; i++) await click(page, "ms-next");
