@@ -59,35 +59,34 @@
 <style>
   /* Layout: header, "I need to…" picker, family map, filter bar, collection cards grid, complexity table, pitfalls */
   :root {
-    --bg: #f3f5f7;
-    --surface: #ffffff;
-    --ink: #171c24;
-    --muted: #5a6474;
-    --line: #d8dde5;
-    --line-strong: #a0aab8;
-    --accent: #2457d6;
-    --accent-soft: #e3eafc;
-    --code-bg: #eff2f6;
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
+    --code-bg: #F0F4F2;
     --fast: #1a774d; --fast-soft: #ddf2e6;
     --mid: #986010;  --mid-soft: #fbf0dc;
     --slow: #bc3b2a; --slow-soft: #fbe6e2;
     --f-list: #2f6fd0; --f-queue: #0e7e73; --f-set: #8a4fd0; --f-map: #af5826; --f-conc: #b8366e; --f-special: #5f6b2a;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1217; --surface: #171c24; --ink: #e6eaf0; --muted: #98a2b2;
-      --line: #2a313c; --line-strong: #4f5a6a; --accent: #84a5ff; --accent-soft: #1d2a4d; --code-bg: #12161c;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d; --code-bg: #121A17;
       --fast: #52c98f; --fast-soft: #15362a; --mid: #e7b24f; --mid-soft: #3a2c12; --slow: #ff7d69; --slow-soft: #3d1f1a;
       --f-list: #7ea6ff; --f-queue: #4fd1c1; --f-set: #c39bff; --f-map: #ff9f68; --f-conc: #ff7fb0; --f-special: #c5d36b;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1217; --surface: #171c24; --ink: #e6eaf0; --muted: #98a2b2;
-    --line: #2a313c; --line-strong: #4f5a6a; --accent: #84a5ff; --accent-soft: #1d2a4d; --code-bg: #12161c;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d; --code-bg: #121A17;
     --fast: #52c98f; --fast-soft: #15362a; --mid: #e7b24f; --mid-soft: #3a2c12; --slow: #ff7d69; --slow-soft: #3d1f1a;
     --f-list: #7ea6ff; --f-queue: #4fd1c1; --f-set: #c39bff; --f-map: #ff9f68; --f-conc: #ff7fb0; --f-special: #c5d36b;
     color-scheme: dark;
@@ -160,7 +159,7 @@
   .uses b { font-weight: 600; }
   .probs { display: flex; flex-wrap: wrap; gap: 5px; }
   .prob { font: 500 12px var(--body); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
-  a.prob { color: var(--accent); border-color: var(--accent); }
+  a.prob { color: var(--cur); border-color: var(--cur); }
   pre.snip { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; font: 400 12.5px/1.55 var(--mono); overflow-x: auto; white-space: pre; }
   .pit { margin: 0; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: var(--slow-soft); border-left: 3px solid var(--slow); }
   .pit b { color: var(--slow); }
@@ -184,6 +183,8 @@
 
   @media (prefers-reduced-motion: reduce) { .coll { transition: none; } }
   @media (max-width: 480px) { body { padding: 20px 16px 44px; } .card { padding: 13px; } }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">
