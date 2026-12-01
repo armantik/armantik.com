@@ -333,6 +333,10 @@ SECTIONS.push({
   glossary: [["Query optimization", "Data"], ["Connection pooling", "Data"], ["Cache warming", "Data"], ["N+1 queries", "Data"], ["Index", "Data"]],
   faq: ["How do you find out why a query is slow?", "What is the N+1 query problem?"],
   quiz: "A query filters orders on customer_id and created_at", tradeoff: "Add an index or not",
+  boards: {
+    "db-index": ["1,000,000", "400 ms", "100 orders", "2 ms", "0.3 ms"],
+    "db-n1": ["51 queries", "51 ms", "1 query", "1 ms"],
+  },
   sim: async (page, bad) => {
     for (const [choice, plan, rows, time] of [
       ["No index", "Seq scan", "1,000,000", "about 400 ms"],
