@@ -116,6 +116,10 @@ SECTIONS.push({
   glossary: [["Observability", "Operations"], ["Logging", "Operations"], ["Metrics", "Operations"], ["Distributed tracing", "Operations"], ["Correlation ID", "Operations"], ["Monitoring", "Operations"], ["Alerting", "Operations"], ["Time series database", "Operations"]],
   faq: ["What is a correlation ID, and how do you pass it along?", "What should you alert on?"],
   quiz: "A checkout is slow, but every service's average latency looks normal", tradeoff: "Logs or metrics",
+  boards: {
+    "ob-trace": ["4bf92f3577b34da6", "1.06 s", "930 ms", "500 ms"],
+    "ob-id": ["4bf92f3577b34da6", "traceparent", "order 7731"],
+  },
   sim: async (page, bad, where) => {
     const TRACE = "trace=4bf92f3577b34da6";
     await expectText(page, where, "ob-total", "260 ms");
