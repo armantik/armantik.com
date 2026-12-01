@@ -87,7 +87,7 @@ const DS = {
     const xs = b.cells(150, 40, [1, 3, 5, 7, 4], { w: 32, h: 28, size: 15, hl: { 0: 'gl' } });
     xs.forEach((x, i) => b.text(x, 84, String(i), { size: 11, c: 'm' }));
     b.text(230, 24, 'the same heap as an array', { size: 12, c: 'm' });
-    b.text(150, 112, 'children of i: 2i + 1 and 2i + 2', { size: 13, c: 'b', anchor: 'start' });
+    b.text(150, 112, 'children of i: 2i + 1, 2i + 2', { size: 13, c: 'b', anchor: 'start' });
     b.text(150, 140, 'peek the smallest: O(1)', { size: 13, c: 'g', anchor: 'start' });
     b.text(150, 162, 'offer, poll: O(log n)', { size: 13, anchor: 'start' });
   },
@@ -100,7 +100,8 @@ const DS = {
     b.text(160, 18, 'hash(key) % 5 picks the bucket', { size: 13, c: 'b' });
     if (order) {
       // the order list: a number on each entry, in the order it was added
-      [[97, 52, 2], [202, 65, 4], [132, 113, 1], [132, 137, 3]].forEach(([x, y, n]) => { b.circle(x, y, 15, 'o', { strokeWidth: 1.4 }); b.text(x, y, String(n), { size: 11, c: 'o', bold: true, middle: true }); });
+      // cat's number sits above its box: the arrow to dog takes the space to its right
+      [[97, 40, 2], [202, 65, 4], [132, 113, 1], [132, 137, 3]].forEach(([x, y, n]) => { b.circle(x, y, 15, 'o', { strokeWidth: 1.4 }); b.text(x, y, String(n), { size: 11, c: 'o', bold: true, middle: true }); });
       b.text(316, 98, 'plus a list in', { size: 12, c: 'o', anchor: 'end' });
       b.text(316, 114, 'insertion order:', { size: 12, c: 'o', anchor: 'end' });
       b.text(316, 130, 'ant, cat, bee, dog', { size: 12, c: 'o', anchor: 'end' });

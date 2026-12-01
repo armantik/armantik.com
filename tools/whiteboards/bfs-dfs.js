@@ -35,7 +35,7 @@ const boards = {
     graph(b, { fill: lv });
     [[60, 'start'], [150, '1 step'], [240, '2 steps'], [330, '3 steps']].forEach(([x, t]) => b.text(x, 214, t, { size: 14, c: 'm' }));
     b.cross(195, 162, 'r', 7);
-    b.text(372, 56, '✗ on 3-4: from 3,\nthe 4 is already\nseen, so skip it', { size: 14, c: 'r', anchor: 'start' });
+    b.text(372, 56, '✗ on 3-4:\nfrom 3, the 4\nis already seen,\nso skip it', { size: 14, c: 'r', anchor: 'start' });
     b.text(30, 250, 'queue', { size: 14, c: 'm', anchor: 'start' });
     chips(b, 78, 252, [[1], [2, 3], [3, 4, 5], [4, 5], [5, 6], [6]]);
     b.text(240, 288, 'order: 1, 2, 3, 4, 5, 6', { size: 18, c: 'g', bold: true });
