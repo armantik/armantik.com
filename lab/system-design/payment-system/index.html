@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Design a Payment System: Idempotency and a Ledger</title>
+<meta name="description" content="How to design a payment backend: idempotency keys so a retry never charges twice, a double entry ledger and nightly reconciliation.">
+<meta name="author" content="Arman Ajabkhani">
+<meta property="og:title" content="Design a Payment System: Idempotency and a Ledger">
+<meta property="og:description" content="How to design a payment backend: idempotency keys so a retry never charges twice, a double entry ledger and nightly reconciliation.">
+<meta property="og:url" content="https://armantik.com/lab/system-design/payment-system/">
+<link rel="canonical" href="https://armantik.com/lab/system-design/payment-system/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="armantik.com">
+<meta property="article:modified_time" content="2026-11-30">
+<meta property="og:image" content="https://armantik.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arman Ajabkhani, Senior Backend Engineer: Java and Go, AI engineering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://armantik.com/assets/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "@id": "https://armantik.com/lab/system-design/payment-system/#guide", "name": "Design a Payment System: Idempotency and a Ledger", "headline": "Design a Payment System", "description": "How to design a payment backend: idempotency keys so a retry never charges twice, a double entry ledger and nightly reconciliation.", "url": "https://armantik.com/lab/system-design/payment-system/", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "dateModified": "2026-11-30", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Case study", "educationalLevel": "Advanced", "about": ["System design", "System design interview", "Payments", "Idempotency"], "teaches": ["Idempotency keys and safe retries", "A double entry ledger", "The outbox pattern and sagas", "Reconciliation with the PSP"], "isPartOf": {"@id": "https://armantik.com/lab/system-design-casebook.html#guide"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "armantik.com", "item": "https://armantik.com/"}, {"@type": "ListItem", "position": 2, "name": "Learning Lab", "item": "https://armantik.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "System Design Casebook", "item": "https://armantik.com/lab/system-design-casebook.html"}, {"@type": "ListItem", "position": 4, "name": "Payment system", "item": "https://armantik.com/lab/system-design/payment-system/"}]}]}</script>
+<link rel="icon" href="../../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../../assets/fonts/site.css">
+<link rel="stylesheet" href="../../../assets/whiteboard.css">
+<link rel="stylesheet" href="../casebook.css">
+<link rel="stylesheet" href="../../../assets/help-foot.css">
+</head>
+<body>
+<nav class="aa-labbar aa-pad" aria-label="armantik.com"><a class="aa-home" href="../../../index.html"><svg data-logo="logo" viewBox="0 0 475.9 100" width="76" height="16" role="img" aria-label="Arman Ajabkhani" style="--logo-tick:var(--aa-accent)"><path fill="currentColor" d="M0 98.6 24.9 0H46.6L71.6 98.6H54.3L48.9 74.7H22.7L17.3 98.6ZM25.8 60.9H45.8L39.9 34.5Q38.4 27.8 37.3 22.5Q36.2 17.2 35.8 14.7Q35.4 17.2 34.4 22.5Q33.4 27.8 31.8 34.3ZM89.1 98.6V24.3H105V38.5H109.2L104.2 47.2Q104.2 35.1 109.6 29.1Q115 23 125.5 23Q137.6 23 144.5 30.4Q151.4 37.8 151.4 50.9V56.4H133.6V52.2Q133.6 45 129.9 41.1Q126.2 37.2 119.7 37.2Q113.1 37.2 109.5 41.1Q105.9 45 105.9 52.2V98.6ZM164.5 98.6V24.3H178.2V34.3H181.1L178.8 36.8Q178.8 30.5 182.3 26.8Q185.8 23 191.4 23Q197.3 23 200.6 27.8Q203.9 32.7 203.9 40.9L200.9 34.3H205.5L203.8 36.8Q203.8 30.5 207.3 26.8Q210.8 23 216.6 23Q223.5 23 227.6 28.1Q231.6 33.2 231.6 42V98.6H216.8V42.7Q216.8 39.1 215.1 37Q213.5 34.9 210.4 34.9Q207.4 34.9 205.7 36.9Q204.1 38.9 204.1 42.7V98.6H191.9V42.7Q191.9 38.9 190.3 36.9Q188.6 34.9 185.5 34.9Q182.4 34.9 180.9 36.9Q179.3 38.9 179.3 42.7V98.6ZM270.8 100Q259.3 100 252.7 93.9Q246.1 87.8 246.1 77.6Q246.1 66.6 253.4 60.7Q260.7 54.7 274.1 54.7H292.6V48.4Q292.6 43 289.1 39.9Q285.5 36.9 279.5 36.9Q273.9 36.9 270.3 39.3Q266.6 41.8 265.9 45.9H249.5Q250.7 35.4 258.9 29.2Q267.2 23 280 23Q293.6 23 301.6 29.8Q309.5 36.6 309.5 48.2V98.6H293.1V85.7H290.4L293.1 82Q293.1 90.3 287 95.1Q280.9 100 270.8 100ZM276.4 87.3Q283.5 87.3 288 83.6Q292.6 80 292.6 74.2V65.1H274.3Q269.2 65.1 266.1 68.1Q263 71.1 263 75.9Q263 81.2 266.6 84.3Q270.1 87.3 276.4 87.3ZM330 98.6V24.3H346.5V38.5H351.1L346.5 42.4Q346.5 33.2 351.8 28.1Q357.2 23 366.5 23Q377.4 23 384 30.3Q390.5 37.6 390.5 49.9V98.6H373.6V51.6Q373.6 44.9 370.1 41.2Q366.6 37.6 360.3 37.6Q354.1 37.6 350.5 41.4Q346.9 45.1 346.9 52.2V98.6Z"/><path style="fill:var(--logo-tick,#0F5C55)" d="M426.0 49.3 436.3 89.7 458.9 0.0 475.9 0.0 451.0 98.6 438.5 98.6 434.0 98.6 421.5 98.6 409.0 49.3Z"/></svg></a><span class="aa-right"><a class="aa-crumb" href="../../system-design-casebook.html">Lab / System design / Casebook</a><a href="../../index.html">← All Lab guides</a><button type="button" data-theme-toggle aria-label="Switch theme">Theme</button></span></nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-ink"/></marker>
+    <marker id="ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-hot"/></marker>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="m-blue"/></marker>
+  </defs>
+</svg>
+
+<div class="shell case">
+<main>
+<section class="sheet case-sheet" id="c-pay">
+  <header class="case-head">
+    <div class="sheet-meta"><span class="code-tag">Case study V.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><button class="done-btn" type="button" aria-pressed="false">Mark done</button></div>
+    <h1>Design a Payment System</h1>
+    <p class="sub">Low throughput, zero tolerance. Here the hard part is not scale but correctness across unreliable networks: never charge twice, never lose money, and prove it with a ledger.</p>
+    <p class="byline">By <a href="../../../index.html">Arman Ajabkhani</a>, Senior Backend Engineer · Updated <time datetime="2026-11-30">30 Nov 2026</time></p>
+  </header>
+
+  <section class="answer" aria-labelledby="answer-h">
+    <h2 id="answer-h">The short answer</h2>
+    <p><b>Requirements.</b> Charge customers through a payment service provider (PSP) such as Stripe or Adyen, pay sellers out, refund, and reconcile with the PSP; correctness comes first: no double charges, no lost payments, an auditable history of every movement of money, and card data never stored by us.</p>
+    <dl class="facts">
+      <div><dt>Payments</dt><dd>12 per second<small>1M a day</small></dd></div>
+      <div><dt>Peak</dt><dd>120 per second<small>Black Friday, 10×</small></dd></div>
+      <div><dt>Verdict</dt><dd>one database<small>spend the effort on correctness</small></dd></div>
+    </dl>
+    <p><b>The design.</b> Checkout sends a payment request with an idempotency key, such as the order ID, and the payment service records the order before calling the PSP, which holds the card data. A timeout means the outcome is unknown, so the service retries with the same key or asks the PSP for the status, and the PSP charges at most once. On success the wallet and a double entry ledger are written in one transaction, or through the outbox pattern. Every night, reconciliation matches the PSP’s settlement file against the ledger line by line.</p>
+  </section>
+
+  <div class="vplayer" data-v="pay"></div>
+  <div class="prompt"><span class="eyebrow">Interview prompt</span><p>Design the payment backend for a marketplace: customers pay, sellers get paid out, and the books always balance.</p></div>
+  <h2>Requirements and estimates</h2>
+  <div class="cols">
+    <div><h3 class="lbl">Functional requirements</h3><ul class="plain"><li>Pay-in: charge the customer through a payment service provider (PSP) such as Stripe or Adyen.</li><li>Pay-out to sellers, refunds.</li><li>Reconciliation with the PSP.</li></ul></div>
+    <div><h3 class="lbl">Non-functional requirements</h3><ul class="plain"><li>Correctness first: no double charges, no lost payments.</li><li>Auditable history of every movement of money.</li><li>Card data never stored by us (PCI DSS scope).</li></ul></div>
+  </div>
+  <h3 class="lbl">Estimates</h3>
+<pre class="calc"><span class="k">Payments </span> 1M per day ÷ 86,400 s     ≈ <b>12 per second</b>
+<span class="k">Peak     </span> Black Friday, 10×         ≈ <b>120 per second</b>
+<span class="k">Verdict  </span> one database handles this; spend the design effort on correctness</pre>
+
+  <h2>The flow</h2>
+  <figure class="plate">
+    <div class="plate-scroll"><svg class="dg" id="pay-svg" role="img" aria-label="Payment architecture: payment service, payment executor, PSP, card networks, webhook back to the payment service, wallet and ledger, and a nightly reconciliation job"></svg></div>
+    <figcaption><b>Money moves in the PSP; we move records.</b> The payment service records the order before calling out, the PSP confirms by webhook, and only then do the wallet and ledger change. Reconciliation compares the PSP’s settlement file with the ledger every night.</figcaption>
+  </figure>
+  <h3 class="lbl">Step by step</h3>
+  <ol class="plain">
+    <li>Checkout sends a payment request with an idempotency key, for example the order ID. The payment service stores the order as <code>NOT_STARTED</code>.</li>
+    <li>The executor calls the PSP. Card details never touch our servers: the PSP’s hosted page or SDK turns them into a token.</li>
+    <li>The PSP answers, or calls our webhook later, and the order moves to <code>SUCCESS</code> or <code>FAILED</code>.</li>
+    <li>On success, the wallet balance and ledger entries are written in one transaction, or through the outbox pattern if they live in different services.</li>
+    <li>Nightly, reconciliation matches the PSP settlement file line by line against the ledger and flags every mismatch.</li>
+  </ol>
+
+  <div class="plate">
+    <h4>Simulator: a timeout, a retry, and the idempotency key</h4>
+    <div class="controls">
+      <label class="check" for="pay-key"><input type="checkbox" id="pay-key" checked>Client sends an Idempotency-Key header</label>
+      <button class="btn primary" type="button" id="pay-run">Run: pay €50, lose the response, retry</button>
+    </div>
+    <ul class="log" id="pay-log" aria-live="polite"></ul>
+    <div class="cols" style="margin-top:12px">
+      <div><h4>Charges at the PSP</h4><dl class="readout"><div><dt>Charges</dt><dd id="pay-n">0</dd></div><div><dt>Buyer charged</dt><dd id="pay-amt">€0</dd></div></dl></div>
+      <div><h4>Idempotency table</h4><div class="tbl-wrap" style="margin:0"><table><thead><tr><th>Key</th><th>Stored result</th></tr></thead><tbody id="pay-keys"><tr><td colspan="2" class="warn" style="color:var(--ink-3)">Empty</td></tr></tbody></table></div></div>
+    </div>
+    <p class="sim-note">A timeout does not mean the charge failed. The server may have finished the work and only the response was lost. Retrying is necessary (at least once), and the idempotency key makes the retry harmless (at most once). Together they give the exactly once effect.</p>
+  </div>
+
+
+  <h2 id="whiteboard">Whiteboard</h2>
+  <p>What you sketch in the first five minutes: the retry that must not charge twice, then the ledger that proves it.</p>
+  <div class="wb-grid">
+    <article class="wb" aria-labelledby="wb-pay-retry">
+      <h3 id="wb-pay-retry">1. A timeout is not a failure</h3>
+      <p><b>Say:</b> the charge may have happened; only the answer was lost.</p>
+      <!-- wb:pay-retry --><svg class="wb-draw" viewBox="0 0 480 300" role="img" aria-label="A timeout is not a failure. The payment service asks the PSP to charge €50 with the idempotency key ord_7f3a. The PSP charges, but the answer is lost and the call times out. The service retries with the same key; the PSP has seen it and returns the first result. Retrying gives at least once, the same key gives at most once, so the buyer pays €50, once."><text class="tm" font-size="13" text-anchor="middle" x="70" y="22">payment service</text><text class="tk" font-size="15" text-anchor="middle" font-weight="700" x="400" y="22">PSP</text><path class="sm" stroke-width="1.2" d="M68.8 31.9 C72.4 81.3, 70 129.1, 71 249.2 M70.2 31.4 C71.3 118.3, 71.8 205.3, 69.2 250.4"/><path class="sm" stroke-width="1.2" d="M401.5 30.9 C400.5 80.5, 401.8 129.4, 398.3 251.5 M400.6 32.6 C399.8 79.2, 400.1 126.7, 399.6 250.1"/><path class="sk" stroke-width="1.8" d="M74.3 61.4 C146.9 57.9, 220.2 58.3, 393.5 60 M74.7 59.9 C150.9 58.3, 227.7 59.2, 394 59.9"/><path class="sk" stroke-width="1.8" d="M393.6 60.4 C391 61.8, 389.4 61.6, 385.6 63.9 M393.6 59.6 C391.4 60.7, 388.8 62.3, 385.5 64.6"/><path class="sk" stroke-width="1.8" d="M393 59.9 C392 59.3, 390.3 57.6, 386.2 55.6 M393.8 60.3 C392.1 59.1, 389.1 57.7, 385.7 54.9"/><text class="tk" font-size="13" text-anchor="middle" x="234" y="52">charge €50, key ord_7f3a</text><text class="tg" font-size="13" text-anchor="start" x="420" y="86">charged</text><path class="sg" stroke-width="2.6" d="M406 81.3L411 87L419.5 75"/><path class="sk" stroke-width="1.6" d="M395.1 98.6 C360.8 99.5, 326.3 99.4, 238.9 99 M394 99.7 C347.6 102.1, 299.4 101.6, 239.2 99"/><path class="sk" stroke-width="1.6" d="M239.9 100.9 C241.6 98.4, 243.6 97.9, 248.9 96 M240.2 100.5 C242.8 98.7, 245.9 96.6, 248.6 95.7"/><path class="sk" stroke-width="1.6" d="M239.3 100.3 C242.5 100, 244.4 102.2, 249.6 104.7 M240.4 100.1 C242.7 101.9, 245.8 103.8, 248.9 105.1"/><path class="sr" stroke-width="2.4" d="M219.5 93L233 107M233.6 93L219 106.3"/><text class="tr" font-size="14" text-anchor="middle" font-weight="700" x="150" y="126">answer lost: timeout</text><path class="so" stroke-width="1.8" d="M75.2 159.7 C145.4 162.3, 217.6 161.7, 393 158.7 M73.3 159.6 C192.4 162.8, 310.1 162.7, 394.4 160.3"/><path class="so" stroke-width="1.8" d="M394.2 159.2 C392.2 161.3, 389.8 162.6, 385.1 165.2 M393.7 160.4 C390.7 161.9, 386.9 163.3, 385.8 164.9"/><path class="so" stroke-width="1.8" d="M393.6 160.8 C393.1 158.6, 390.6 158.4, 385.8 154.7 M393.9 160 C391.9 158.9, 390.6 158.2, 384.9 155.1"/><text class="to" font-size="13" text-anchor="middle" x="234" y="152">retry, same key ord_7f3a</text><path class="sg" stroke-width="1.8" d="M392.6 196.4 C321.2 192.5, 247.9 194.5, 72.7 197.1 M394.1 195.5 C318.9 193.8, 245.1 193.9, 73.9 195.7"/><path class="sg" stroke-width="1.8" d="M74.5 195.7 C76.7 195.9, 77.9 194.6, 82.5 191.1 M74.2 196.3 C76.5 194.4, 78.9 194, 82.9 190.9"/><path class="sg" stroke-width="1.8" d="M73.9 195.1 C75.5 197.7, 78.8 199.2, 83.2 199.8 M74.4 195.9 C76.4 196.9, 78.8 198.7, 83.1 200.3"/><text class="tg" font-size="13" text-anchor="middle" x="234" y="188">seen it: here is the first result</text><text class="tk" font-size="15" text-anchor="middle" x="240" y="236">retry: at least once</text><text class="tk" font-size="15" text-anchor="middle" x="240" y="262">same key: at most once</text><text class="tg" font-size="16" text-anchor="middle" font-weight="700" x="240" y="288">the buyer pays €50, once</text></svg><!-- /wb:pay-retry -->
+      <ol class="wb-steps">
+        <li>Charge €50 with the idempotency key ord_7f3a; the response times out.</li>
+        <li>Retry with the same key: the PSP finds the key and returns the first result.</li>
+        <li>The buyer is charged €50, once.</li>
+      </ol>
+      <p class="wb-catch"><b>Next question:</b> the PSP is down. Route to a second PSP behind a circuit breaker, or fail fast and let the buyer try again.</p>
+    </article>
+    <article class="wb" aria-labelledby="wb-pay-ledger">
+      <h3 id="wb-pay-ledger">2. Every euro written twice</h3>
+      <p><b>Say:</b> debits and credits always balance, so a broken book points at its transaction.</p>
+      <!-- wb:pay-ledger --><svg class="wb-draw" viewBox="0 0 480 300" role="img" aria-label="Every euro written twice. One €50 payment debits the buyer, by card via the PSP, €50.00, and credits the seller payable €45.00 and the platform fee €5.00. Both columns total €50.00, so debits and credits always balance. Entries are append only: a refund is a new pair. Money is stored in cents, never as floating point numbers."><text class="tk" font-size="15" text-anchor="middle" font-weight="700" x="240" y="22">one €50 payment</text><path class="sk" stroke-width="2" d="M31 35.3 C117.6 37.9, 206.8 37.6, 418.8 37 M30.4 36.4 C115.8 32.9, 201.3 32.8, 419.8 36.1 M419.6 36.9 C419.6 73.1, 421.2 110.3, 421.1 163 M419.9 35.7 C420.8 71.4, 421.8 105.8, 420.4 163.9 M419.8 162.9 C303.1 162.1, 187.7 162.2, 30.5 164.3 M420.6 164.4 C328.2 165.5, 236.2 165.4, 30.4 164 M31.1 164.9 C28.5 121, 27.6 75.1, 28.7 35.7 M29.3 164.6 C30.5 118.8, 29.1 75.1, 30.3 36.4"/><path class="sk" stroke-width="2" d="M30.3 69.2 C118.7 66.1, 207.7 66.5, 419.6 68 M30.6 68 C123.7 66.4, 217.4 67.2, 420 67.9"/><path class="sk" stroke-width="1.6" d="M219.2 36.9 C216.5 66.5, 217.5 93, 220.7 162.2 M219.2 35.1 C218.2 68.5, 217.7 102.7, 220.5 163.6"/><path class="sk" stroke-width="1.6" d="M318 35.7 C318.7 65.6, 319.3 93.3, 322 164.8 M319.6 36.5 C321 73.2, 320.1 109.5, 321 163.3"/><text class="tm" font-size="14" text-anchor="middle" x="125" y="56.9">account</text><text class="tm" font-size="14" text-anchor="middle" x="270" y="56.9">debit</text><text class="tm" font-size="14" text-anchor="middle" x="370" y="56.9">credit</text><text class="tk" font-size="14" text-anchor="middle" x="125" y="88.9">buyer, card via PSP</text><text class="tk" font-size="14" text-anchor="middle" x="270" y="88.9">€50.00</text><text class="tk" font-size="14" text-anchor="middle" x="370" y="88.9"></text><text class="tk" font-size="14" text-anchor="middle" x="125" y="120.9">seller payable</text><text class="tk" font-size="14" text-anchor="middle" x="270" y="120.9"></text><text class="tk" font-size="14" text-anchor="middle" x="370" y="120.9">€45.00</text><text class="tk" font-size="14" text-anchor="middle" x="125" y="152.9">platform fee</text><text class="tk" font-size="14" text-anchor="middle" x="270" y="152.9"></text><text class="tk" font-size="14" text-anchor="middle" x="370" y="152.9">€5.00</text><path class="sk" stroke-width="2.4" d="M30.6 169.2 C119.3 170.1, 207.9 170.1, 419.4 169.4 M30 169.8 C148.9 168.5, 266.8 168.2, 419.6 169.4"/><text class="tk" font-size="15" text-anchor="middle" font-weight="700" x="125" y="192">total</text><text class="tg" font-size="15" text-anchor="middle" font-weight="700" x="270" y="192">€50.00</text><text class="tg" font-size="15" text-anchor="middle" font-weight="700" x="370" y="192">€50.00</text><text class="tg" font-size="18" text-anchor="middle" font-weight="700" x="450" y="192">=</text><text class="tg" font-size="15" text-anchor="middle" x="240" y="232">debits and credits always balance</text><text class="tk" font-size="14" text-anchor="middle" x="240" y="258">append only: a refund is a new pair</text><text class="tm" font-size="13" text-anchor="middle" x="240" y="282">money in cents, never floats</text></svg><!-- /wb:pay-ledger -->
+      <ol class="wb-steps">
+        <li>A €50 payment debits the buyer’s card, via the PSP, €50.00.</li>
+        <li>It credits the seller payable €45.00 and the platform fee €5.00.</li>
+        <li>A refund is a new pair of entries, never an edit.</li>
+      </ol>
+      <p class="wb-catch"><b>Next question:</b> reconciliation finds a mismatch. Known patterns, such as a late webhook, are fixed automatically; the rest go to finance for review.</p>
+    </article>
+  </div>
+
+  <h2>The double entry ledger</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Entry</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>
+      <tr><td class="num" style="text-align:left">1</td><td>Buyer, card via PSP</td><td class="num">€50.00</td><td class="num"></td></tr>
+      <tr><td class="num" style="text-align:left">2</td><td>Seller payable</td><td class="num"></td><td class="num">€45.00</td></tr>
+      <tr><td class="num" style="text-align:left">3</td><td>Platform fee revenue</td><td class="num"></td><td class="num">€5.00</td></tr>
+      <tr><td></td><td><b>Total</b></td><td class="num"><b>€50.00</b></td><td class="num"><b>€50.00</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Every transaction debits and credits the same total, so the sum of all entries is always zero. Entries are append only: a refund is a new pair of entries, never an edit. If the books ever fail to balance, you can trace exactly which transaction broke them.</p>
+  <h2>Retries and distributed steps</h2>
+  <ul class="plain">
+    <li><b>Retry with exponential backoff and jitter</b>: about 1, 2, 4, 8 seconds, each randomized so thousands of clients do not retry in lockstep. Then stop and alert.</li>
+    <li><b>Check before retrying an unknown outcome</b>: query the PSP for the payment’s status using the same key.</li>
+    <li><b>Outbox pattern</b>: write the state change and the event to publish in the same database transaction; a relay publishes the event afterwards. No “saved but never announced” gaps.</li>
+    <li><b>Saga</b> for multi-step flows: each step has a compensating action (a refund undoes a charge) instead of a distributed lock.</li>
+    <li><b>Store money as integers</b> in minor units (cents) with a currency code. Floating point cannot represent 0.10 exactly.</li>
+  </ul>
+  <div class="probe">
+    <h2>What the interviewer probes next</h2>
+    <details class="qa"><summary>The PSP is down. What do customers see?</summary><p>Route to a secondary PSP where contracts allow, protected by a circuit breaker so failing calls stop quickly. If none is available, fail fast with a clear error; never leave a payment in an unknown state without a follow up job to resolve it.</p></details>
+    <details class="qa"><summary>How are sellers paid out?</summary><p>A daily batch sends pay-outs through the PSP or a bank, with the same idempotency keys and ledger entries. Funds are held for a period so refunds and chargebacks can be covered.</p></details>
+    <details class="qa"><summary>What does reconciliation do with a mismatch?</summary><p>Classify it. Known patterns (a delayed webhook) are fixed automatically; unknown ones go to a finance queue for manual review. The point is that no discrepancy goes unnoticed for more than a day.</p></details>
+    <details class="qa"><summary>What is a chargeback, and how does the ledger handle it?</summary><p>The customer disputes the charge with their bank, which pulls the money back. The ledger records reversing entries against the seller’s balance, which may go negative until the next pay-out settles it.</p></details>
+  </div>
+
+  <h2>Building blocks used here</h2>
+  <ul class="blocks-list">
+      <li><a href="../../system-design-casebook.html#api"><span class="code">IV.8</span><b>API design</b><span class="why">an idempotency key on every write</span></a></li>
+      <li><a href="../../system-design-casebook.html#faults"><span class="code">IV.7</span><b>Fault tolerance</b><span class="why">retries with backoff, a circuit breaker on the PSP</span></a></li>
+      <li><a href="../../system-design-casebook.html#events"><span class="code">IV.10</span><b>Event driven architecture</b><span class="why">the outbox pattern</span></a></li>
+  </ul>
+  <nav class="case-nav" aria-label="More case studies">
+      <a class="prev" href="../key-value-store/index.html"><span class="dir">← Previous case study</span><span class="t">V.13 · Key value store</span></a>
+  </nav>
+  <p class="case-last">Want to run this as a mock interview? See <a href="../../../help/interview-prep/index.html">interview prep</a>.</p>
+</section>
+</main>
+
+<nav class="rail" aria-label="Case studies">
+  <div class="rail-inner">
+    <a class="rail-hub" href="../../system-design-casebook.html"><b>System Design Casebook</b><span>Foundations, method and building blocks, with all 14 case studies</span></a>
+    <div class="rail-top"><span class="eyebrow">Case studies</span><span class="prog"><span id="prog-n">0</span> of <span id="prog-total">14</span> done</span></div>
+    <div class="prog-track" aria-hidden="true"><span id="prog-bar"></span></div>
+    <ol class="toc">
+      <li><a href="../url-shortener/index.html" data-sheet="c-url"><span class="code">V.1</span>URL shortener<span class="tick">✓</span></a></li>
+      <li><a href="../news-feed/index.html" data-sheet="c-feed"><span class="code">V.2</span>News feed<span class="tick">✓</span></a></li>
+      <li><a href="../chat-system/index.html" data-sheet="c-chat"><span class="code">V.3</span>Chat system<span class="tick">✓</span></a></li>
+      <li><a href="../notifications/index.html" data-sheet="c-notify"><span class="code">V.4</span>Notifications<span class="tick">✓</span></a></li>
+      <li><a href="../autocomplete/index.html" data-sheet="c-auto"><span class="code">V.5</span>Autocomplete<span class="tick">✓</span></a></li>
+      <li><a href="../web-crawler/index.html" data-sheet="c-crawl"><span class="code">V.6</span>Web crawler<span class="tick">✓</span></a></li>
+      <li><a href="../nearby-places/index.html" data-sheet="c-geo"><span class="code">V.7</span>Nearby places<span class="tick">✓</span></a></li>
+      <li><a href="../ticket-booking/index.html" data-sheet="c-ticket"><span class="code">V.8</span>Ticket booking<span class="tick">✓</span></a></li>
+      <li><a href="../ride-sharing/index.html" data-sheet="c-ride"><span class="code">V.9</span>Ride sharing<span class="tick">✓</span></a></li>
+      <li><a href="../video-streaming/index.html" data-sheet="c-video"><span class="code">V.10</span>Video streaming<span class="tick">✓</span></a></li>
+      <li><a href="../file-sync/index.html" data-sheet="c-sync"><span class="code">V.11</span>File sync<span class="tick">✓</span></a></li>
+      <li><a href="../collaborative-editor/index.html" data-sheet="c-docs"><span class="code">V.12</span>Collaborative editor<span class="tick">✓</span></a></li>
+      <li><a href="../key-value-store/index.html" data-sheet="c-kv"><span class="code">V.13</span>Key value store<span class="tick">✓</span></a></li>
+      <li><a href="index.html" data-sheet="c-pay" aria-current="page"><span class="code">V.14</span>Payment system<span class="tick">✓</span></a></li>
+    </ol>
+  </div>
+</nav>
+</div>
+
+<aside class="aa-helpfoot aa-pad" id="help-foot" aria-labelledby="help-foot-h">
+  <div class="aa-hf-main">
+    <p class="aa-hf-label">/help</p>
+    <h2 class="aa-hf-h" id="help-foot-h">How can I help?</h2>
+    <ul class="aa-hf-list">
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Hard to understand?</b> Tell me which part, and I'll explain it another way.</span></li>
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Interview soon?</b> We can practice it together before the real one.</span></li>
+    </ul>
+  </div>
+  <div class="aa-hf-side">
+    <p class="aa-hf-write">Write to me</p>
+    <div class="aa-hf-contact">
+      <span class="email-img" role="img" aria-label="Email address (use Copy email or Email me)"></span>
+      <a class="ico-link" data-link="ask" href="https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform" target="_blank" rel="noopener" aria-label="Ask me: a short form"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M22.9 28.8 C30.0 28.5, 37.3 20.4, 41.3 13.1 M27.0 32.5 C30.6 26.1, 33.8 22.6, 42.0 13.5 M27.6 34.5 C30.2 31.3, 36.4 26.0, 41.5 17.9 M29.4 32.8 C31.3 30.8, 35.5 24.2, 40.9 19.9 M27.8 35.6 C32.1 34.5, 31.2 33.9, 38.3 28.3 M29.0 37.2 C32.0 32.6, 35.4 31.3, 39.0 26.2 M32.0 37.4 C32.8 36.2, 34.6 35.4, 36.6 33.2 M32.3 38.3 C32.7 36.8, 33.6 35.4, 36.9 32.8 M33.2 41.1 C34.1 40.7, 34.3 39.8, 34.8 39.4 M33.4 41.1 C33.7 40.7, 34.1 40.2, 34.9 39.6" stroke-width="1.7"/><path d="M1.5 21.6 C11.0 19.5, 18.1 17.1, 42.6 5.6 M4.4 21.6 C16.5 15.9, 30.3 11.0, 44.2 7.0 M43.9 7.1 C39.5 20.9, 36.4 30.1, 31.9 41.4 M44.5 5.7 C40.0 15.5, 39.4 25.9, 34.7 41.4 M35.7 42.7 C31.5 38.4, 24.8 31.5, 24.8 28.1 M34.5 42.8 C31.1 37.7, 27.4 34.9, 24.6 30.5 M26.1 28.6 C19.6 30.2, 15.5 26.9, 4.2 21.0 M24.3 30.8 C19.6 26.9, 13.2 24.9, 3.3 22.7" stroke-width="2.9"/><path d="M45.1 4.3 C40.8 10.0, 35.5 17.1, 24.1 27.5 M44.8 7.2 C37.9 15.5, 30.7 23.8, 24.8 30.7" stroke-width="2.9"/><path d="M23.8 31.0 C22.6 31.0, 23.9 34.8, 22.8 40.3 M23.4 30.2 C23.2 34.3, 22.2 37.6, 21.4 40.2 M21.5 40.7 C25.0 38.1, 26.2 35.9, 28.5 35.9 M21.5 40.1 C23.1 38.7, 24.3 37.5, 27.7 35.1" stroke-width="2.9"/><path d="M3.2 34.3 C5.7 34.0, 6.4 33.2, 11.2 29.3 M3.7 33.7 C6.9 32.8, 10.8 30.4, 11.7 30.0" stroke-width="2.9"/><path d="M8.9 41.7 C10.7 41.5, 11.2 41.1, 15.8 37.7 M7.8 42.5 C10.3 41.2, 11.4 40.2, 15.9 36.9" stroke-width="2.9"/></svg><span class="ico-cap">ask me</span></a>
+      <button class="copy-ico" type="button" data-copy-email aria-label="Copy email"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.5 8.4 C16.3 8.7, 17.0 5.7, 19.4 5.0 M15.6 9.3 C17.2 7.7, 18.5 5.5, 19.2 4.5 M15.7 14.4 C17.4 13.8, 19.2 11.0, 22.8 3.8 M14.4 13.5 C18.5 11.4, 20.8 7.3, 23.0 5.7 M14.3 21.0 C15.9 16.3, 21.5 11.6, 28.6 6.8 M14.9 19.6 C19.5 12.2, 24.3 6.8, 25.9 4.6 M14.3 22.8 C20.3 15.0, 27.3 8.1, 32.1 5.2 M14.1 22.8 C19.8 16.9, 27.9 11.4, 29.9 5.1 M12.2 29.5 C24.8 20.8, 30.1 9.4, 33.3 2.2 M15.1 26.6 C22.3 20.4, 30.6 10.7, 34.9 5.2 M16.0 34.3 C21.6 25.1, 31.9 17.2, 40.6 3.9 M15.8 32.7 C19.3 25.9, 26.8 17.7, 40.3 5.5 M16.2 37.3 C25.4 27.9, 25.8 24.6, 42.9 9.4 M17.7 35.9 C21.6 29.6, 28.1 21.1, 41.8 6.8 M19.1 33.2 C23.3 27.1, 30.3 20.8, 43.3 8.9 M20.8 34.5 C24.9 27.9, 31.0 23.6, 42.2 9.9 M26.8 32.3 C33.8 26.1, 39.9 19.0, 42.7 13.1 M24.8 35.5 C28.6 29.4, 32.7 25.1, 40.4 17.4 M27.1 35.9 C30.7 29.8, 33.4 28.6, 44.3 20.6 M29.3 34.5 C34.2 31.1, 37.6 25.0, 40.9 20.0 M30.8 36.7 C34.8 31.6, 35.1 32.4, 41.6 25.7 M32.7 35.9 C34.7 31.8, 39.3 27.3, 40.7 24.9 M35.3 34.6 C37.1 33.2, 40.4 32.1, 41.9 28.5 M35.8 35.4 C36.8 34.0, 38.9 33.1, 41.4 28.9 M40.4 35.2 C40.5 34.9, 40.9 34.8, 41.1 34.5 M40.4 35.2 C40.7 34.9, 41.0 34.6, 41.1 34.5" stroke-width="1.7"/><path d="M14.0 7.4 C19.9 4.6, 24.7 6.8, 42.0 3.1 M14.0 5.5 C24.7 5.1, 33.3 3.9, 41.4 6.2 M43.1 6.1 C40.8 17.8, 42.8 28.8, 42.3 37.2 M41.9 4.2 C41.5 16.2, 40.1 28.1, 41.2 35.5 M41.3 33.0 C30.6 34.6, 25.4 34.0, 16.2 33.4 M40.0 34.9 C31.7 35.6, 22.3 35.4, 14.6 35.6 M13.9 36.7 C15.5 23.8, 16.9 13.1, 15.7 6.6 M15.9 35.7 C13.9 25.7, 15.2 16.7, 15.8 5.0" stroke-width="2.9"/><path d="M14.3 13.3 C14.3 12.7, 12.9 13.8, 8.3 13.3 M14.8 12.9 C12.6 13.0, 10.7 13.2, 9.3 13.3 M9 13 C9.2 14.6, 8.4 12.7, 4.8 16.6 M9.0 14.5 C6.5 11.2, 7.9 14.3, 7.7 15.6 M7.6 14.8 C6.5 21.7, 6.2 31.9, 9.0 41.7 M7.8 16.1 C7.3 22.4, 7.2 29.2, 6.1 40.8 M7 41 C9.1 40.7, 6.9 40.7, 7.1 44.9 M6.0 39.9 C4.8 42.6, 6.7 42.6, 8.3 42.7 M7.9 40.6 C15.8 43.2, 22.9 42.9, 32.4 41.8 M9.1 43.0 C15.3 43.1, 24.0 42.0, 32.2 43.6 M31 43 C34.4 45.3, 32.7 44.2, 32.1 41.2 M29.9 40.7 C32.0 44.6, 34.1 44.0, 32.1 40.3 M32.9 41.5 C32.7 39.4, 32.2 37.3, 33.2 35.3 M33.2 40.7 C32.9 39.1, 32.9 37.1, 32.6 35.0" stroke-width="2.9"/></svg><span class="copy-cap">copy email</span></button>
+      <a class="ico-link" data-email-link href="#help-foot" aria-label="Email me"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M9.6 14.7 C10.0 14.2, 10.4 13.9, 11.0 13.1 M9.5 14.8 C9.7 14.5, 10.2 13.9, 10.6 13.3 M12.3 16.3 C12.3 15.2, 14.2 14.3, 14.4 12.4 M11.9 16.6 C12.9 15.1, 14.2 14.6, 14.7 13.0 M13.9 18.0 C15.6 17.3, 18.3 15.5, 18.8 13.0 M13.5 19.0 C15.0 16.6, 17.0 14.8, 19.0 13.2 M17.2 18.9 C18.8 18.4, 21.4 13.9, 21.8 14.4 M16.9 20.0 C19.4 18.0, 21.7 14.8, 23.2 13.4 M20.9 22.7 C22.3 20.4, 24.6 17.1, 28.6 13.4 M18.7 21.1 C20.3 20.5, 23.4 17.4, 27.3 12.8 M21.9 24.1 C22.1 19.7, 25.8 15.6, 29.8 11.7 M20.8 24.4 C23.8 20.9, 27.9 16.3, 30.7 12.6 M22.5 24.8 C27.6 21.1, 29.4 17.5, 35.7 12.6 M24.4 24.6 C25.7 23.7, 27.6 20.4, 34.6 12.8 M31.9 20.9 C34.5 17.8, 35.5 16.6, 40.1 13.3 M32.1 20.5 C33.8 17.8, 35.6 16.5, 39.2 12.3" stroke-width="1.7"/><path d="M3.5 12.5 C11.2 9.1, 21.9 9.3, 42.8 12.5 M5.9 10.7 C14.9 10.7, 22.3 10.9, 40.8 9.8 M43.7 11.4 C41.0 18.7, 41.8 23.0, 39.5 37.9 M41.1 11.1 C40.9 20.5, 42.7 31.9, 42.9 38.2 M40.2 39.0 C33.4 36.6, 23.3 35.3, 7.0 39.0 M43.2 38.1 C33.2 36.6, 22.0 36.0, 6.7 37.5 M6.4 35.1 C6.4 28.2, 4.0 19.2, 3.7 12.7 M7.1 38.0 C6.4 25.9, 5.3 15.7, 6.3 10.7" stroke-width="2.9"/><path d="M8.1 13.2 C10.3 17.1, 11.9 16.3, 26.3 25.5 M7.3 11.8 C11.1 15.3, 16.3 20.7, 23.4 27.0 M25.1 26.7 C26.4 23.4, 32.4 19.7, 42.7 15.3 M24.7 26.3 C29.0 22.4, 31.4 19.3, 41.2 13.4" stroke-width="2.9"/><path d="M6.7 35.0 C11.6 34.0, 12.1 29.6, 18.0 25.2 M7.7 36.3 C9.4 31.2, 13.1 28.7, 18.9 23.6" stroke-width="2.9"/><path d="M39.4 33.9 C38.1 33.1, 38.0 30.0, 29.3 23.4 M42.0 35.5 C37.8 32.9, 33.9 27.3, 29.4 23.3" stroke-width="2.9"/></svg><span class="ico-cap">email me</span></a>
+      <a class="ico-link" data-link="linkedin" href="https://www.linkedin.com/in/arman-ajabkhani/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="txt-mark" aria-hidden="true"><b>[</b>in<b>]</b></span><span class="ico-cap">linkedin</span></a>
+      <a class="ico-link" data-link="medium" href="https://armantik.medium.com/" target="_blank" rel="noopener" aria-label="Medium"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M15.6 13.6 C17.1 12.4, 16.9 12.2, 18.2 9.3 M15.2 14.7 C16.2 12.6, 17.6 11.5, 19.0 9.6 M16.5 17.7 C18.6 15.7, 22.0 14.0, 22.4 8.3 M16.4 16.6 C18.7 15.3, 21.1 12.9, 22.9 9.6 M20.2 17.9 C22.0 15.2, 22.5 14.9, 27.4 11.5 M19.8 18.3 C22.8 14.9, 24.8 12.9, 26.6 10.4 M24.2 17.6 C25.2 16.6, 27.2 15.1, 28.2 13.3 M24.9 17.7 C25.1 16.3, 26.1 15.2, 28.3 13.0" stroke-width="1.7"/><path d="M11.8 3.4 C16.3 5.0, 18.1 6.3, 29.7 5.5 M9.7 5.0 C15.6 4.8, 18.6 4.8, 29.8 3.8 M28.3 5.7 C31.8 5.2, 33.3 8.9, 39.9 14.0 M29.7 4.5 C33.5 7.6, 37.0 10.9, 40.2 14.8 M42.4 13.8 C41.6 21.4, 39.4 28.1, 40.2 44.6 M40.9 14.3 C40.2 21.2, 41.4 27.4, 40.5 44.8 M38.5 46.2 C30.1 43.1, 15.8 45.1, 8.1 41.9 M38.9 44.8 C30.3 45.2, 22.2 43.9, 9.0 44.7 M8.6 44.6 C8.0 30.0, 11.4 16.8, 11.4 5.1 M10.7 43.7 C10.5 30.8, 9.7 16.5, 9.8 3.1" stroke-width="2.9"/><path d="M30.2 3.1 C29.7 6.0, 31.0 6.8, 30.6 13.8 M30.0 4.0 C30.2 6.6, 30.5 8.7, 30.2 13.7 M31.0 12.8 C31.5 15.1, 33.8 14.4, 39.5 14.7 M30.6 14.5 C31.9 14.0, 34.7 14.4, 39.8 14.2" stroke-width="2.9"/><path d="M15.1 25.6 C20.9 22.9, 22.0 22.1, 31.9 26.2 M16.5 23.2 C20.6 24.0, 25.5 22.8, 34.8 23.3" stroke-width="2.9"/><path d="M13.8 31.5 C18.3 29.2, 23.7 29.6, 33.3 31.4 M16.9 31.6 C20.3 31.0, 25.3 31.4, 33.0 30.0" stroke-width="2.9"/><path d="M16.7 37.5 C18.8 38.9, 22.2 37.1, 28.4 37.1 M15.3 37.9 C20.2 37.9, 23.5 37.8, 27.7 38.6" stroke-width="2.9"/></svg><span class="ico-cap">medium</span></a>
+    </div>
+    <p class="aa-hf-cta"><a data-show="help" href="../../../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../../../help/index.html">All the ways I help</a></p>
+  </div>
+</aside>
+
+<script src="../casebook.js"></script>
+<script src="../../../content.js"></script>
+<script src="../../../assets/site.js"></script>
+</body></html>

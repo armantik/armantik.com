@@ -1817,7 +1817,7 @@ mod('vdag',function(){
 
 /* ---------- use case map filter ---------- */
 mod('usecases',function(){
-  var rows=$$('#usecases tbody tr');
+  var rows=$$('#usecases tbody tr, #usecases .case-card');
   segInit('uc-filter',function(v){rows.forEach(function(r){r.hidden=!(v==='all'||r.getAttribute('data-l')===v);});});
 });
 

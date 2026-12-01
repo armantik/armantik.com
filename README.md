@@ -13,7 +13,7 @@ armantik.com/
 │   ├── *.html                 one file per guide; each one works on its own
 │   ├── system-design-casebook.html   the System Design Casebook: the hub for its case studies
 │   ├── system-design/
-│   │   ├── <name>/index.html  one page per case study (url-shortener, news-feed, chat-system, ride-sharing, file-sync)
+│   │   ├── <name>/index.html  one page per case study (url-shortener, news-feed, chat-system, notifications, autocomplete, web-crawler, nearby-places, ticket-booking, ride-sharing, video-streaming, file-sync, collaborative-editor, key-value-store, payment-system)
 │   │   ├── casebook.css       the casebook's styles, shared by the hub and the case study pages
 │   │   └── casebook.js        the casebook's simulators, videos and progress ticks, shared the same way
 │   └── data/                  question bank for the Senior Java Backend Guide
@@ -313,7 +313,7 @@ Fonts: Schibsted Grotesk (text, and headings at weight 600), JetBrains Mono (lab
 
 ## Fonts and the security tag
 
-- **Fonts live in `assets/fonts/`**, not on Google's servers, so a visitor's browser never sends their IP address to Google (a German court found that loading Google Fonts from Google breaks the GDPR). Each page links one CSS file: `site.css` for the main pages, `lab.css` for the interactive Lab guides, `casebook.css` for the System Design Casebook, plus `vazirmatn.css` where Persian type is needed. The whiteboards' handwriting font, Kalam, comes with `assets/whiteboard.css`. The files come from [Fontsource](https://fontsource.org) under the SIL Open Font License; the licenses are in `assets/fonts/licenses/`.
+- **Fonts live in `assets/fonts/`**, not on Google's servers, so a visitor's browser never sends their IP address to Google (a German court found that loading Google Fonts from Google breaks the GDPR). Each page links one CSS file: `site.css` for the main pages and the System Design Casebook, `lab.css` for the interactive Lab guides, plus `vazirmatn.css` where Persian type is needed. The whiteboards' handwriting font, Kalam, comes with `assets/whiteboard.css`. The files come from [Fontsource](https://fontsource.org) under the SIL Open Font License; the licenses are in `assets/fonts/licenses/`.
 - **Every page has a Content Security Policy** as the first tag after `<meta charset>`. It lets the browser load scripts, styles, images and fonts only from armantik.com, so a stray third party script, tracker or font link simply won't load. When you add a page, copy that tag and the font link from a page of the same kind. If something you add later needs another site (an embedded video, say), add that site to the tag on that page.
 - **Never link `fonts.googleapis.com` again.** The security tag blocks it anyway, and the page would quietly fall back to system fonts.
 - **The Privacy and security check keeps all of this true** (`tools/ci/check-privacy.mjs`, see Checks). It also compares what the scripts save in the visitor's browser with the privacy page: when a guide starts remembering a setting, add its name to the list under "When you visit the site" in `privacy/index.html`. To let a page load from another site on purpose, add the site to `OUTSIDE_SITES` at the top of that file, to the security tag of the page, and to the privacy page.
