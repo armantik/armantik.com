@@ -31,6 +31,7 @@ armantik.com/
 │   ├── style.css              shared look; change a color once and every page follows
 │   ├── site.js                builds the lists from content.js (no need to edit)
 │   ├── theme.js               the light and dark switch (no need to edit)
+│   ├── analytics.js           the Cloudflare Web Analytics visit counter; paste your token at the top to switch it on (see Visit counter)
 │   ├── help-foot.css          the "How can I help?" band with your contact ways, at the bottom of the Lab, Writing and Lab guides
 │   ├── icons/                 hand-drawn icons as separate SVG files (for print, slides and posts)
 │   ├── fonts/                 the fonts, served from this site instead of Google (see Fonts and the security tag below)
@@ -311,9 +312,16 @@ Claude Code can follow this README to do it.
 
 Fonts: Schibsted Grotesk (text, and headings at weight 600), JetBrains Mono (labels, dates, code), Vazirmatn (Persian). All free Google Fonts, but served from this site. Full details, with RGB and CMYK, at `/brand/`.
 
+## Visit counter
+
+- **Cloudflare Web Analytics** counts page views with no cookies and nothing saved in the browser. `assets/analytics.js` is loaded by every page and holds the site token in `TOKEN` at the top. The site is served by GitHub Pages and is not proxied by Cloudflare, so Cloudflare's automatic setup cannot add the counter and the manual script is used instead.
+- **The token** comes from the Cloudflare dashboard: Observability, Web Analytics, `armantik.com`, the JS snippet (the value after `"token"`). It is not a secret: it ends up in the page source anyway. Reports are in the same place. The site must be set to "Enable with JS Snippet installation" there.
+- **It stays quiet** on any address other than armantik.com, and when the browser sends Do Not Track or Global Privacy Control.
+- **What it changes elsewhere:** the security tag on every page allows `static.cloudflareinsights.com` (scripts) and `cloudflareinsights.com` (the count), `OUTSIDE_SITES` in `tools/ci/check-privacy.mjs` lists both, and the privacy page names them. The check fails if the privacy page stops naming them. To remove the counter, delete `assets/analytics.js`, its `<script>` line on each page, the two hosts in the security tag, `OUTSIDE_SITES` and the privacy page text.
+
 ## Fonts and the security tag
 
-- **Fonts live in `assets/fonts/`**, not on Google's servers, so a visitor's browser never sends their IP address to Google (a German court found that loading Google Fonts from Google breaks the GDPR). Each page links one CSS file: `site.css` for the main pages and the System Design Casebook, `lab.css` for the interactive Lab guides, plus `vazirmatn.css` where Persian type is needed. The whiteboards' handwriting font, Kalam, comes with `assets/whiteboard.css`. The files come from [Fontsource](https://fontsource.org) under the SIL Open Font License; the licenses are in `assets/fonts/licenses/`.
-- **Every page has a Content Security Policy** as the first tag after `<meta charset>`. It lets the browser load scripts, styles, images and fonts only from armantik.com, so a stray third party script, tracker or font link simply won't load. When you add a page, copy that tag and the font link from a page of the same kind. If something you add later needs another site (an embedded video, say), add that site to the tag on that page.
+- **Fonts live in `assets/fonts/`**, not on Google's servers, so a visitor's browser never sends their IP address to Google (a German court found that loading Google Fonts from Google breaks the GDPR). Each page links one CSS file: `site.css` for the main pages and the System Design Casebook, `lab.css` for the interactive Lab guides (the same Schibsted Grotesk, with JetBrains Mono in heavier weights), plus `vazirmatn.css` where Persian type is needed. The whiteboards' handwriting font, Kalam, comes with `assets/whiteboard.css`. The files come from [Fontsource](https://fontsource.org) under the SIL Open Font License; the licenses are in `assets/fonts/licenses/`.
+- **Every page has a Content Security Policy** as the first tag after `<meta charset>`. It lets the browser load scripts, styles, images and fonts only from armantik.com, so a stray third party script, tracker or font link simply won't load. The only exception is the visit counter's two Cloudflare hosts (see Visit counter). When you add a page, copy that tag and the font link from a page of the same kind. If something you add later needs another site (an embedded video, say), add that site to the tag on that page.
 - **Never link `fonts.googleapis.com` again.** The security tag blocks it anyway, and the page would quietly fall back to system fonts.
 - **The Privacy and security check keeps all of this true** (`tools/ci/check-privacy.mjs`, see Checks). It also compares what the scripts save in the visitor's browser with the privacy page: when a guide starts remembering a setting, add its name to the list under "When you visit the site" in `privacy/index.html`. To let a page load from another site on purpose, add the site to `OUTSIDE_SITES` at the top of that file, to the security tag of the page, and to the privacy page.

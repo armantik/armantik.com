@@ -6,9 +6,10 @@ const boards = {
   'kv-ring'() {
     const b = board(5801);
     const cx = 150, cy = 150, R = 100;
-    b.circle(cx, cy, R * 2, 'k', { strokeWidth: 2 });
     const nodes = [['A', -90], ['B', -30], ['C', 30], ['D', 90], ['E', 150], ['F', 210]];
     const at = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy + R * Math.sin(deg * Math.PI / 180)];
+    // the ring, one arc between each pair of nodes, so it stops at a node instead of running through its letter
+    nodes.forEach(([, d]) => { const [x1, y1] = at(d + 11), [x2, y2] = at(d + 49); b.path(`M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`, 'k', { strokeWidth: 2 }); });
     nodes.forEach(([t, d]) => { const [x, y] = at(d); const copy = ['B', 'C', 'D'].includes(t); b.node(x, y, t, { r: 16, size: 15, c: copy ? 'g' : 'k', fill: copy ? 'gl' : undefined, tc: copy ? 'g' : 'k', bold: copy }); });
     const [kx, ky] = at(-60);
     b.dot(kx, ky, 'o', 6);

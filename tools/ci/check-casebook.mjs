@@ -91,6 +91,10 @@ SECTIONS.push({
   glossary: [["API design", "Networking"], ["Client server", "Networking"], ["REST", "Networking"], ["GraphQL", "Networking"], ["gRPC", "Networking"], ["Serialization", "Networking"]],
   faq: ["What makes a good REST API?", "JSON or Protobuf: how should services serialize data?"],
   quiz: "A client pages through a feed with OFFSET while new posts arrive", tradeoff: "Offset or cursor pagination",
+  boards: {
+    "api-paging": ["30 to 26", "27 to 23", "the last one shown", "25 to 21"],
+    "api-styles": ["3 round trips", "1 query", "gRPC"],
+  },
   sim: async (page, bad) => {
     const last = async (id) => ((await page.locator(`#${id} li`).last().textContent()) || "").replace(/\s+/g, " ").trim();
     const has = async (id, part) => { const t = await text(page, id); if (!t.includes(part)) bad(`#${id} shows "${t}", expected "${part}"`); };
@@ -116,6 +120,10 @@ SECTIONS.push({
   glossary: [["Observability", "Operations"], ["Logging", "Operations"], ["Metrics", "Operations"], ["Distributed tracing", "Operations"], ["Correlation ID", "Operations"], ["Monitoring", "Operations"], ["Alerting", "Operations"], ["Time series database", "Operations"]],
   faq: ["What is a correlation ID, and how do you pass it along?", "What should you alert on?"],
   quiz: "A checkout is slow, but every service's average latency looks normal", tradeoff: "Logs or metrics",
+  boards: {
+    "ob-trace": ["4bf92f3577b34da6", "1.06 s", "930 ms", "500 ms"],
+    "ob-id": ["4bf92f3577b34da6", "traceparent", "order 7731"],
+  },
   sim: async (page, bad, where) => {
     const TRACE = "trace=4bf92f3577b34da6";
     await expectText(page, where, "ob-total", "260 ms");
@@ -172,6 +180,10 @@ SECTIONS.push({
   glossary: [["Monolith", "Architecture"], ["Microservices", "Architecture"], ["Service discovery", "Architecture"], ["Sidecar", "Architecture"], ["Service mesh", "Architecture"], ["Backend for frontend (BFF)", "Architecture"], ["Strangler pattern", "Architecture"]],
   faq: ["What is a service mesh, and do you need one?", "How do you move from a monolith to microservices without a big rewrite?"],
   quiz: "What does a sidecar proxy add to a service", tradeoff: "Client library or service mesh",
+  boards: {
+    "ms-path": ["BFF", "gateway", "2 are healthy", "mutual TLS", "control plane"],
+    "ms-strangler": ["/catalog", "/cart", "2 of 4 routes moved", "/checkout", "/account"],
+  },
   sim: async (page, bad, where) => {
     await expectText(page, where, "ms-step", "Step 1 of 6");
     for (let i = 0; i < 5; i++) await click(page, "ms-next");
@@ -230,6 +242,10 @@ SECTIONS.push({
   glossary: [["Blue green deployment", "Operations"], ["Canary release", "Operations"], ["Feature flags", "Operations"], ["Rolling deploy", "Operations"]],
   faq: ["Blue green or canary: which should you use?", "What are feature flags, and what do they cost?"],
   quiz: "Version 2 fails 10% of requests", tradeoff: "Blue green or canary",
+  boards: {
+    "dp-canary": ["10%", "100,000", "1,000", "100 hit the bug", "1.1%"],
+    "dp-bluegreen": ["100,000", "10,000 hit the bug"],
+  },
   sim: async (page, bad, where) => {
     const run = async (strat, bug, hit, stop) => {
       await seg(page, "dp-strat", strat); await seg(page, "dp-bug", bug);
@@ -333,6 +349,10 @@ SECTIONS.push({
   glossary: [["Query optimization", "Data"], ["Connection pooling", "Data"], ["Cache warming", "Data"], ["N+1 queries", "Data"], ["Index", "Data"]],
   faq: ["How do you find out why a query is slow?", "What is the N+1 query problem?"],
   quiz: "A query filters orders on customer_id and created_at", tradeoff: "Add an index or not",
+  boards: {
+    "db-index": ["1,000,000", "400 ms", "100 orders", "2 ms", "0.3 ms"],
+    "db-n1": ["51 queries", "51 ms", "1 query", "1 ms"],
+  },
   sim: async (page, bad) => {
     for (const [choice, plan, rows, time] of [
       ["No index", "Seq scan", "1,000,000", "about 400 ms"],

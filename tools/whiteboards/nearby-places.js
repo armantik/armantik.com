@@ -5,7 +5,7 @@ const { board } = require('./kit');
 const boards = {
   'geo-strips'() {
     const b = board(5401);
-    b.ellipse(150, 120, 260, 200, 'k', { strokeWidth: 2 });
+    b.ellipse(150, 120, 260, 200, 'k', { strokeWidth: 2, seed: 41 });
     b.rect(24, 104, 252, 30, 'b', { ...b.shade('bl', { hachureGap: 6 }), strokeWidth: 1.4 });
     b.rect(136, 24, 30, 192, 'r', { ...b.shade('rl', { hachureGap: 6 }), strokeWidth: 1.4 });
     b.rect(136, 104, 30, 30, 'g', { strokeWidth: 3 });

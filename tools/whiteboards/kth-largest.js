@@ -55,8 +55,8 @@ const boards = {
       b.text(344, y + 12, note, { size: 15, c: noteColor, anchor: 'start' });
     };
     b.text(240, 20, 'target: index n − k = 3, marked ★', { size: 15, c: 'm' });
-    row(34, [1, 2, 4, 9, 9, 7], [0, 5], { 0: 'bl', 1: 'bl', 2: 'gl', 3: 'ol', 4: 'ol', 5: 'ol' }, 'pivot 4:\n★ is in the right part', 'k');
-    row(110, [1, 2, 4, 7, 9, 9], [3, 5], { 3: 'bl', 4: 'gl', 5: 'gl' }, 'pivot 9:\n★ is in the left part', 'k');
+    row(34, [1, 2, 4, 9, 9, 7], [0, 5], { 0: 'bl', 1: 'bl', 2: 'gl', 3: 'ol', 4: 'ol', 5: 'ol' }, 'pivot 4:\n★ is on the right', 'k');
+    row(110, [1, 2, 4, 7, 9, 9], [3, 5], { 3: 'bl', 4: 'gl', 5: 'gl' }, 'pivot 9:\n★ is on the left', 'k');
     row(186, [1, 2, 4, 7, 9, 9], [3, 3], { 3: 'gl' }, 'pivot 7:\n★ landed on it ✓', 'g');
     b.text(110, 284, 'less', { size: 16, c: 'b' });
     b.text(200, 284, '= pivot', { size: 16, c: 'g' });
@@ -72,9 +72,9 @@ const boards = {
     b.arrow(240, 64, 240, 94, 'b', { strokeWidth: 2 });
     b.text(254, 86, 'count each value', { size: 15, c: 'b', anchor: 'start' });
     const counts = [1, 1, 0, 1, 0, 0, 1, 0, 2];
-    const xs = b.cells(30, 120, counts, { w: 46, h: 34, size: 17, hl: { 6: 'gl', 8: 'bl' }, tc: { 2: 'm', 4: 'm', 5: 'm', 7: 'm' } });
+    const xs = b.cells(52, 120, counts, { w: 46, h: 34, size: 17, hl: { 6: 'gl', 8: 'bl' }, tc: { 2: 'm', 4: 'm', 5: 'm', 7: 'm' } });
     xs.forEach((x, i) => b.text(x, 112, `${i + 1}`, { size: 14, c: 'm' }));
-    b.text(20, 112, 'value', { size: 13, c: 'm', anchor: 'end' });
+    b.text(46, 112, 'value', { size: 13, c: 'm', anchor: 'end' });
     b.curve(xs[8], 160, xs[7], 160, 26, 'b', { strokeWidth: 1.8 });
     b.curve(xs[7], 160, xs[6], 160, 26, 'b', { strokeWidth: 1.8 });
     b.text(30, 210, 'walk down from 9 with k = 3:', { size: 15, c: 'm', anchor: 'start' });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Word Search (LeetCode 79): Backtracking in Java, Visualized</title>
@@ -24,6 +24,7 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
+<script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="../assets/problem.css">
 <link rel="stylesheet" href="../assets/help-foot.css">
 <style>
@@ -61,14 +62,13 @@
 <style>
   /* Layout: header, algorithm + preset pickers, board/word inputs, then the board with path, word and stack on the left and the Java source on the right */
   :root {
-    --bg: #f2f6f6;
-    --surface: #ffffff;
-    --ink: #162024;
-    --muted: #586a70;
-    --line: #d3dee0;
-    --line-strong: #98abb0;
-    --accent: #2457d6;
-    --accent-soft: #e3eafc;
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
     --wait: #b06a00;
     --wait-soft: #fbefdc;
     --bad: #c23a3a;
@@ -78,27 +78,27 @@
     --tile: #f7fafa;
     --tile-line: #c9d6d8;
     --hash: #e6ebec;
-    --code-bg: #edf2f3;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --code-bg: #F0F4F2;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-      --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
       --wait: #f0b54d; --wait-soft: #3a2c12; --bad: #f08080; --bad-soft: #4a1f22;
       --good: #6fd39d; --good-soft: #173a2a; --tile: #1c272b; --tile-line: #34454a; --hash: #263236;
-      --code-bg: #121a1d;
+      --code-bg: #121A17;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-    --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
     --wait: #f0b54d; --wait-soft: #3a2c12; --bad: #f08080; --bad-soft: #4a1f22;
     --good: #6fd39d; --good-soft: #173a2a; --tile: #1c272b; --tile-line: #34454a; --hash: #263236;
-    --code-bg: #121a1d;
+    --code-bg: #121A17;
     color-scheme: dark;
   }
 
@@ -152,11 +152,11 @@
     transition: background 0.3s, border-color 0.3s, transform 0.2s;
   }
   .cell .coord { position: absolute; left: 4px; top: 2px; font: 400 8.5px var(--mono); color: var(--muted); opacity: 0.8; }
-  .cell .num { position: absolute; right: -6px; top: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--surface); font: 700 10.5px/18px var(--mono); text-align: center; z-index: 3; }
+  .cell .num { position: absolute; right: -6px; top: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--cur); color: var(--surface); font: 700 10.5px/18px var(--mono); text-align: center; z-index: 3; }
   .cell .was { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font: 500 8.5px var(--mono); color: var(--muted); }
-  .cell.path { background: var(--accent-soft); border-color: var(--accent); }
+  .cell.path { background: var(--cur-soft); border-color: var(--cur); }
   .cell.hash { background: var(--hash); color: var(--muted); }
-  .cell.path.hash { background: var(--accent-soft); color: var(--accent); }
+  .cell.path.hash { background: var(--cur-soft); color: var(--cur); }
   .cell.found { background: var(--good-soft); border-color: var(--good); }
   .cell.found .num { background: var(--good); }
   .cell.undo { background: var(--wait-soft); border-color: var(--wait); border-style: dashed; }
@@ -164,7 +164,7 @@
     content: ""; position: absolute; inset: -5px; border-radius: 11px; pointer-events: none;
   }
   .cell.start::after { border: 2px dashed var(--muted); }
-  .cell.probe-ok::after { border: 3.5px solid var(--accent); }
+  .cell.probe-ok::after { border: 3.5px solid var(--cur); }
   .cell.probe-bad::after { border: 3px solid var(--bad); }
   .cell.probe-bad { background: var(--bad-soft); }
   .cell.pulse { animation: pulse 0.45s ease-out; }
@@ -176,14 +176,14 @@
   .chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 38px; align-items: center; padding: 6px; border-radius: 8px; background: var(--code-bg); }
   .chips .empty { font-size: 13px; color: var(--muted); padding: 0 6px; }
   .chip { display: inline-grid; place-items: center; height: 26px; padding: 0 7px; border-radius: 6px; font: 600 12px var(--mono); background: var(--surface); border: 1.5px solid var(--line-strong); }
-  .chip.top { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.top { border-color: var(--cur); background: var(--cur-soft); }
   .chip.ghost { border-style: dashed; border-color: var(--bad); color: var(--bad); }
   .chip.new { animation: pop 0.35s ease-out; }
   @keyframes pop { from { transform: translateY(-6px); opacity: 0; } }
   .letters { display: flex; flex-wrap: wrap; gap: 4px; }
   .letter { width: 30px; height: 34px; display: grid; place-items: center; border-radius: 6px; border: 1.5px solid var(--line); background: var(--surface); font: 700 15px var(--mono); position: relative; }
   .letter small { position: absolute; bottom: -1px; font: 400 8px var(--mono); color: var(--muted); }
-  .letter.ok { background: var(--accent-soft); border-color: var(--accent); }
+  .letter.ok { background: var(--cur-soft); border-color: var(--cur); }
   .letter.done { background: var(--good-soft); border-color: var(--good); }
   .letter.next { border: 2.5px solid var(--wait); }
   .letter.bad { border: 2.5px solid var(--bad); background: var(--bad-soft); }
@@ -211,7 +211,7 @@
 
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
   .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 2px solid transparent; }
-  .l-path { background: var(--accent-soft); border-color: var(--accent) !important; }
+  .l-path { background: var(--cur-soft); border-color: var(--cur) !important; }
   .l-bad { background: var(--bad-soft); border-color: var(--bad) !important; }
   .l-undo { background: var(--wait-soft); border-color: var(--wait) !important; border-style: dashed !important; }
   .l-found { background: var(--good-soft); border-color: var(--good) !important; }
@@ -222,7 +222,7 @@
   .code-head span { font-size: 12px; color: var(--muted); }
   pre.code { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 0; font: 400 12px/1.6 var(--mono); overflow-x: auto; }
   pre.code .ln { display: block; padding: 0 14px; white-space: pre; border-left: 3px solid transparent; transition: background 0.25s; }
-  pre.code .ln.hl { background: var(--accent-soft); border-left-color: var(--accent); }
+  pre.code .ln.hl { background: var(--cur-soft); border-left-color: var(--cur); }
   pre.code .ln.dim { color: var(--muted); }
   .note { margin: 0; font-size: 14px; color: var(--muted); }
   .note b { color: var(--ink); }
@@ -242,8 +242,8 @@
   .cmp th, .cmp td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .cmp th { font: 600 12px var(--body); color: var(--muted); }
   .cmp td.mono { font: 500 12.5px var(--mono); }
-  .cmp tr.sel td { background: var(--accent-soft); }
-  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+  .cmp tr.sel td { background: var(--cur-soft); }
+  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--cur); font-weight: 600; }
   .cmp .good { color: var(--good); font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -255,6 +255,8 @@
     .panel { padding: 14px; }
     .counter { margin-left: 0; width: 100%; }
   }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">

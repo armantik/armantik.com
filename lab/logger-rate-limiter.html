@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Logger Rate Limiter (LeetCode 359) in Java, Visualized</title>
@@ -24,6 +24,7 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
+<script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="../assets/problem.css">
 <link rel="stylesheet" href="../assets/help-foot.css">
 <style>
@@ -61,15 +62,14 @@
 <style>
   /* Layout: header, control bar (scenario, play, message buttons, clock), per-message timeline, console log, three implementation panels, complexity */
   :root {
-    --bg: #f3f5f4;
-    --surface: #ffffff;
-    --ink: #172019;
-    --muted: #5a675e;
-    --line: #d6ddd8;
-    --line-strong: #9caaa1;
-    --accent: #2d6bcb;
-    --accent-soft: #e2ebfa;
-    --cool: rgba(45, 107, 203, 0.13);
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
+    --cool: rgba(36, 87, 214, 0.13);
     --ok: #1a774d;
     --ok-soft: #ddf2e6;
     --bad: #c23d2b;
@@ -77,22 +77,22 @@
     --old: #975b1c;
     --old-soft: #f7ead9;
     --term: #eef1ef;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1411; --surface: #171e19; --ink: #e5ece7; --muted: #95a59a;
-      --line: #29332c; --line-strong: #4f5f54; --accent: #86a8ff; --accent-soft: #1e2a4a;
-      --cool: rgba(134, 168, 255, 0.16); --ok: #52c98f; --ok-soft: #15362a; --bad: #ff7d69; --bad-soft: #3d1f1a;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
+      --cool: rgba(132, 165, 255, 0.16); --ok: #52c98f; --ok-soft: #15362a; --bad: #ff7d69; --bad-soft: #3d1f1a;
       --old: #eaa45e; --old-soft: #3a2914; --term: #121814; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1411; --surface: #171e19; --ink: #e5ece7; --muted: #95a59a;
-    --line: #29332c; --line-strong: #4f5f54; --accent: #86a8ff; --accent-soft: #1e2a4a;
-    --cool: rgba(134, 168, 255, 0.16); --ok: #52c98f; --ok-soft: #15362a; --bad: #ff7d69; --bad-soft: #3d1f1a;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
+    --cool: rgba(132, 165, 255, 0.16); --ok: #52c98f; --ok-soft: #15362a; --bad: #ff7d69; --bad-soft: #3d1f1a;
     --old: #eaa45e; --old-soft: #3a2914; --term: #121814; color-scheme: dark;
   }
 
@@ -137,14 +137,14 @@
   .lg-bad { width: 11px; height: 11px; position: relative; }
   .lg-bad::before, .lg-bad::after { content: ""; position: absolute; left: 4.5px; top: -1px; width: 2px; height: 13px; background: var(--bad); }
   .lg-bad::before { transform: rotate(45deg); } .lg-bad::after { transform: rotate(-45deg); }
-  .lg-cool { width: 22px; height: 10px; background: var(--cool); border: 1px solid var(--accent); border-radius: 3px; }
+  .lg-cool { width: 22px; height: 10px; background: var(--cool); border: 1px solid var(--cur); border-radius: 3px; }
 
   .console { background: var(--term); border-radius: 8px; padding: 8px 10px; font: 500 12.5px/1.7 var(--mono); max-height: 260px; overflow: auto; display: grid; align-content: start; }
   .console .ln { display: flex; gap: 8px; white-space: nowrap; }
   .console .ts { color: var(--muted); min-width: 52px; font-variant-numeric: tabular-nums; }
   .console .ok { color: var(--ok); font-weight: 700; }
   .console .no { color: var(--bad); font-weight: 700; }
-  .console .ln.latest { background: var(--accent-soft); border-radius: 4px; margin: 0 -4px; padding: 0 4px; }
+  .console .ln.latest { background: var(--cur-soft); border-radius: 4px; margin: 0 -4px; padding: 0 4px; }
   .console .empty { color: var(--muted); }
 
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -158,25 +158,25 @@
   table.kv th { font: 600 11.5px var(--body); color: var(--muted); text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
   table.kv td { padding: 4px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   table.kv tr.old td { color: var(--old); background: var(--old-soft); }
-  table.kv tr.hot td { background: var(--accent-soft); }
+  table.kv tr.hot td { background: var(--cur-soft); }
   .kv-wrap { max-height: 230px; overflow: auto; }
   .more { font-size: 12.5px; color: var(--muted); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 8px; background: var(--term); min-height: 36px; align-content: flex-start; }
   .chip { font: 600 11.5px var(--mono); padding: 3px 6px; border-radius: 5px; background: var(--ok-soft); border: 1px solid var(--ok); }
   .chip.old { background: var(--old-soft); border: 1px dashed var(--old); color: var(--muted); }
-  .chip.set { background: var(--accent-soft); border-color: var(--accent); }
+  .chip.set { background: var(--cur-soft); border-color: var(--cur); }
   .chips .empty { font-size: 12.5px; color: var(--muted); padding: 2px 4px; }
   .sub { font: 600 11.5px var(--body); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
 
   .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mapbox { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-  .mapbox.cur { border-color: var(--accent); }
+  .mapbox.cur { border-color: var(--cur); }
   .mapbox .chips { min-height: 60px; }
-  .tag { font: 600 11.5px var(--body); padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); justify-self: start; }
+  .tag { font: 600 11.5px var(--body); padding: 2px 8px; border-radius: 999px; background: var(--cur-soft); color: var(--cur); justify-self: start; }
   .tag.clear { background: var(--old-soft); color: var(--old); }
   .rotated { animation: rot 0.6s ease-out; }
-  @keyframes rot { from { box-shadow: 0 0 0 4px var(--accent-soft); } }
+  @keyframes rot { from { box-shadow: 0 0 0 4px var(--cur-soft); } }
 
   .how { margin: 0; font-size: 13.5px; color: var(--muted); }
   .cx { font: 500 12px var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -195,6 +195,8 @@
     .clock { margin-left: 0; width: 100%; }
     .maps { grid-template-columns: minmax(0, 1fr); }
   }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">
@@ -506,7 +508,7 @@
       for (const c of log) {
         if (c.m !== m || !c.hm.ok) continue;
         const x0 = Math.max(L, X(c.t)), x1 = Math.min(R, X(c.t + CD));
-        if (x1 > x0) out += `<rect x="${x0}" y="${y - 9}" width="${x1 - x0}" height="18" rx="4" style="fill:var(--cool);stroke:var(--accent);stroke-width:1"/>`;
+        if (x1 > x0) out += `<rect x="${x0}" y="${y - 9}" width="${x1 - x0}" height="18" rx="4" style="fill:var(--cool);stroke:var(--cur);stroke-width:1"/>`;
       }
       for (const c of log) {
         if (c.m !== m || c.t < start) continue;
@@ -516,8 +518,8 @@
           : `<path d="M${x - 4.5} ${y - 4.5} L${x + 4.5} ${y + 4.5} M${x + 4.5} ${y - 4.5} L${x - 4.5} ${y + 4.5}" style="stroke:var(--bad);stroke-width:2.2"/>`;
       }
     });
-    out += `<line x1="${X(t)}" x2="${X(t)}" y1="${top - 4}" y2="${H - 22}" style="stroke:var(--accent);stroke-width:2"/>`;
-    out += `<text x="${X(t)}" y="${top + 2}" text-anchor="start" dx="4" style="fill:var(--accent);font:700 10.5px var(--mono)">now</text>`;
+    out += `<line x1="${X(t)}" x2="${X(t)}" y1="${top - 4}" y2="${H - 22}" style="stroke:var(--cur);stroke-width:2"/>`;
+    out += `<text x="${X(t)}" y="${top + 2}" text-anchor="start" dx="4" style="fill:var(--cur);font:700 10.5px var(--mono)">now</text>`;
     svg.innerHTML = out;
   }
 

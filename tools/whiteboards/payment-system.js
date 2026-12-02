@@ -33,7 +33,6 @@ const boards = {
     b.text(125, 192, 'total', { size: 15, bold: true });
     b.text(270, 192, '€50.00', { size: 15, bold: true, c: 'g' });
     b.text(370, 192, '€50.00', { size: 15, bold: true, c: 'g' });
-    b.text(450, 192, '=', { size: 18, c: 'g', bold: true });
     b.text(240, 232, 'debits and credits always balance', { size: 15, c: 'g' });
     b.text(240, 258, 'append only: a refund is a new pair', { size: 14 });
     b.text(240, 282, 'money in cents, never floats', { size: 13, c: 'm' });

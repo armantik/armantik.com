@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Number of Islands (LeetCode 200): DFS, BFS and Union-Find in Java</title>
@@ -24,6 +24,7 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../assets/theme.js"></script>
+<script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="../assets/problem.css">
 <link rel="stylesheet" href="../assets/help-foot.css">
 <style>
@@ -61,42 +62,41 @@
 <style>
   /* Layout: header, algorithm + map pickers, then the map with live counters on the left and the Java source on the right */
   :root {
-    --bg: #f2f6f6;
-    --surface: #ffffff;
-    --ink: #162024;
-    --muted: #586a70;
-    --line: #d3dee0;
-    --line-strong: #98abb0;
-    --accent: #2457d6;
-    --accent-soft: #e3eafc;
+    --bg: #FAFBF9;
+    --surface: #FFFFFF;
+    --ink: #16211F;
+    --muted: #4A5855;
+    --line: #DCE3E0;
+    --line-strong: #9CABA6;
+    --accent: #0F5C55; --accent-soft: #E4EFEC; --cur: #2457d6; --cur-soft: #e3eafc;
     --wait: #945900;
     --water: #d9e8f1;
     --water-line: #c3d7e3;
     --land: #b8d39c;
     --land-line: #7f9f62;
-    --code-bg: #edf2f3;
+    --code-bg: #F0F4F2;
     --isl-1: #f1a7c1; --isl-2: #a9c4f7; --isl-3: #f6c08f; --isl-4: #b9a8f0; --isl-5: #8fd4c3; --isl-6: #e9d27a;
     --uf-s: 70%; --uf-l: 76%;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-      --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+      --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+      --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
       --wait: #f0b54d; --water: #13232d; --water-line: #1e3442; --land: #3f5a2c; --land-line: #6d8f52;
-      --code-bg: #121a1d;
+      --code-bg: #121A17;
       --isl-1: #8a3a58; --isl-2: #2f4f8f; --isl-3: #8a5426; --isl-4: #54428f; --isl-5: #22685a; --isl-6: #7a6a1f;
       --uf-s: 45%; --uf-l: 34%;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1517; --surface: #172024; --ink: #e5eef0; --muted: #93a7ad;
-    --line: #29373b; --line-strong: #4f6469; --accent: #84a5ff; --accent-soft: #1d2a4d;
+    --bg: #0F1614; --surface: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD;
+    --line: #24302D; --line-strong: #4A5B56; --accent: #5BB8AA; --accent-soft: #16302B; --cur: #84a5ff; --cur-soft: #1d2a4d;
     --wait: #f0b54d; --water: #13232d; --water-line: #1e3442; --land: #3f5a2c; --land-line: #6d8f52;
-    --code-bg: #121a1d;
+    --code-bg: #121A17;
     --isl-1: #8a3a58; --isl-2: #2f4f8f; --isl-3: #8a5426; --isl-4: #54428f; --isl-5: #22685a; --isl-6: #7a6a1f;
     --uf-s: 45%; --uf-l: 34%;
     color-scheme: dark;
@@ -147,8 +147,8 @@
   }
   .cell.scan::after { border: 2px dashed var(--muted); }
   .cell.wait::after { border: 2.5px solid var(--wait); }
-  .cell.other::after { border: 2.5px dashed var(--accent); }
-  .cell.cur::after { border: 3.5px solid var(--accent); }
+  .cell.other::after { border: 2.5px dashed var(--cur); }
+  .cell.cur::after { border: 3.5px solid var(--cur); }
   .cell.cur { z-index: 2; }
   .cell.pulse { animation: pulse 0.45s ease-out; }
   @keyframes pulse { 40% { transform: scale(1.12); } }
@@ -160,7 +160,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 38px; align-items: center; padding: 6px; border-radius: 8px; background: var(--code-bg); }
   .chips .empty { font-size: 13px; color: var(--muted); padding: 0 6px; }
   .chip { display: inline-grid; place-items: center; height: 26px; padding: 0 7px; border-radius: 6px; font: 600 12px var(--mono); background: var(--surface); border: 1.5px solid var(--wait); }
-  .chip.top { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.top { border-color: var(--cur); background: var(--cur-soft); }
   .chip.new { animation: pop 0.35s ease-out; }
   @keyframes pop { from { transform: translateY(-6px); opacity: 0; } }
 
@@ -177,14 +177,14 @@
   .l-land { background: var(--land); border-color: var(--land-line) !important; }
   .l-sunk { background: linear-gradient(90deg, var(--isl-1) 50%, var(--isl-2) 50%); }
   .l-wait { border-color: var(--wait) !important; background: transparent; }
-  .l-cur { border-color: var(--accent) !important; border-width: 3px !important; background: transparent; }
+  .l-cur { border-color: var(--cur) !important; border-width: 3px !important; background: transparent; }
 
   .code-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .code-head h3 { margin: 0; font: 600 14px var(--mono); }
   .code-head span { font-size: 12px; color: var(--muted); }
   pre.code { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 0; font: 400 12.5px/1.6 var(--mono); overflow-x: auto; }
   pre.code .ln { display: block; padding: 0 14px; white-space: pre; border-left: 3px solid transparent; transition: background 0.25s; }
-  pre.code .ln.hl { background: var(--accent-soft); border-left-color: var(--accent); }
+  pre.code .ln.hl { background: var(--cur-soft); border-left-color: var(--cur); }
   pre.code .ln.dim { color: var(--muted); }
   .note { margin: 0; font-size: 14px; color: var(--muted); }
   .note b { color: var(--ink); }
@@ -206,8 +206,8 @@
   .cmp th, .cmp td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .cmp th { font: 600 12px var(--body); color: var(--muted); }
   .cmp td.mono { font: 500 12.5px var(--mono); }
-  .cmp tr.sel td { background: var(--accent-soft); }
-  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+  .cmp tr.sel td { background: var(--cur-soft); }
+  .cmp tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--cur); font-weight: 600; }
   .cmp .bad { color: var(--wait); font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -219,6 +219,8 @@
     .panel { padding: 14px; }
     .counter { margin-left: 0; width: 100%; }
   }
+  /* the petrol stripe across the top, as on every other page of the site */
+  body { border-top: 6px solid var(--accent); }
 </style>
 
 <div class="wrap">

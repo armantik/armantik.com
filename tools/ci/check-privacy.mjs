@@ -12,10 +12,10 @@ import { load } from "cheerio";
 import { chromium } from "playwright";
 import { SITE_URL, Report, listFiles, read, exists, startStaticServer } from "./lib.mjs";
 
-/* Other sites a page may load from. Empty on purpose: the privacy page says everything loads from
-   armantik.com. To allow one (an embedded video, say): add its host here, for example "www.youtube-nocookie.com",
+/* Other sites a page may load from. Only the visit counter's two hosts, which the privacy page names; otherwise
+   everything loads from armantik.com. To allow one (an embedded video, say): add its host here, for example "www.youtube-nocookie.com",
    add it to the security tag of the pages that need it, and name it on the privacy page. */
-const OUTSIDE_SITES = [];
+const OUTSIDE_SITES = ["static.cloudflareinsights.com", "cloudflareinsights.com"]; /* Cloudflare Web Analytics, see assets/analytics.js */
 
 const PRIVACY_PAGE = "privacy/index.html";
 const OWN_HOSTS = new Set([new URL(SITE_URL).host, "www." + new URL(SITE_URL).host]);
@@ -147,6 +147,13 @@ if (privacyText !== null) {
   }
 }
 
+/* every outside site the pages may contact is named on the privacy page */
+if (privacyText !== null) {
+  for (const host of OUTSIDE_SITES) {
+    if (!privacyText.includes(host)) r.error(PRIVACY_PAGE, `does not name ${host}, which pages are allowed to contact (OUTSIDE_SITES in tools/ci/check-privacy.mjs). Name it under "When you visit the site"`);
+  }
+}
+
 /* ---------- 4. in a real browser: no request leaves the site, the policy blocks nothing ---------- */
 const server = await startStaticServer();
 const BASE = server.base;
@@ -166,6 +173,7 @@ try {
     });
     await tab.route((url) => !url.href.startsWith(BASE), (route) => {
       const u = new URL(route.request().url());
+      if (OUTSIDE_SITES.includes(u.host.toLowerCase())) return route.abort(); /* allowed on purpose; nothing is sent in this test */
       if (/^https?:$/.test(u.protocol)) problems.add(`asks ${u.host} for a ${route.request().resourceType()} when it opens; visitors' browsers should only contact this site`);
       return route.abort();
     });

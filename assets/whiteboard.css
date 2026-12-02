@@ -20,6 +20,7 @@
 .wb-kicker { margin: 0; font: 600 12px/1.4 var(--mono, ui-monospace, Menlo, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--accent, currentColor); }
 .wb-h { margin: 0; font: 700 clamp(20px, 3vw, 24px)/1.2 var(--display, inherit); letter-spacing: -0.01em; text-wrap: balance; }
 .wb-lede { margin: 0; color: var(--muted, inherit); max-width: 72ch; }
+.wb-lede a { color: var(--accent, var(--petrol)); text-underline-offset: 3px; }
 
 .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
 .wb-grid.wb-one { grid-template-columns: minmax(0, 1fr); }
