@@ -27,12 +27,12 @@ const boards = {
   'crawl-polite'() {
     const b = board(5302);
     b.text(90, 18, 'front: what matters', { size: 13, c: 'm' });
-    b.text(352, 18, 'back: when', { size: 13, c: 'm' });
+    b.text(376, 18, 'back: when', { size: 13, c: 'm' });
     const front = [['high', 32], ['mid', 72], ['low', 112]];
     front.forEach(([t, y], i) => { b.text(46, y + 14, t, { size: 12, anchor: 'end' }); b.cells(52, y, ['', '', '', ''], { w: 22, h: 26, hl: i === 0 ? { 0: 'ol', 1: 'ol' } : {} }); b.arrow(142, y + 13, 168, 82, 'k', { strokeWidth: 1.4 }); });
     b.box(172, 60, 70, 44, 'router', { size: 15 });
     const back = [['a.com', 32], ['b.org', 72], ['c.net', 112]];
-    back.forEach(([t, y]) => { b.text(300, y + 14, t, { size: 12, anchor: 'end' }); b.cells(306, y, ['', '', '', ''], { w: 22, h: 26 }); b.arrow(244, 82, 270, y + 13, 'k', { strokeWidth: 1.4 }); });
+    back.forEach(([t, y]) => { b.text(326, y + 14, t, { size: 12, anchor: 'end' }); b.cells(332, y, ['', '', '', ''], { w: 22, h: 26 }); b.arrow(244, 82, 286, y + 13, 'k', { strokeWidth: 1.4 }); });
     b.text(140, 172, 'heap of next allowed times', { size: 13, c: 'm' });
     b.table(40, 182, ['host', 'next fetch'], [['b.org', 'now'], ['a.com', 'in 1 s'], ['c.net', 'in 3 s']], { colW: [90, 100], rowH: 26, size: 14, hl: { 0: 'gl' } });
     b.arrow(234, 221, 316, 221, 'g', { strokeWidth: 2 });

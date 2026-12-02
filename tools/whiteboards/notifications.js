@@ -5,7 +5,9 @@ const { board } = require('./kit');
 const boards = {
   'notify-lanes'() {
     const b = board(5101);
-    b.text(240, 16, 'orange: login codes   blue: campaigns', { size: 12, c: 'm' });
+    // the key for the two lanes, in the empty corner above the services box
+    b.text(87, 62, 'orange: login codes', { size: 12, c: 'o' });
+    b.text(87, 80, 'blue: campaigns', { size: 12, c: 'b' });
     b.box(8, 120, 66, 44, 'services', { size: 14 });
     b.arrow(76, 142, 96, 142, 'k', { strokeWidth: 1.8 });
     b.box(100, 120, 66, 44, 'API', { size: 15 });

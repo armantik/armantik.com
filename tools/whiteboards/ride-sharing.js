@@ -12,10 +12,11 @@ const boards = {
     b.ring(143, 156, 28, 28, 'o');
     b.text(143, 161, 'R', { size: 15, c: 'o', bold: true });
     const car = (x, y, name, c) => { b.dot(x, y, c === 'm' ? 'k' : c, 6); b.text(x + 10, y + 5, name, { size: 15, c, anchor: 'start', bold: true }); };
-    car(192, 150, 'A', 'r');
-    car(100, 96, 'B', 'g');
-    car(246, 62, 'C', 'm');
-    car(52, 212, 'D', 'm');
+    // each driver sits left in its cell, so the letter fits before the cell's right edge
+    car(188, 150, 'A', 'r');
+    car(84, 96, 'B', 'g');
+    car(234, 62, 'C', 'm');
+    car(36, 212, 'D', 'm');
     b.text(292, 46, "search the rider's cell", { size: 14, c: 'b', anchor: 'start' });
     b.text(292, 66, 'and its 8 neighbors', { size: 14, c: 'b', anchor: 'start' });
     b.text(292, 104, 'A: 2 min by air,', { size: 14, c: 'r', anchor: 'start' });
@@ -37,7 +38,7 @@ const boards = {
     b.box(334, 42, 120, 36, 'ON_TRIP', { size: 15, fill: 'bl' });
     b.arrow(140, 60, 178, 60, 'k', { strokeWidth: 2 });
     b.arrow(294, 60, 332, 60, 'k', { strokeWidth: 2 });
-    b.text(312, 52, 'accept', { size: 12, c: 'm' });
+    b.text(313, 34, 'accept', { size: 12, c: 'm' });
     b.curve(206, 40, 92, 40, -30, 'r', { strokeWidth: 1.8 });
     b.text(150, 14, 'timeout 15 s or decline', { size: 13, c: 'r' });
     b.curve(394, 80, 76, 80, 50, 'm', { strokeWidth: 1.6 });

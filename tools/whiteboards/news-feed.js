@@ -10,8 +10,8 @@ const boards = {
     b.box(98, 30, 100, 46, 'post\nservice', { size: 14, fill: 'bl' });
     b.db(232, 16, 92, 62, 'posts');
     b.box(98, 118, 100, 46, 'fan-out\nworkers', { size: 14, fill: 'bl' });
-    b.rect(244, 108, 120, 52, 'k', { strokeWidth: 1.4 });
-    b.rect(238, 114, 120, 52, 'k', { strokeWidth: 1.4 });
+    // two cards behind the front one: only their top and right edges show, so no line crosses the label
+    for (const d of [12, 6]) b.path(`M${232 + d} 120 L${232 + d} ${120 - d} L${352 + d} ${120 - d} L${352 + d} ${172 - d} L352 ${172 - d}`, 'k', { strokeWidth: 1.4 });
     b.box(232, 120, 120, 52, 'feed caches\n500 IDs each', { size: 13, fill: 'gl' });
     b.box(12, 232, 64, 34, 'reader', { size: 14 });
     b.box(98, 226, 100, 46, 'feed\nservice', { size: 14, fill: 'bl' });
@@ -21,7 +21,7 @@ const boards = {
     b.arrow(200, 50, 230, 48, 'b', { strokeWidth: 2 });
     b.arrow(148, 78, 148, 116, 'b', { strokeWidth: 2 });
     b.arrow(200, 142, 230, 144, 'b', { strokeWidth: 2 });
-    b.text(156, 104, 'one push per follower', { size: 12, c: 'b', anchor: 'start' });
+    b.text(156, 100, 'one push per follower', { size: 12, c: 'b', anchor: 'start' });
     // read path
     b.arrow(78, 249, 96, 249, 'g', { strokeWidth: 2 });
     b.arrow(176, 224, 248, 176, 'g', { strokeWidth: 2 });
