@@ -74,3 +74,19 @@
 }
 .aa-helpfoot .aa-hf-cta svg { width: 9px; height: 14px; flex: none; }
 .aa-helpfoot .aa-hf-cta a:hover { color: var(--hf-accent); }
+
+/* The copyright line under the band, for Lab pages that have no site footer of their own.
+   Same colors as the band. Add aa-pad as on the band. */
+.aa-copy {
+  --hf-muted: #4A5855; --hf-line: #DCE3E0;
+  box-sizing: border-box; max-width: 1160px; margin: 0 auto; padding: 16px 0 36px;
+  border-top: 1px solid var(--hf-line); color: var(--hf-muted); text-align: left;
+  font: 400 13px/1.6 "JetBrains Mono", "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+.aa-copy a { color: inherit; text-underline-offset: 3px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aa-copy { --hf-muted: #A3B1AD; --hf-line: #2B3633; } }
+:root[data-theme="dark"] .aa-copy { --hf-muted: #A3B1AD; --hf-line: #2B3633; }
+.aa-copy.aa-pad {
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin-top: 8px;
+}
