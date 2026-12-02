@@ -61,7 +61,7 @@
       <div><dt>Push cost</dt><dd>1.4M inserts per second<small>at 200 followers a post</small></dd></div>
       <div><dt>Feed cache</dt><dd>about 1.2 TB<small>500 post IDs per user</small></dd></div>
     </dl>
-    <p><b>The design.</b> Publishing stores the post once, then fan-out workers push its ID into the feed cache of every follower, a Redis list capped at about 500 IDs. Accounts above about 100K followers skip the fan-out, and the feed service merges their recent posts in at read time: the hybrid of push and pull that large feeds use. A read takes the IDs from the cache, fills in the posts from the post and user caches, and pages with a cursor, never an offset.</p>
+    <p><b>The design.</b> Publishing stores the post once, then fan-out workers push its ID into the feed cache of every follower, a Redis list capped at about 500 IDs. Accounts above about 100K followers skip the fan-out, and the feed service merges their recent posts in at read time: the hybrid of push and pull that large feeds use. A read takes the IDs from the cache, fills in the posts from the post and user caches, and pages with a cursor.</p>
   </section>
 
   <div class="vplayer" data-v="feed"></div>
