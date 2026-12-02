@@ -93,7 +93,7 @@ window.SITE = {
         { title: "File sync", href: "lab/system-design/file-sync/index.html", summary: "Content hashed blocks, deduplication, and two edits at once that become a copy.", tags: ["V.11", "Advanced"] },
         { title: "Collaborative editor", href: "lab/system-design/collaborative-editor/index.html", summary: "Several people type into one paragraph, and everyone ends up with the same text.", tags: ["V.12", "Advanced"] },
         { title: "Distributed key value store", href: "lab/system-design/key-value-store/index.html", summary: "Dynamo piece by piece: partitions, quorums, vector clocks and what happens when nodes fail.", tags: ["V.13", "Advanced"] },
-        { title: "Payment system", href: "lab/system-design/payment-system/index.html", summary: "Low throughput, zero tolerance: never charge twice and never lose money.", tags: ["V.14", "Advanced"] }
+        { title: "Payment system", href: "lab/system-design/payment-system/index.html", summary: "Few payments, no room for error: never charge twice and never lose money.", tags: ["V.14", "Advanced"] }
       ]
     },
     {

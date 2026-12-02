@@ -599,7 +599,7 @@
   <h3>What to take from it</h3>
   <ul class="plain">
     <li><b>Avoid chatty calls.</b> One round trip inside a data center (about 0.5 ms) costs as much as 5,000 memory reads. Batch requests and fetch in bulk.</li>
-    <li><b>Keep hot data in memory.</b> That is the whole case for caches like Redis.</li>
+    <li><b>Keep hot data in memory.</b> That is why caches like Redis exist.</li>
     <li><b>Read sequentially.</b> Reading 1 MB in sequence from SSD is cheaper than 4 random 4 KB reads combined. Log structured storage (Kafka, LSM trees) exploits this.</li>
     <li><b>Put data near users.</b> Crossing an ocean costs about 150 ms per round trip, which is why CDNs and multi-region deployments exist.</li>
     <li><b>Compress before sending.</b> Compressing 1 KB takes microseconds; sending it across a WAN takes milliseconds.</li>
@@ -1485,7 +1485,7 @@
   <ul>
     <li>Use events where several teams react to the same fact (an order placed) and none of them should slow the others down.</li>
     <li>Say what happens when a consumer is down: events wait in the log and it catches up from its last offset. Make consumers idempotent, because delivery is at least once.</li>
-    <li>Reach for event sourcing when history is the product (ledgers, audits, carts) and name its cost: replays, snapshots and versioned event schemas.</li>
+    <li>Reach for event sourcing when you need the history itself (ledgers, audits, carts) and name its cost: replays, snapshots and versioned event schemas.</li>
   </ul>
 </section>
 
@@ -2132,7 +2132,7 @@
       <article class="case-card" data-l="Advanced" aria-labelledby="cc-c-pay">
         <div class="sheet-meta"><span class="code-tag">V.14</span><span class="level"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Advanced</span><span class="tag g" data-done-for="c-pay" hidden>Done ✓</span></div>
         <h3 id="cc-c-pay"><a href="system-design/payment-system/index.html">Payment system</a></h3>
-        <p class="cc-line">Low throughput, zero tolerance: never charge twice and never lose money.</p>
+        <p class="cc-line">Few payments, no room for error: never charge twice and never lose money.</p>
         <p class="cc-blocks"><span class="cc-uses">Uses</span> <a href="#events"><span class="code">IV.10</span>Event driven architecture</a> <a href="#faults"><span class="code">IV.7</span>Fault tolerance</a> <a href="#api"><span class="code">IV.8</span>API design</a></p>
       </article>
   </div>
@@ -2240,7 +2240,7 @@
       <tr><td><b>Fail fast or wait</b></td><td>A late answer is useless or the dependency is already struggling: timeouts, shedding, circuit breakers</td><td>The work must happen and the caller can come back for the result: a longer timeout or a queue</td></tr>
       <tr><td><b>Offset or cursor pagination</b></td><td>Small lists that rarely change, where users jump straight to page 7</td><td>Feeds and anything that grows or goes deep: stable pages, fast at any depth</td></tr>
       <tr><td><b>Logs or metrics</b></td><td>You need the details of single events: errors, audits, one request going wrong</td><td>You need trends and alerts across everything: rates, latencies, saturation</td></tr>
-      <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>History is the product, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
+      <tr><td><b>Store state or store events</b></td><td>Only the current value matters and history is rarely asked for: plain rows</td><td>You need the history itself, as in ledgers and audits, or new views must be built from the past: an event log</td></tr>
       <tr><td><b>Client library or service mesh</b></td><td>A few services in one or two languages: a shared library is simpler</td><td>Many services in many languages: the mesh gives every one the same retries, security and metrics</td></tr>
       <tr><td><b>Batch or stream</b></td><td>Answers can wait hours and must be exact and easy to rerun: reports, billing</td><td>Answers are needed within seconds: fraud checks, live dashboards, alerts</td></tr>
       <tr><td><b>Blue green or canary</b></td><td>You want the simplest instant switch and can afford a second environment</td><td>A bug should reach as few users as possible and you have the metrics to judge a small slice</td></tr>
