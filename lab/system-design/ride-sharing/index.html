@@ -129,7 +129,7 @@ WHERE id = :d AND status = 'AVAILABLE';</pre></div>
       <tr><td><b>In memory grid of cells</b> (geohash, or H3 hexagons) sharded by city</td><td class="good">What large platforms build. H3 was created at Uber for exactly this.</td></tr>
     </tbody>
   </table></div>
-  <p>Location history still matters for fares, safety and analytics, so updates are also written to a stream such as Kafka and stored in bulk, never row by row.</p>
+  <p>Location history still matters for fares, safety and analytics, so updates are also written to a stream such as Kafka and stored in bulk.</p>
   <h2>Matching riders to drivers without double assignment</h2>
   <p>Matching asks the index for available drivers in the rider’s cell and its neighbors, then ranks them by estimated time of arrival from a routing engine on the road graph, not by straight-line distance: the closest car by air may be across a river. The best candidate gets an offer with a timeout of 10 to 15 seconds; on timeout or decline, the next candidate gets it. The compare and set on driver status guarantees no driver is offered two rides at once.</p>
   <h2>Live trip tracking over a WebSocket</h2>
@@ -206,6 +206,7 @@ WHERE id = :d AND status = 'AVAILABLE';</pre></div>
     <p class="aa-hf-cta"><a data-show="help" href="../../../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../../../help/index.html">All the ways I help</a></p>
   </div>
 </aside>
+<p class="aa-copy aa-pad">© <span data-year>2026</span> Arman Ajabkhani · <a href="../../../index.html">armantik.com</a> · <a href="../../../privacy/index.html">Privacy</a></p>
 
 <script src="../casebook.js"></script>
 <script src="../../../content.js"></script>
