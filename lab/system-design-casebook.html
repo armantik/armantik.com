@@ -1164,7 +1164,7 @@
           <li>Bulkhead: checkout may use at most 10 threads, and browse keeps the other 30.</li>
           <li>Browse needs only 2 of them (20 a second for 100 ms each), so it answers 100% within 1 s.</li>
           <li>Checkout fills its 10 and fails fast after that: about 2 a second get through, 10%.</li>
-          <li>Timeout at 1 s: a checkout gives its thread back after 1.1 s at most, so the pool never fills.</li>
+          <li>Timeout at 1 s: a checkout gives its thread back after 1.1 s at most, so no thread is stuck for 5 s.</li>
         </ol>
         <p class="wb-catch"><b>The catch:</b> the wall and the clock save browse, not checkout. With a 1 s timeout and a 5 s provider every checkout fails, so decide what checkout tells the user while the provider is slow.</p>
       </article>
@@ -1222,7 +1222,7 @@
   <h3>In an interview</h3>
   <ul>
     <li>For every arrow in your diagram, say what happens when the box at the other end is slow, not only when it is down, and name the timeout.</li>
-    <li>Retries multiply: three layers that each retry three times turn one failed call into 27. Retry at one layer, with backoff, jitter and a budget.</li>
+    <li>Retries multiply: three layers that each try three times turn one failed call into 27. Retry at one layer, with backoff, jitter and a budget.</li>
     <li>Say which features may degrade and which may not. A receipt email can wait; showing the wrong balance cannot.</li>
   </ul>
 </section>
@@ -1310,7 +1310,7 @@
       <tr><td><b>401 Unauthorized</b></td><td>No valid credentials: who are you?</td><td>An expired token</td></tr>
       <tr><td><b>403 Forbidden</b></td><td>Known caller, not allowed to do this</td><td>Reading another user’s order</td></tr>
       <tr><td><b>404 Not Found</b></td><td>No such resource</td><td>GET <code>/orders/999</code></td></tr>
-      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>An idempotency key reused with a different body</td></tr>
+      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>Cancelling an order that has already shipped</td></tr>
       <tr><td><b>429 Too Many Requests</b></td><td>Slow down; the Retry-After header says when to try again</td><td>Over the rate limit</td></tr>
       <tr><td><b>500 Internal Server Error</b></td><td>The server failed, not the client</td><td>An unhandled exception</td></tr>
       <tr><td><b>503 Service Unavailable</b></td><td>Temporarily unable; try again later</td><td>Overloaded or shedding load</td></tr>
@@ -2160,8 +2160,8 @@
       <tr data-l="Advanced"><td><b>Collaborative editor</b></td><td>Advanced</td><td>Concurrent edits must converge</td><td>OT or CRDT, one server per document</td><td><a href="system-design/collaborative-editor/index.html">V.12</a></td></tr>
       <tr data-l="Advanced"><td><b>Key value store</b></td><td>Advanced</td><td>Partitioning with high availability</td><td>Consistent hashing, quorums, vector clocks</td><td><a href="system-design/key-value-store/index.html">V.13</a></td></tr>
       <tr data-l="Advanced"><td><b>Payment system</b></td><td>Advanced</td><td>Correctness over unreliable networks</td><td>Idempotency keys, ledger, reconciliation</td><td><a href="system-design/payment-system/index.html">V.14</a></td></tr>
-      <tr data-l="Advanced"><td><b>Metrics and monitoring</b></td><td>Advanced</td><td>Huge volumes of time series writes</td><td>Time series storage, downsampling, push or pull collection</td><td><a href="#faq">VI.1</a></td></tr>
-      <tr data-l="Advanced"><td><b>Ad click aggregation</b></td><td>Advanced</td><td>Exact counts in near real time</td><td>Stream processing with windows, idempotent sinks, reconciliation</td><td><a href="#queues">IV.5</a></td></tr>
+      <tr data-l="Advanced"><td><b>Metrics and monitoring</b></td><td>Advanced</td><td>Huge volumes of time series writes</td><td>Time series storage, downsampling, push or pull collection</td><td><a href="#observe">IV.9</a>, <a href="#faq">VI.1</a></td></tr>
+      <tr data-l="Advanced"><td><b>Ad click aggregation</b></td><td>Advanced</td><td>Exact counts in near real time</td><td>Stream processing with windows, idempotent sinks, reconciliation</td><td><a href="#dataproc">IV.12</a>, <a href="#queues">IV.5</a></td></tr>
     </tbody>
   </table></div>
   <p class="sim-note">Spot the families: booking, payments and ride matching are all contention problems; feeds, chat and notifications are fan-out problems; autocomplete, crawlers and nearby search are indexing problems.</p>

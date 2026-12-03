@@ -59,7 +59,7 @@ window.SITE = {
     {
       id: "algorithms",
       title: "Algorithms",
-      summary: "Classic coding problems, each solved several ways and run step by step next to the Java code. Links point to the problem statements; the solutions are my own."
+      summary: "The basic data structures, then classic coding problems, each solved several ways and run step by step next to the Java code. Links point to the problem statements; the solutions are my own."
     },
     {
       id: "java",
