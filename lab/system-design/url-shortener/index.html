@@ -213,7 +213,7 @@ GET /zn9edcu
   </div>
 
   <h2>301 or 302 redirect for a URL shortener</h2>
-  <p>A <b>301 Moved Permanently</b> is cached by the browser, so repeat visits never reach you. Less load, but you lose click analytics and cannot change or expire the link for that visitor. A <b>302 Found</b> sends every click through your servers: more load, complete analytics. Most commercial shorteners use 302 because analytics is the product.</p>
+  <p>A <b>301 Moved Permanently</b> is cached by the browser, so repeat visits never reach you. Less load, but you lose click analytics and cannot change or expire the link for that visitor. A <b>302 Found</b> sends every click through your servers: more load, complete analytics. Most commercial shorteners use 302 because they sell the click analytics.</p>
   <h2>Scaling redirects with a cache and the CDN</h2>
   <p>Redirects outnumber writes 100 to 1, and clicks concentrate on recent and viral links. Cache <code>code → long URL</code> in Redis with LRU eviction. If the hottest 20% of a month’s links take most of the clicks, that is 20M × 500 B = 10 GB, which fits in one Redis node. Add read replicas behind the cache, and for extreme traffic answer redirects at the CDN edge.</p>
 
