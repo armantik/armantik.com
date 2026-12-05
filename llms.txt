@@ -38,7 +38,7 @@ The guides are written by Arman in his own words. Each one works on its own page
 ## How Arman helps
 
 - [How I help](https://armantik.com/help/): the five ways below, in one place.
-- [Interview prep](https://armantik.com/help/interview-prep/): mock system design and Java coding interviews for senior and staff backend roles.
+- [Interview prep](https://armantik.com/help/interview-prep/): 60 minute mock interviews for senior and staff backend roles, run like the real round, followed by a written report, a practice page and a study plan.
 - [Mentoring](https://armantik.com/help/mentoring/): one to one mentoring for junior developers and people moving into backend.
 - [Technical hiring](https://armantik.com/help/technical-hiring/): an interview process for hiring backend engineers.
 - [Workshops](https://armantik.com/help/workshops/): hands on workshops for engineering teams on system design, modern Java and AI engineering.
