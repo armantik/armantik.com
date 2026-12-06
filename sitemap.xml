@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://armantik.com/</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://armantik.com/help/</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://armantik.com/help/interview-prep/</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://armantik.com/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://armantik.com/help/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://armantik.com/help/interview-prep/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://armantik.com/help/mentoring/</loc><lastmod>2026-10-31</lastmod></url>
   <url><loc>https://armantik.com/help/technical-hiring/</loc><lastmod>2026-10-31</lastmod></url>
   <url><loc>https://armantik.com/help/workshops/</loc><lastmod>2026-10-31</lastmod></url>
@@ -38,5 +38,5 @@
   <url><loc>https://armantik.com/lab/logger-rate-limiter.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://armantik.com/lab/hit-counter.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://armantik.com/writing/</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://armantik.com/privacy/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://armantik.com/privacy/</loc><lastmod>2026-12-06</lastmod></url>
 </urlset>
