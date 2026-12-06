@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>System Design Casebook: 14 Case Studies with Simulators</title>
 <meta name="description" content="From one server to millions of users: foundations, building blocks, simulators and 14 case studies from a URL shortener to a payment system.">
@@ -1565,6 +1565,13 @@
       <tr><td><b>Sidecar and mesh</b></td><td>Retries, mutual TLS and metrics written again in every language</td><td>Next to every instance</td><td>An extra hop and a complex control plane to run</td></tr>
     </tbody>
   </table></div>
+  <h3>Video: every microservices mistake, explained</h3>
+  <p>Ten classic mistakes and the fix for each one, drawn on a whiteboard in under four minutes: going micro too soon, the shared database, chatty call chains, missing timeouts and more.</p>
+  <div class="yt" data-yt="jFS3kjWJhAY" data-title="Every Microservices Mistake Explained">
+    <img src="system-design/microservices-mistakes.jpg" alt="Whiteboard sketch titled Every Microservices Mistake: two services tied to one shared database, crossed out in red" width="1280" height="720" loading="lazy">
+    <button class="yt-play" type="button" aria-label="Play video: Every Microservices Mistake Explained"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+  </div>
+  <p class="yt-note">The video plays from YouTube, and your browser contacts YouTube only after you press play. You can also <a href="https://www.youtube.com/watch?v=jFS3kjWJhAY" target="_blank" rel="noopener">watch it on YouTube</a>.</p>
   <h3>In an interview</h3>
   <ul>
     <li>Do not start with microservices. Say what would make you split: teams blocked on each other, parts that need very different scaling, or different release speeds.</li>
