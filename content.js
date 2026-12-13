@@ -296,6 +296,13 @@ window.SITE = {
       summary: "How to pick the simplest pattern that does the job: what prompting, RAG, workflows and agents each cost, and where each one fails."
     },
     {
+      title: "Scheduling dependent tasks: why it's 9, not 11",
+      date: "2026-12-13",
+      href: "writing/2026-12-dependent-task-scheduling.html",
+      source: "armantik.com",
+      summary: "Six tasks, some waiting on others: Kahn's algorithm for an order, BFS for the fewest rounds, and the critical path for the real answer. With a six minute whiteboard video."
+    },
+    {
       title: "The Java bug that passes every test",
       date: "2026-12-13",
       href: "writing/2026-12-java-concurrent-collections.html",
