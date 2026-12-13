@@ -275,6 +275,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "The Java bug that passes every test",
+      date: "2026-12-13",
+      href: "writing/2026-12-java-concurrent-collections.html",
+      source: "armantik.com",
+      summary: "One line that loses data with two threads, and the three concurrent collections that fix it. With a five minute whiteboard video."
+    },
+    {
       title: "Stop fighting the JVM garbage collector",
       date: "2026-10-08",
       href: "https://www.linkedin.com/feed/update/urn:li:activity:7513825841739350019/",
