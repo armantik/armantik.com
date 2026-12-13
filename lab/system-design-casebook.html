@@ -1566,12 +1566,29 @@
     </tbody>
   </table></div>
   <h3>Video: every microservices mistake, explained</h3>
-  <p>Ten classic mistakes and the fix for each one, drawn on a whiteboard in under four minutes: going micro too soon, the shared database, chatty call chains, missing timeouts and more.</p>
+  <p>Ten classic mistakes and the fix for each one, drawn and narrated on a whiteboard in under four minutes: going micro too soon, the shared database, chatty call chains, missing timeouts and more.</p>
   <div class="yt" data-yt="jFS3kjWJhAY" data-title="Every Microservices Mistake Explained">
-    <img src="system-design/microservices-mistakes.jpg" alt="Whiteboard sketch titled Every Microservices Mistake: two services tied to one shared database, crossed out in red" width="1280" height="720" loading="lazy">
+    <img src="system-design/microservices-mistakes.jpg" alt="Whiteboard title card: Every Microservices Mistake, ten mistakes vs ten fixes, a step by step whiteboard guide" width="1280" height="720" loading="lazy">
     <button class="yt-play" type="button" aria-label="Play video: Every Microservices Mistake Explained"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
   </div>
   <p class="yt-note">The video plays from YouTube, and your browser contacts YouTube only after you press play. You can also <a href="https://www.youtube.com/watch?v=jFS3kjWJhAY" target="_blank" rel="noopener">watch it on YouTube</a>.</p>
+  <h3>The ten mistakes and their fixes</h3>
+  <p>The video in writing, for when you want to scan it or come back to one row.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Mistake</th><th>Why it hurts</th><th>The fix</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Going micro too soon</b></td><td>A small team pays the distributed systems tax before it has any scale.</td><td>Start with a modular monolith. Extract a service only when load or team size demands it.</td></tr>
+      <tr><td>2</td><td><b>Splitting by technical layer</b></td><td>Every feature cuts across a UI service, a logic service and a data service: three teams and three deploys.</td><td>Split by business capability, so one team owns one service with its logic and its data.</td></tr>
+      <tr><td>3</td><td><b>The distributed monolith</b></td><td>Shared libraries and call order force separate services to be released together.</td><td>Keep coupling loose and contracts versioned, so each service ships alone.</td></tr>
+      <tr><td>4</td><td><b>The shared database</b></td><td>Every service reads and writes the same tables, so one schema change breaks everyone.</td><td>One database per service. Other services ask the owner through an API or an event.</td></tr>
+      <tr><td>5</td><td><b>Chatty synchronous chains</b></td><td>Latency adds up and availability multiplies down: four services at 99.9% give 99.6%. One slow hop blocks the whole chain.</td><td>Go async where you can, keep sync chains short and call in parallel.</td></tr>
+      <tr><td>6</td><td><b>No timeouts, endless retries</b></td><td>One slow service makes its callers wait, threads pile up and blind retries become a storm.</td><td>A timeout on every call, bounded retries with backoff and jitter, a circuit breaker and a fallback.</td></tr>
+      <tr><td>7</td><td><b>Distributed transactions</b></td><td>Two phase commit across services is slow and fragile, and it locks everything while one node is down.</td><td>A saga: local commits, events and compensating actions. Accept eventual consistency.</td></tr>
+      <tr><td>8</td><td><b>Handlers that are not idempotent</b></td><td>Queues deliver at least once, so a redelivered message repeats the side effect, such as charging a customer twice.</td><td>An idempotency key on every message, skip what was already seen, and publish through an outbox.</td></tr>
+      <tr><td>9</td><td><b>Breaking API contracts</b></td><td>A renamed or removed field breaks consumers, and you find out in production.</td><td>Backward compatible changes only: add fields, run old and new versions side by side, verify with contract tests.</td></tr>
+      <tr><td>10</td><td><b>Flying blind</b></td><td>A request crosses many services and nobody can follow where it failed.</td><td>A trace id on every request, distributed tracing, metrics and central logs.</td></tr>
+    </tbody>
+  </table></div>
   <h3>In an interview</h3>
   <ul>
     <li>Do not start with microservices. Say what would make you split: teams blocked on each other, parts that need very different scaling, or different release speeds.</li>
