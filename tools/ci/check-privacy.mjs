@@ -17,7 +17,7 @@ import { SITE_URL, Report, listFiles, read, exists, startStaticServer } from "./
    add it to the security tag of the pages that need it, and name it on the privacy page. */
 const OUTSIDE_SITES = [
   "static.cloudflareinsights.com", "cloudflareinsights.com", /* Cloudflare Web Analytics, see assets/analytics.js */
-  "www.youtube-nocookie.com", /* the YouTube video in the casebook's IV.11; loaded only after the visitor presses play */
+  "www.youtube-nocookie.com", /* YouTube videos: the casebook's IV.11 and AI Engineering Patterns (assets/yt.js); loaded only after the visitor presses play */
 ];
 
 const PRIVACY_PAGE = "privacy/index.html";
