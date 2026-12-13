@@ -16,7 +16,7 @@ var nf=new Intl.NumberFormat('en-US');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function segInit(id,cb){var g=document.getElementById(id);if(!g)return;var bs=$$('button',g);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cb(b.dataset.v,b);});});}
 /* each module runs only on a page that has its topic: the hub, or one case study page */
-var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches","dbperf":"dbperf"};
+var NEED={"estimator":"estimate","latency":"latency","legend":"scale","stepper":"scale","lb":"lb","cache-strategies":"cache","lru":"cache","ring":"hashing","cap":"cap","queue":"queues","tokenbucket":"ratelimit","url-diagram":"c-url","url-lab":"c-url","url-guides":"c-url","feed":"c-feed","chat":"c-chat","snowflake":"c-chat","geohash":"c-geo","geo-diagram":"c-geo","quorum":"c-kv","vc-lsm":"c-kv","pay-diagram":"c-pay","pay-sim":"c-pay","quiz":"quiz","frontier":"c-crawl","vdag":"c-video","usecases":"usecases","faq":"faq","glossary":"glossary","waterfall":"f-request","dns":"f-request","percentiles":"f-latency","tail-at-scale":"f-latency","nines":"f-avail","avail-chain":"f-avail","utilization":"f-load","littles-law":"f-load","data-models":"f-data","row-column":"f-data","comm":"f-comm","transfer":"f-units","faults":"faults","apipage":"api","observe":"observe","events":"events","services":"services","youtube":"services","dataproc":"dataproc","deploy":"deploy","access":"access","sketches":"sketches","dbperf":"dbperf"};
 function mod(name,fn){var need=NEED[name];if(need&&!document.getElementById(need))return;try{fn();}catch(e){if(window.console)console.error('['+name+']',e);}}
 
 /* ---------- diagram builder ---------- */
@@ -1785,6 +1785,24 @@ function makePlayer(el,key){
 mod('videos',function(){
   $$('.vplayer[data-v]').forEach(function(el){mod('video '+el.getAttribute('data-v'),function(){makePlayer(el,el.getAttribute('data-v'));});});
   document.addEventListener('visibilitychange',function(){if(document.hidden)PLAYERS.forEach(function(p){p.pause();});});
+});
+
+/* ---------- YouTube video: a picture and a play button; YouTube is contacted only after the click ---------- */
+mod('youtube',function(){
+  $$('.yt[data-yt]').forEach(function(el){
+    function play(){
+      if(el.classList.contains('is-on'))return;
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(el.getAttribute('data-yt'))+'?autoplay=1&rel=0';
+      f.title=el.getAttribute('data-title')||'Video';
+      f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.setAttribute('allowfullscreen','');
+      f.referrerPolicy='strict-origin-when-cross-origin';
+      while(el.firstChild)el.removeChild(el.firstChild);
+      el.appendChild(f);el.classList.add('is-on');
+    }
+    el.addEventListener('click',play);
+  });
 });
 
 /* ---------- extra static figures ---------- */

@@ -15,7 +15,10 @@ import { SITE_URL, Report, listFiles, read, exists, startStaticServer } from "./
 /* Other sites a page may load from. Only the visit counter's two hosts, which the privacy page names; otherwise
    everything loads from armantik.com. To allow one (an embedded video, say): add its host here, for example "www.youtube-nocookie.com",
    add it to the security tag of the pages that need it, and name it on the privacy page. */
-const OUTSIDE_SITES = ["static.cloudflareinsights.com", "cloudflareinsights.com"]; /* Cloudflare Web Analytics, see assets/analytics.js */
+const OUTSIDE_SITES = [
+  "static.cloudflareinsights.com", "cloudflareinsights.com", /* Cloudflare Web Analytics, see assets/analytics.js */
+  "www.youtube-nocookie.com", /* the YouTube video in the casebook's IV.11; loaded only after the visitor presses play */
+];
 
 const PRIVACY_PAGE = "privacy/index.html";
 const OWN_HOSTS = new Set([new URL(SITE_URL).host, "www." + new URL(SITE_URL).host]);

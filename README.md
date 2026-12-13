@@ -170,6 +170,7 @@ Add a block to `talks: [` in `content.js` (title, date, event, href, summary). T
 - The hub and the pages share `lab/system-design/casebook.css` and `casebook.js`. Each part of the script runs only when its topic is on the page (the `NEED` list at the top of the script), so one file serves every page.
 - Old links such as `system-design-casebook.html#c-url` forward to the new page (the small script in the hub's `<head>`). Add a case study there when you move one out.
 - "Mark done" ticks are kept per topic in the browser and shared by the hub and the pages: links in the contents carry `data-sheet="c-url"` so a tick shows wherever that case study is listed.
+- IV.11 Microservice plumbing embeds one YouTube video (`<div class="yt" data-yt="VIDEO_ID">`). The page shows a picture kept on this site (`lab/system-design/microservices-mistakes.jpg`) with a play button, and the player loads from `www.youtube-nocookie.com` only after a click. That host is allowed in the hub's security tag (`frame-src`), in `OUTSIDE_SITES` in `tools/ci/check-privacy.mjs`, and named on the privacy page. To embed another video on a page, copy the block, and add the `frame-src` part to that page's security tag.
 - To move another case study out, copy one of the five pages, move the section's content into it (don't leave a copy in the hub), put a short link block in its place in the hub, point its links in the hub's contents and use case map at the new page, add it to the forwarding script, the case study list in each page's side rail, and `sitemap.xml`.
 
 ## Hide and show

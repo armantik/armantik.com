@@ -639,3 +639,13 @@ h3.lbl{font:600 11px/1.35 var(--f-mono);letter-spacing:.07em;text-transform:uppe
 /* the petrol stripe across the top, as on every other page of the site */
 body::before{content:"";display:block;height:6px;background:var(--accent)}
 .toc a.active .code,.toc a[aria-current="page"] .code{color:var(--ink-2)}
+/* YouTube video in IV.11: a picture with a play button until the visitor presses play */
+.yt{position:relative;margin:6px 0 10px;max-width:880px;aspect-ratio:16/9;border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sheet);cursor:pointer}
+.yt img,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
+.yt-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;padding:0;background:var(--ink);color:var(--sheet);box-shadow:0 0 0 5px var(--sheet);cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.yt:hover .yt-play{transform:scale(1.06)}
+.yt-play:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.yt-play svg{width:32px;height:32px}
+.yt.is-on{cursor:auto}
+.yt-note{max-width:880px;margin:0 0 22px;font-size:.92em;color:var(--ink-2)}
+@media (max-width:520px){.yt-play{width:58px;height:58px}.yt-play svg{width:24px;height:24px}}
