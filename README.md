@@ -7,3 +7,5 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 `whiteboards/`: the "Let’s draw it by hand" boards, one folder per pull request (pr-21 to pr-46), each with the boards on desktop in the light theme and on a phone (390 px) in the dark theme, taken from that pull request’s own branch.
 
 `interview-prep/pr-93/`: the Interview prep page and its tile on /help/, before and after pull request 93 (the mock interview package), on desktop in the dark theme and on a phone (390 px) in the light theme.
+
+`writing/pr-101/`: the Java concurrent collections post (The Java bug that passes every test), before and after pull request 101 (the humanized wording), on desktop in the dark theme and on a phone (390 px) in the light theme.
