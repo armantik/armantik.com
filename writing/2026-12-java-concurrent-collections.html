@@ -77,7 +77,7 @@
       <p>Whilst we expected 7, we have only received 6. There are three stages: read, increment and write. Unfortunately there is no prevention for another thread to interfere with these. <code>HashMap</code> was never designed for multiple threads to write to it.</p>
 
       <h2>ConcurrentHashMap: lock one bucket, not the map</h2>
-      <p>A basic solution is to lock the entire map. This works but causes all threads to become serialised. <code>ConcurrentHashMap</code> is even better. Again it is based on an array of buckets. However, when writing to the map, a thread will only lock the relevant bucket.</p>
+      <p>A basic solution is to lock the entire map. This works but causes all threads to become serialized. <code>ConcurrentHashMap</code> is even better. Again it is based on an array of buckets. However, when writing to the map, a thread will only lock the relevant bucket.</p>
 
       <figure>
         <img src="../assets/concurrent-collections-buckets.jpg" width="1280" height="720" alt="Whiteboard: eight buckets. Thread 1 locks bucket 2, which holds home. Thread 2 locks bucket 5, which holds cart. A reader gets a value with no lock.">
@@ -96,7 +96,7 @@
 
       <pre><code>hits.merge("home", 1, Integer::sum);</code></pre>
 
-      <p>The map now handles the read, increment and write in one operation for a given key. Thread 1 increments 5 to 6. Thread 2 increments 6 to 7. Nothing is therefore lost. This principle is also used to synchronise access to the common ‘visited’ set in LeetCode 1242, Web Crawler Multithreaded.</p>
+      <p>The map now handles the read, increment and write in one operation for a given key. Thread 1 increments 5 to 6. Thread 2 increments 6 to 7. Nothing is therefore lost. This principle is also used to synchronize access to the common ‘visited’ set in LeetCode 1242, Web Crawler Multithreaded.</p>
 
       <h2>Handing off work: BlockingQueue</h2>
       <p>At times there may be no common state between threads. One may produce tasks and another execute them. This is a producer/consumer configuration. Between the two is a <code>BlockingQueue</code>.</p>
