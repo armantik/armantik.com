@@ -275,6 +275,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "The HashMap order nobody promised",
+      date: "2026-12-16",
+      href: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html",
+      source: "armantik.com",
+      summary: "Same four keys, three orders: why HashMap scrambles them, and when LinkedHashMap or TreeMap is the right map. With a five minute whiteboard video."
+    },
+    {
       title: "The Java bug that passes every test",
       date: "2026-12-13",
       href: "writing/2026-12-java-concurrent-collections.html",

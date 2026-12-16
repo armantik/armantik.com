@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The HashMap order nobody promised · Arman Ajabkhani</title>
+<meta name="description" content="Put 30, 10, 40, 20 into a HashMap and it prints 20, 40, 10, 30. Why, and when LinkedHashMap or TreeMap is the right map instead.">
+<meta property="og:title" content="The HashMap order nobody promised">
+<meta property="og:description" content="Put 30, 10, 40, 20 into a HashMap and it prints 20, 40, 10, 30. Why, and when LinkedHashMap or TreeMap is the right map instead.">
+<meta property="og:url" content="https://armantik.com/writing/2026-12-java-hashmap-linkedhashmap-treemap.html">
+<link rel="canonical" href="https://armantik.com/writing/2026-12-java-hashmap-linkedhashmap-treemap.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="armantik.com">
+<meta property="og:image" content="https://armantik.com/assets/java-maps-video.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Whiteboard drawing: the same four keys printed in three orders by HashMap, LinkedHashMap and TreeMap">
+<meta property="article:published_time" content="2026-12-16">
+<meta property="article:modified_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://armantik.com/assets/java-maps-video.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "@id": "https://armantik.com/writing/2026-12-java-hashmap-linkedhashmap-treemap.html#article", "headline": "The HashMap order nobody promised", "description": "Put 30, 10, 40, 20 into a HashMap and it prints 20, 40, 10, 30. Why, and when LinkedHashMap or TreeMap is the right map instead.", "url": "https://armantik.com/writing/2026-12-java-hashmap-linkedhashmap-treemap.html", "image": "https://armantik.com/assets/java-maps-video.jpg", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "mainEntityOfPage": "https://armantik.com/writing/2026-12-java-hashmap-linkedhashmap-treemap.html"}</script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<script src="../assets/analytics.js" defer></script>
+<script src="../assets/yt.js" defer></script>
+<link rel="stylesheet" href="../assets/fonts/site.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/help-foot.css">
+<style>
+  /* the YouTube video at the top: a picture with a play button until the visitor presses play (assets/yt.js) */
+  .yt { position: relative; margin: 6px 0 10px; aspect-ratio: 16 / 9; border: 1px solid var(--mist-strong); border-radius: var(--radius); overflow: hidden; background: var(--sheet); cursor: pointer; }
+  .yt img, .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+  .yt-play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 5px var(--paper); cursor: pointer; display: grid; place-items: center; transition: transform .15s; }
+  .yt:hover .yt-play { transform: scale(1.06); }
+  .yt-play:focus-visible { outline: 2px solid var(--petrol); outline-offset: 3px; }
+  .yt-play svg { width: 32px; height: 32px; }
+  .yt.is-on { cursor: auto; }
+  .yt-note { margin: 0 0 30px; font-size: .92em; color: var(--slate); }
+  @media (max-width: 520px) { .yt-play { width: 58px; height: 58px; } .yt-play svg { width: 24px; height: 24px; } }
+</style>
+</head>
+<body data-root="../">
+
+<div class="wrap">
+  <header class="site-head">
+    <a class="wordmark" href="../index.html">
+      <svg class="logo" data-logo="logo" viewBox="0 0 475.9 100" width="114" height="24" role="img" aria-label="Arman Ajabkhani"><path fill="currentColor" d="M0 98.6 24.9 0H46.6L71.6 98.6H54.3L48.9 74.7H22.7L17.3 98.6ZM25.8 60.9H45.8L39.9 34.5Q38.4 27.8 37.3 22.5Q36.2 17.2 35.8 14.7Q35.4 17.2 34.4 22.5Q33.4 27.8 31.8 34.3ZM89.1 98.6V24.3H105V38.5H109.2L104.2 47.2Q104.2 35.1 109.6 29.1Q115 23 125.5 23Q137.6 23 144.5 30.4Q151.4 37.8 151.4 50.9V56.4H133.6V52.2Q133.6 45 129.9 41.1Q126.2 37.2 119.7 37.2Q113.1 37.2 109.5 41.1Q105.9 45 105.9 52.2V98.6ZM164.5 98.6V24.3H178.2V34.3H181.1L178.8 36.8Q178.8 30.5 182.3 26.8Q185.8 23 191.4 23Q197.3 23 200.6 27.8Q203.9 32.7 203.9 40.9L200.9 34.3H205.5L203.8 36.8Q203.8 30.5 207.3 26.8Q210.8 23 216.6 23Q223.5 23 227.6 28.1Q231.6 33.2 231.6 42V98.6H216.8V42.7Q216.8 39.1 215.1 37Q213.5 34.9 210.4 34.9Q207.4 34.9 205.7 36.9Q204.1 38.9 204.1 42.7V98.6H191.9V42.7Q191.9 38.9 190.3 36.9Q188.6 34.9 185.5 34.9Q182.4 34.9 180.9 36.9Q179.3 38.9 179.3 42.7V98.6ZM270.8 100Q259.3 100 252.7 93.9Q246.1 87.8 246.1 77.6Q246.1 66.6 253.4 60.7Q260.7 54.7 274.1 54.7H292.6V48.4Q292.6 43 289.1 39.9Q285.5 36.9 279.5 36.9Q273.9 36.9 270.3 39.3Q266.6 41.8 265.9 45.9H249.5Q250.7 35.4 258.9 29.2Q267.2 23 280 23Q293.6 23 301.6 29.8Q309.5 36.6 309.5 48.2V98.6H293.1V85.7H290.4L293.1 82Q293.1 90.3 287 95.1Q280.9 100 270.8 100ZM276.4 87.3Q283.5 87.3 288 83.6Q292.6 80 292.6 74.2V65.1H274.3Q269.2 65.1 266.1 68.1Q263 71.1 263 75.9Q263 81.2 266.6 84.3Q270.1 87.3 276.4 87.3ZM330 98.6V24.3H346.5V38.5H351.1L346.5 42.4Q346.5 33.2 351.8 28.1Q357.2 23 366.5 23Q377.4 23 384 30.3Q390.5 37.6 390.5 49.9V98.6H373.6V51.6Q373.6 44.9 370.1 41.2Q366.6 37.6 360.3 37.6Q354.1 37.6 350.5 41.4Q346.9 45.1 346.9 52.2V98.6Z"/><path style="fill:var(--logo-tick,#0F5C55)" d="M426.0 49.3 436.3 89.7 458.9 0.0 475.9 0.0 451.0 98.6 438.5 98.6 434.0 98.6 421.5 98.6 409.0 49.3Z"/></svg>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../lab/index.html">Lab</a>
+      <a href="../index.html#about">About</a>
+      <a href="index.html" data-show="writing">Writing</a>
+      <a href="../index.html#contact">Contact</a>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch theme">Theme</button>
+    </nav>
+  </header>
+
+  <article class="article">
+    <header class="article-head">
+      <p class="crumb"><a href="index.html">writing</a></p>
+      <h1>The HashMap order nobody promised</h1>
+      <p class="standfirst">Add four keys to a HashMap and Java returns them in a sequence not requested. Why this happens and how LinkedHashMap and TreeMap maintain order is explained here. And when to use each of the three types of map. (There is also a five minute video explaining this.)</p>
+      <p class="meta"><span>16 Dec 2026</span><span>5 min read</span><span>Java · Collections</span></p>
+    </header>
+
+    <div class="article-body">
+<!-- ===================== ARTICLE START ===================== -->
+
+      <div class="yt" data-yt="drvGt0TrAEw" data-title="HashMap vs LinkedHashMap vs TreeMap Explained">
+        <img src="../assets/java-maps-video.jpg" width="1280" height="720" alt="Video thumbnail: HashMap, LinkedHashMap and TreeMap, with the same keys printed in three orders: 20 40 10 30, 30 10 40 20, and 10 20 30 40.">
+        <button class="yt-play" type="button" aria-label="Play video: HashMap vs LinkedHashMap vs TreeMap Explained"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      </div>
+      <p class="yt-note">This post is the written version of my whiteboard explainer, HashMap vs LinkedHashMap vs TreeMap (5:06). <a href="https://www.youtube.com/watch?v=drvGt0TrAEw" target="_blank" rel="noopener">Watch it on YouTube</a>.</p>
+
+      <h2>Same four keys, three orders</h2>
+      <p>Add keys 30, 10, 40 and 20 (in that order) to a map. Again, the output depends upon which type of map you use.</p>
+
+      <pre><code>Map&lt;Integer, String&gt; map = new HashMap&lt;&gt;();
+map.put(30, "a"); map.put(10, "b"); map.put(40, "c"); map.put(20, "d");
+System.out.println(map.keySet());   // [20, 40, 10, 30]</code></pre>
+
+      <p><code>HashMap</code> outputs 20, 40, 10, 30. <code>LinkedHashMap</code> outputs 30, 10, 40, 20. <code>TreeMap</code> outputs 10, 20, 30, 40. And again, all is perfectly fine: order was never guaranteed.</p>
+
+      <h2>Why HashMap scrambles the order</h2>
+      <p><code>HashMap</code>s store entries in buckets (initially 16). Each key’s bucket is identified using its hash code. For small integers this is just the integer value. The bucket number is then calculated as the hash mod 16.</p>
+
+      <figure>
+        <img src="../assets/java-maps-buckets.jpg" width="1280" height="720" alt="Whiteboard: sixteen buckets numbered 0 to 15. Key 20 sits in bucket 4, 40 in bucket 8, 10 in bucket 10 and 30 in bucket 14.">
+        <figcaption>30 is in bucket 14, 10 in bucket 10, 40 in bucket 8 and 20 in bucket 4. Printing then iterates through buckets (from 0).</figcaption>
+      </figure>
+
+      <p>Hence both <code>get</code> and <code>put</code> can directly access a single bucket, resulting in O(1) performance. And this is why the order appears to be random. Printing iterates through buckets starting at 0. So you will see 20, 40, 10 and then 30. As the map expands and re-hashes, keys are relocated to different buckets, and order may again vary.</p>
+
+      <h2>Two ways to keep an order</h2>
+      <p>Both <code>LinkedHashMap</code> and <code>TreeMap</code> overcome this problem, but in different ways.</p>
+
+      <figure>
+        <img src="../assets/java-maps-two-ways.jpg" width="1280" height="720" alt="Whiteboard: on the left, LinkedHashMap with the same buckets and a linked list running 30, 10, 40, 20. On the right, TreeMap as a balanced tree with 30 at the root, 10 and 40 below it, and 20 under 10.">
+        <figcaption>LinkedHashMap maintains a linked list alongside the buckets. TreeMap removes the buckets and stores keys in a sorted tree structure.</figcaption>
+      </figure>
+
+      <p><code>LinkedHashMap</code> maintains the bucket structure, so lookups stay O(1). It also creates a separate linked list of entries in the order in which they were added. Print order follows this list, giving 30, 10, 40, 20. Two extra pointers per entry are added to support this linked list.</p>
+      <p><code>TreeMap</code> removes the bucket structure and stores entries in a balanced red black tree, ordered by key. Print order is left to right across the tree, providing 10, 20, 30, 40. Both <code>get</code> and <code>put</code> then traverse the tree to find entries, making both operations O(log n).</p>
+
+      <h2>Which key was used longest ago? LinkedHashMap</h2>
+      <p>LRU caches remove the least recently used entry. To support this ordering, rather than insertion order, <code>LinkedHashMap</code> can be configured to do this (with one special constructor argument) and uses a further method.</p>
+
+      <pre><code>Map&lt;Integer, String&gt; cache = new LinkedHashMap&lt;&gt;(16, 0.75f, true) {   // true = access order
+    @Override
+    protected boolean removeEldestEntry(Map.Entry&lt;Integer, String&gt; eldest) {
+        return size() &gt; 4;
+    }
+};</code></pre>
+
+      <figure>
+        <img src="../assets/java-maps-lru.jpg" width="1280" height="720" alt="Whiteboard: three rows. Start: 30, 10, 40, 20. After get(30): 10, 40, 20, 30. After put(50): 40, 20, 30, 50, and 10 is evicted.">
+        <figcaption>get(30) causes the entry for key 30 to be moved to the end of the list. Adding a new entry (put(50)) to a full cache will remove the oldest entry (10).</figcaption>
+      </figure>
+
+      <p>Initially add 30, 10, 40, 20. <code>get(30)</code> causes key 30 to be moved to the end, giving 10, 40, 20, 30. Then, as the cache holds four, adding another entry (<code>put(50)</code>) causes removal of the entry at the start of the list. Entry 10 is removed. See LeetCode 146: LRU Cache for more details.</p>
+
+      <h2>What is the nearest key? TreeMap</h2>
+      <p>Next, find the nearest key less than or equal to 25. As 25 is not in the map, <code>HashMap</code> has no direct jump target and must search through all keys to find an answer. <code>TreeMap</code> provides a <code>floorKey</code> method to return the required key.</p>
+
+      <figure>
+        <img src="../assets/java-maps-floorkey.jpg" width="1280" height="720" alt="Whiteboard: floorKey(25) on the tree. At 30, go left. At 10, remember 10 and go right. At 20, remember 20 and go right. The answer is 20.">
+        <figcaption>Going three levels down the tree identifies the floor: the last key remembered on the way.</figcaption>
+      </figure>
+
+      <ul>
+        <li>At 30: 25 is smaller, go left.</li>
+        <li>At 10: 25 is bigger, remember 10 and go right.</li>
+        <li>At 20: 25 is bigger again, remember 20 and go right.</li>
+      </ul>
+      <p>There is nothing found so the result is 20. Note that rather than scanning all entries in the map, only three steps were needed. The other neighboring key (<code>ceilingKey(25)</code>) is 30. Again, on a number line it is easy to recognize that 25 lies between 20 and 30. As with any sorted map, the neighboring keys are always known. This problem relates to LeetCode 981: Time Based Key-Value Store.</p>
+
+      <h2>The classic mistake: trusting HashMap order</h2>
+      <p>Typically, problems relating to ordering arise from tests. They print entries in <code>HashMap</code> order (eg 20, 40, 10, 30) and then make an assertion about this output, which happens to work. Later, when maps are enlarged and/or keys altered, tests may fail for seemingly no reason.</p>
+
+      <pre><code>assertEquals("[20, 40, 10, 30]", map.keySet().toString());   // works today, breaks later</code></pre>
+
+      <p>Clearly state when ordering is important. Then select either <code>LinkedHashMap</code> or <code>TreeMap</code> to ensure ordered output. Conversely, using <code>TreeMap</code> (for example) where only keyed lookups are made results in unnecessary overhead: paying O(log n) for order which is never actually accessed.</p>
+
+      <blockquote>Always check: do I need an order at all?</blockquote>
+
+      <h2>Cheat sheet</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>I need</th><th>Use</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Only lookups by key</td><td><code>HashMap</code></td><td>O(1)</td></tr>
+            <tr><td>Arrival order, or order by use</td><td><code>LinkedHashMap</code></td><td>O(1)</td></tr>
+            <tr><td>Sorted keys, or the nearest key</td><td><code>TreeMap</code></td><td>O(log n)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><code>HashSet</code>, <code>LinkedHashSet</code> and <code>TreeSet</code> are similar to the three map types, but contain just keys. Again ordering is either accidental, in insertion order or ordered by key value.</p>
+
+      <p class="callout">All the collections worth knowing are fully described in the <a href="../lab/java-collections.html">Java Collections Field Guide</a> (available in the Lab). For each, the guide explains performance characteristics and classic problems. It also identifies the usual error that occurs when working with each structure.</p>
+
+<!-- ===================== ARTICLE END ===================== -->
+    </div>
+
+    <footer class="article-foot">
+      <a href="index.html">← All writing</a>
+      <span>Questions or thoughts? <a href="../index.html#contact">Get in touch</a></span>
+    </footer>
+  </article>
+
+  <aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
+    <div class="aa-hf-main">
+      <p class="aa-hf-label">/help</p>
+      <h2 class="aa-hf-h" id="help-foot-h">How can I help?</h2>
+      <ul class="aa-hf-list">
+        <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Hard to understand?</b> Tell me which part, and I'll explain it another way.</span></li>
+        <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Interview soon?</b> We can practice it together before the real one.</span></li>
+      </ul>
+    </div>
+    <div class="aa-hf-side">
+      <p class="aa-hf-write">Write to me</p>
+      <div class="aa-hf-contact">
+        <span class="email-img" role="img" aria-label="Email address (use Copy email or Email me)"></span>
+        <a class="ico-link" data-link="ask" href="https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform" target="_blank" rel="noopener" aria-label="Ask me: a short form"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M22.9 28.8 C30.0 28.5, 37.3 20.4, 41.3 13.1 M27.0 32.5 C30.6 26.1, 33.8 22.6, 42.0 13.5 M27.6 34.5 C30.2 31.3, 36.4 26.0, 41.5 17.9 M29.4 32.8 C31.3 30.8, 35.5 24.2, 40.9 19.9 M27.8 35.6 C32.1 34.5, 31.2 33.9, 38.3 28.3 M29.0 37.2 C32.0 32.6, 35.4 31.3, 39.0 26.2 M32.0 37.4 C32.8 36.2, 34.6 35.4, 36.6 33.2 M32.3 38.3 C32.7 36.8, 33.6 35.4, 36.9 32.8 M33.2 41.1 C34.1 40.7, 34.3 39.8, 34.8 39.4 M33.4 41.1 C33.7 40.7, 34.1 40.2, 34.9 39.6" stroke-width="1.7"/><path d="M1.5 21.6 C11.0 19.5, 18.1 17.1, 42.6 5.6 M4.4 21.6 C16.5 15.9, 30.3 11.0, 44.2 7.0 M43.9 7.1 C39.5 20.9, 36.4 30.1, 31.9 41.4 M44.5 5.7 C40.0 15.5, 39.4 25.9, 34.7 41.4 M35.7 42.7 C31.5 38.4, 24.8 31.5, 24.8 28.1 M34.5 42.8 C31.1 37.7, 27.4 34.9, 24.6 30.5 M26.1 28.6 C19.6 30.2, 15.5 26.9, 4.2 21.0 M24.3 30.8 C19.6 26.9, 13.2 24.9, 3.3 22.7" stroke-width="2.9"/><path d="M45.1 4.3 C40.8 10.0, 35.5 17.1, 24.1 27.5 M44.8 7.2 C37.9 15.5, 30.7 23.8, 24.8 30.7" stroke-width="2.9"/><path d="M23.8 31.0 C22.6 31.0, 23.9 34.8, 22.8 40.3 M23.4 30.2 C23.2 34.3, 22.2 37.6, 21.4 40.2 M21.5 40.7 C25.0 38.1, 26.2 35.9, 28.5 35.9 M21.5 40.1 C23.1 38.7, 24.3 37.5, 27.7 35.1" stroke-width="2.9"/><path d="M3.2 34.3 C5.7 34.0, 6.4 33.2, 11.2 29.3 M3.7 33.7 C6.9 32.8, 10.8 30.4, 11.7 30.0" stroke-width="2.9"/><path d="M8.9 41.7 C10.7 41.5, 11.2 41.1, 15.8 37.7 M7.8 42.5 C10.3 41.2, 11.4 40.2, 15.9 36.9" stroke-width="2.9"/></svg><span class="ico-cap">ask me</span></a>
+        <button class="copy-ico" type="button" data-copy-email aria-label="Copy email"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.5 8.4 C16.3 8.7, 17.0 5.7, 19.4 5.0 M15.6 9.3 C17.2 7.7, 18.5 5.5, 19.2 4.5 M15.7 14.4 C17.4 13.8, 19.2 11.0, 22.8 3.8 M14.4 13.5 C18.5 11.4, 20.8 7.3, 23.0 5.7 M14.3 21.0 C15.9 16.3, 21.5 11.6, 28.6 6.8 M14.9 19.6 C19.5 12.2, 24.3 6.8, 25.9 4.6 M14.3 22.8 C20.3 15.0, 27.3 8.1, 32.1 5.2 M14.1 22.8 C19.8 16.9, 27.9 11.4, 29.9 5.1 M12.2 29.5 C24.8 20.8, 30.1 9.4, 33.3 2.2 M15.1 26.6 C22.3 20.4, 30.6 10.7, 34.9 5.2 M16.0 34.3 C21.6 25.1, 31.9 17.2, 40.6 3.9 M15.8 32.7 C19.3 25.9, 26.8 17.7, 40.3 5.5 M16.2 37.3 C25.4 27.9, 25.8 24.6, 42.9 9.4 M17.7 35.9 C21.6 29.6, 28.1 21.1, 41.8 6.8 M19.1 33.2 C23.3 27.1, 30.3 20.8, 43.3 8.9 M20.8 34.5 C24.9 27.9, 31.0 23.6, 42.2 9.9 M26.8 32.3 C33.8 26.1, 39.9 19.0, 42.7 13.1 M24.8 35.5 C28.6 29.4, 32.7 25.1, 40.4 17.4 M27.1 35.9 C30.7 29.8, 33.4 28.6, 44.3 20.6 M29.3 34.5 C34.2 31.1, 37.6 25.0, 40.9 20.0 M30.8 36.7 C34.8 31.6, 35.1 32.4, 41.6 25.7 M32.7 35.9 C34.7 31.8, 39.3 27.3, 40.7 24.9 M35.3 34.6 C37.1 33.2, 40.4 32.1, 41.9 28.5 M35.8 35.4 C36.8 34.0, 38.9 33.1, 41.4 28.9 M40.4 35.2 C40.5 34.9, 40.9 34.8, 41.1 34.5 M40.4 35.2 C40.7 34.9, 41.0 34.6, 41.1 34.5" stroke-width="1.7"/><path d="M14.0 7.4 C19.9 4.6, 24.7 6.8, 42.0 3.1 M14.0 5.5 C24.7 5.1, 33.3 3.9, 41.4 6.2 M43.1 6.1 C40.8 17.8, 42.8 28.8, 42.3 37.2 M41.9 4.2 C41.5 16.2, 40.1 28.1, 41.2 35.5 M41.3 33.0 C30.6 34.6, 25.4 34.0, 16.2 33.4 M40.0 34.9 C31.7 35.6, 22.3 35.4, 14.6 35.6 M13.9 36.7 C15.5 23.8, 16.9 13.1, 15.7 6.6 M15.9 35.7 C13.9 25.7, 15.2 16.7, 15.8 5.0" stroke-width="2.9"/><path d="M14.3 13.3 C14.3 12.7, 12.9 13.8, 8.3 13.3 M14.8 12.9 C12.6 13.0, 10.7 13.2, 9.3 13.3 M9 13 C9.2 14.6, 8.4 12.7, 4.8 16.6 M9.0 14.5 C6.5 11.2, 7.9 14.3, 7.7 15.6 M7.6 14.8 C6.5 21.7, 6.2 31.9, 9.0 41.7 M7.8 16.1 C7.3 22.4, 7.2 29.2, 6.1 40.8 M7 41 C9.1 40.7, 6.9 40.7, 7.1 44.9 M6.0 39.9 C4.8 42.6, 6.7 42.6, 8.3 42.7 M7.9 40.6 C15.8 43.2, 22.9 42.9, 32.4 41.8 M9.1 43.0 C15.3 43.1, 24.0 42.0, 32.2 43.6 M31 43 C34.4 45.3, 32.7 44.2, 32.1 41.2 M29.9 40.7 C32.0 44.6, 34.1 44.0, 32.1 40.3 M32.9 41.5 C32.7 39.4, 32.2 37.3, 33.2 35.3 M33.2 40.7 C32.9 39.1, 32.9 37.1, 32.6 35.0" stroke-width="2.9"/></svg><span class="copy-cap">copy email</span></button>
+        <a class="ico-link" data-email-link href="#help-foot" aria-label="Email me"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M9.6 14.7 C10.0 14.2, 10.4 13.9, 11.0 13.1 M9.5 14.8 C9.7 14.5, 10.2 13.9, 10.6 13.3 M12.3 16.3 C12.3 15.2, 14.2 14.3, 14.4 12.4 M11.9 16.6 C12.9 15.1, 14.2 14.6, 14.7 13.0 M13.9 18.0 C15.6 17.3, 18.3 15.5, 18.8 13.0 M13.5 19.0 C15.0 16.6, 17.0 14.8, 19.0 13.2 M17.2 18.9 C18.8 18.4, 21.4 13.9, 21.8 14.4 M16.9 20.0 C19.4 18.0, 21.7 14.8, 23.2 13.4 M20.9 22.7 C22.3 20.4, 24.6 17.1, 28.6 13.4 M18.7 21.1 C20.3 20.5, 23.4 17.4, 27.3 12.8 M21.9 24.1 C22.1 19.7, 25.8 15.6, 29.8 11.7 M20.8 24.4 C23.8 20.9, 27.9 16.3, 30.7 12.6 M22.5 24.8 C27.6 21.1, 29.4 17.5, 35.7 12.6 M24.4 24.6 C25.7 23.7, 27.6 20.4, 34.6 12.8 M31.9 20.9 C34.5 17.8, 35.5 16.6, 40.1 13.3 M32.1 20.5 C33.8 17.8, 35.6 16.5, 39.2 12.3" stroke-width="1.7"/><path d="M3.5 12.5 C11.2 9.1, 21.9 9.3, 42.8 12.5 M5.9 10.7 C14.9 10.7, 22.3 10.9, 40.8 9.8 M43.7 11.4 C41.0 18.7, 41.8 23.0, 39.5 37.9 M41.1 11.1 C40.9 20.5, 42.7 31.9, 42.9 38.2 M40.2 39.0 C33.4 36.6, 23.3 35.3, 7.0 39.0 M43.2 38.1 C33.2 36.6, 22.0 36.0, 6.7 37.5 M6.4 35.1 C6.4 28.2, 4.0 19.2, 3.7 12.7 M7.1 38.0 C6.4 25.9, 5.3 15.7, 6.3 10.7" stroke-width="2.9"/><path d="M8.1 13.2 C10.3 17.1, 11.9 16.3, 26.3 25.5 M7.3 11.8 C11.1 15.3, 16.3 20.7, 23.4 27.0 M25.1 26.7 C26.4 23.4, 32.4 19.7, 42.7 15.3 M24.7 26.3 C29.0 22.4, 31.4 19.3, 41.2 13.4" stroke-width="2.9"/><path d="M6.7 35.0 C11.6 34.0, 12.1 29.6, 18.0 25.2 M7.7 36.3 C9.4 31.2, 13.1 28.7, 18.9 23.6" stroke-width="2.9"/><path d="M39.4 33.9 C38.1 33.1, 38.0 30.0, 29.3 23.4 M42.0 35.5 C37.8 32.9, 33.9 27.3, 29.4 23.3" stroke-width="2.9"/></svg><span class="ico-cap">email me</span></a>
+        <a class="ico-link" data-link="linkedin" href="https://www.linkedin.com/in/arman-ajabkhani/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="txt-mark" aria-hidden="true"><b>[</b>in<b>]</b></span><span class="ico-cap">linkedin</span></a>
+        <a class="ico-link" data-link="medium" href="https://armantik.medium.com/" target="_blank" rel="noopener" aria-label="Medium"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M15.6 13.6 C17.1 12.4, 16.9 12.2, 18.2 9.3 M15.2 14.7 C16.2 12.6, 17.6 11.5, 19.0 9.6 M16.5 17.7 C18.6 15.7, 22.0 14.0, 22.4 8.3 M16.4 16.6 C18.7 15.3, 21.1 12.9, 22.9 9.6 M20.2 17.9 C22.0 15.2, 22.5 14.9, 27.4 11.5 M19.8 18.3 C22.8 14.9, 24.8 12.9, 26.6 10.4 M24.2 17.6 C25.2 16.6, 27.2 15.1, 28.2 13.3 M24.9 17.7 C25.1 16.3, 26.1 15.2, 28.3 13.0" stroke-width="1.7"/><path d="M11.8 3.4 C16.3 5.0, 18.1 6.3, 29.7 5.5 M9.7 5.0 C15.6 4.8, 18.6 4.8, 29.8 3.8 M28.3 5.7 C31.8 5.2, 33.3 8.9, 39.9 14.0 M29.7 4.5 C33.5 7.6, 37.0 10.9, 40.2 14.8 M42.4 13.8 C41.6 21.4, 39.4 28.1, 40.2 44.6 M40.9 14.3 C40.2 21.2, 41.4 27.4, 40.5 44.8 M38.5 46.2 C30.1 43.1, 15.8 45.1, 8.1 41.9 M38.9 44.8 C30.3 45.2, 22.2 43.9, 9.0 44.7 M8.6 44.6 C8.0 30.0, 11.4 16.8, 11.4 5.1 M10.7 43.7 C10.5 30.8, 9.7 16.5, 9.8 3.1" stroke-width="2.9"/><path d="M30.2 3.1 C29.7 6.0, 31.0 6.8, 30.6 13.8 M30.0 4.0 C30.2 6.6, 30.5 8.7, 30.2 13.7 M31.0 12.8 C31.5 15.1, 33.8 14.4, 39.5 14.7 M30.6 14.5 C31.9 14.0, 34.7 14.4, 39.8 14.2" stroke-width="2.9"/><path d="M15.1 25.6 C20.9 22.9, 22.0 22.1, 31.9 26.2 M16.5 23.2 C20.6 24.0, 25.5 22.8, 34.8 23.3" stroke-width="2.9"/><path d="M13.8 31.5 C18.3 29.2, 23.7 29.6, 33.3 31.4 M16.9 31.6 C20.3 31.0, 25.3 31.4, 33.0 30.0" stroke-width="2.9"/><path d="M16.7 37.5 C18.8 38.9, 22.2 37.1, 28.4 37.1 M15.3 37.9 C20.2 37.9, 23.5 37.8, 27.7 38.6" stroke-width="2.9"/></svg><span class="ico-cap">medium</span></a>
+      </div>
+      <p class="aa-hf-cta"><a data-show="help" href="../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../help/index.html">All the ways I help</a></p>
+    </div>
+  </aside>
+  <footer class="site-foot">
+    <span>© <span data-year>2026</span> Arman Ajabkhani · <a href="../index.html">armantik.com</a> · <a href="../privacy/index.html">Privacy</a></span>
+    <span class="fa" lang="fa" dir="rtl" data-show="persianName" hidden>آرمان عجب‌خانی</span>
+  </footer>
+</div>
+
+<script src="../content.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
