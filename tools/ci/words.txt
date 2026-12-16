@@ -250,6 +250,3 @@ summarisation
 organised
 utilises
 prioritised
-# British spellings in the humanized Java concurrent collections post
-serialised
-synchronise
