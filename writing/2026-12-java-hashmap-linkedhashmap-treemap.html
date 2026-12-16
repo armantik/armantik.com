@@ -103,8 +103,8 @@ System.out.println(map.keySet());   // [20, 40, 10, 30]</code></pre>
         <figcaption>LinkedHashMap maintains a linked list alongside the buckets. TreeMap removes the buckets and stores keys in a sorted tree structure.</figcaption>
       </figure>
 
-      <p><code>LinkedHashMap</code> maintains the bucket structure, so lookups stay O(1). It also creates a separate linked list of entries in the order in which they were added. Print order follows this list, giving 30, 10, 40, 20. Two extra pointers per entry are added to support this linked list.</p>
-      <p><code>TreeMap</code> removes the bucket structure and stores entries in a balanced red black tree, ordered by key. Print order is left to right across the tree, providing 10, 20, 30, 40. Both <code>get</code> and <code>put</code> then traverse the tree to find entries, making both operations O(log n).</p>
+      <p><code>LinkedHashMap</code> maintains the bucket structure, allowing O(1) lookups. It also stores entries in a linked list (ordered according to insertion) and outputs them in this order: 30, 10, 40, 20. Each entry uses two additional pointers.</p>
+      <p><code>TreeMap</code> does not use any buckets. Instead, it stores keys in a self-balancing red black tree ordered on the key value. Again, output is processed from left to right, giving 10, 20, 30, 40. Both <code>get</code> and <code>put</code> operations require traversal of the tree, and so are O(log n).</p>
 
       <h2>Which key was used longest ago? LinkedHashMap</h2>
       <p>LRU caches remove the least recently used entry. To support this ordering, rather than insertion order, <code>LinkedHashMap</code> can be configured to do this (with one special constructor argument) and uses a further method.</p>
