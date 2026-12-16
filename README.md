@@ -11,3 +11,5 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 `writing/pr-101/`: the Java concurrent collections post (The Java bug that passes every test), before and after pull request 101 (the humanized wording), on desktop in the dark theme and on a phone (390 px) in the light theme.
 
 `writing/pr-102/`: the top of the same post after pull request 102 (the video plays on the page), on desktop in the dark theme and on a phone (390 px) in the light theme.
+
+`writing/pr-103/`: the new HashMap post (The HashMap order nobody promised), the draft before and the humanized wording after, in pull request 103, on desktop in the dark theme and on a phone (390 px) in the light theme.
