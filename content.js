@@ -275,6 +275,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "AI engineering patterns: prompting, RAG, workflows or agents",
+      date: "2026-12-15",
+      href: "https://armantik.medium.com/ai-engineering-patterns-prompting-rag-workflows-or-agents-884746f155c6",
+      source: "Medium",
+      summary: "How to pick the simplest pattern that does the job: what prompting, RAG, workflows and agents each cost, and where each one fails."
+    },
+    {
       title: "The Java bug that passes every test",
       date: "2026-12-13",
       href: "writing/2026-12-java-concurrent-collections.html",
