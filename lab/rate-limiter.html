@@ -175,22 +175,22 @@
       <a class="pb-skip" href="#solve">Skip to the visualizer ↓</a>
     </div>
     <h2 id="pb-h">Let each client make at most 5 requests per second</h2>
-    <p class="pb-lede">An API has to protect itself from clients that send too much. Each request either goes through or is turned away, and the decision has to be made on the spot, for every request, with very little memory per client.</p>
+    <p class="pb-lede">An API needs to control the number of requests from clients. For each request (instantly), the API decides whether to accept or deny it. It has very little memory per client.</p>
     <ol class="pb-flow">
       <li>
         <h3>What you get</h3>
-        <p>A stream of requests, each with the client it comes from (a user, an API key or an IP address) and the time it arrives. A limit: here 5 requests per 1 second. Real limits look like 100 per minute or 10,000 per day, and the idea is the same.</p>
+        <p>A sequence of requests along with information about which client they come from (for example: a user, API key and/or IP address) and when. And a rate limit (here: 5 requests per second). Real rate limits are often 100 per minute or 10,000 per day, and the idea is the same.</p>
       </li>
       <li>
         <h3>What you return</h3>
-        <p>For every request, allow or reject. An allowed request goes on to the service. A rejected one gets HTTP <code>429 Too Many Requests</code>, ideally with a <code>Retry-After</code> header that tells the client when to try again.</p>
+        <p>Accept or deny requests. Accepted requests proceed to be processed by the service. Denied requests receive an HTTP <code>429 Too Many Requests</code> response (and preferably also a <code>Retry-After</code> header indicating when the client should re-attempt).</p>
       </li>
       <li>
         <h3>The rules</h3>
         <ul class="pb-list">
-          <li>Every client has its own budget. One busy client never uses up another client's requests.</li>
-          <li>Only allowed requests count. A rejected request does not use up any budget.</li>
-          <li>The check runs on every request, so it must take O(1) time and a small, fixed amount of memory per client. There can be millions of clients.</li>
+          <li>Each client has their own resource allocation. Clients do not interfere with each other's resource allocations: even if one client is heavily using requests, other clients are unaffected.</li>
+          <li>Only accepted requests consume resource allocations. Denied requests do not.</li>
+          <li>As noted earlier, the rate limiting decision is made for each request. So checks need to be O(1), fast, and use a small, fixed amount of memory per client. There may be millions of clients.</li>
           <li>"5 per second" needs a precise meaning: 5 per calendar second, or 5 in any span of 1 second? And is a burst of 5 at once fine? Deciding this is most of the problem.</li>
         </ul>
       </li>
@@ -215,28 +215,28 @@
             </tbody>
           </table>
         </div>
-        <p>The fixed window lets 10 requests through in 0.1 s, because 0.9 s and 1.0 s fall in different calendar seconds. The sliding window log follows the strict rule exactly. The other two land in between. This is the "Boundary burst" traffic below, so you can play it and watch each decision.</p>
+        <p>With the fixed window approach, 10 requests can be accepted in 0.1 s since 0.9 s and 1.0 s fall into different calendar seconds. The sliding window log adheres precisely to the strict rule. The remaining two limiters fall in between. This is the "Boundary burst" traffic below, allowing you to play it and visualize each decision.</p>
       </li>
       <li>
         <h3>Things to decide</h3>
         <ul class="pb-list">
-          <li>Window edges: a fixed window can let up to twice the limit through in a short span around a boundary. Is that acceptable for this API?</li>
-          <li>Bursts: should a client that was quiet for a while be allowed a quick burst, as long as its average stays under the limit?</li>
-          <li>Several servers: if every server keeps its own count, a client gets the limit once per server. The count has to live in a shared store, such as Redis, and be updated atomically.</li>
-          <li>Clocks: servers' clocks drift apart, so take the time from one place, for example the shared store.</li>
-          <li>Memory: remembering the time of every request is exact, but it costs one entry per allowed request, per client.</li>
+          <li>Window edges: near to a boundary, a fixed window can accept up to double the permitted number of requests within a short period. Is this suitable for your API?</li>
+          <li>Allowing bursts: should clients be permitted to make a short "burst" of requests (provided their average rate remains within the defined limit) after a period of inactivity?</li>
+          <li>Multiple servers: if each server maintains separate counts then a client gets the limit once per server. The count has to be shared between servers (for example storing it in a common system such as Redis), and updates must be made in an atomic manner.</li>
+          <li>Time: different servers have slightly differing views of the current time. So a single source of time (such as the common store mentioned above) should be used.</li>
+          <li>Memory: to precisely record when requests were made requires storage for each accepted request (per client).</li>
         </ul>
       </li>
       <li>
         <h3>The question behind the solutions</h3>
-        <p class="pb-key">An exact answer needs the time of every recent request. How little can you remember per client (one counter, two counters, or a number of tokens and a time) and still keep the limit close enough to fair?</p>
+        <p class="pb-key">To precisely enforce rate limits, the time of every recent request is needed. What is the minimum information that needs to be stored (per client) so that rate limits remain sufficiently fair? Options include storing just a single counter, two counters or a number of tokens together with a time stamp.</p>
       </li>
     </ol>
   </section>
 
   <section class="wb-sec" id="whiteboard" aria-labelledby="wb-h">
     <h2 class="wb-h" id="wb-h">How each limiter decides</h2>
-    <p class="wb-lede">The same boundary burst as above, 5 requests at 0.9 s, 1.0 s, 1.6 s and 2.6 s, sketched the way you would draw it in an interview. Each board shows what the limiter remembers for one client and the steps it runs on every request. Then <a href="#solve">watch all four run below</a>.</p>
+    <p class="wb-lede">As above, the same "Boundary burst" scenario (of 5 requests at 0.9 s, 1.0 s, 1.6 s and 2.6 s) is illustrated (as you might on a whiteboard during an interview). For one client, the information stored by the rate limiter is shown. And for each request, the processing undertaken by the rate limiter is illustrated. <a href="#solve">Below you can see all four limiters in action</a>.</p>
     <div class="wb-grid">
       <article class="wb" aria-labelledby="wb-fixed">
         <h3 id="wb-fixed">1. Fixed window</h3>
@@ -247,7 +247,7 @@
           <li>Is this a new window? Set the count back to 0.</li>
           <li>Count below 5? Add 1 and allow. Otherwise reject with 429.</li>
         </ol>
-        <p class="wb-catch"><b>The catch:</b> 0.9 s and 1.0 s are in different windows, so all 10 requests pass in 0.1 s. Near a boundary it lets up to twice the limit through.</p>
+        <p class="wb-catch"><b>The catch:</b> because 0.9 s and 1.0 s fall into different windows, all 10 requests are accepted within 0.1 s. Close to a boundary, up to double the permitted number of requests can be accepted.</p>
       </article>
       <article class="wb" aria-labelledby="wb-log">
         <h3 id="wb-log">2. Sliding window log</h3>
@@ -258,7 +258,7 @@
           <li>Fewer than 5 left? Push <code>now</code> on the back and allow.</li>
           <li>Otherwise reject. A rejected request is not written down.</li>
         </ol>
-        <p class="wb-catch"><b>The catch:</b> it is exact, but it keeps one entry per allowed request. A limit of 10,000 per day means up to 10,000 times for every client.</p>
+        <p class="wb-catch"><b>The catch:</b> exact, but stores information for each accepted request. For a daily rate limit of 10,000 requests, this means storing up to 10,000 times for each client.</p>
       </article>
       <article class="wb" aria-labelledby="wb-counter">
         <h3 id="wb-counter">3. Sliding window counter</h3>
@@ -269,7 +269,7 @@
           <li><code>estimate = cur + prev × overlap</code></li>
           <li>Estimate below 5? Add 1 to <code>cur</code> and allow. Otherwise reject.</li>
         </ol>
-        <p class="wb-catch"><b>The catch:</b> it assumes the previous second's requests were spread evenly. Here all five came at 0.9 s, so it lets 3 through at 1.6 s that the strict rule would reject.</p>
+        <p class="wb-catch"><b>The catch:</b> assumes that requests were evenly distributed in the previous second. Here, all five requests were made at 0.9 s. As a result, at 1.6 s the rate limiter accepts 3 requests (which would otherwise be denied under the strict rule).</p>
       </article>
       <article class="wb" aria-labelledby="wb-bucket">
         <h3 id="wb-bucket">4. Token bucket</h3>
@@ -280,7 +280,7 @@
           <li>At least 1 token? Take one and allow.</li>
           <li>Otherwise reject. Tokens can be fractions, and 0.5 is not enough.</li>
         </ol>
-        <p class="wb-catch"><b>The catch:</b> a quiet client saves up a burst of 5. The average stays at 5 per second, but short spikes get through.</p>
+        <p class="wb-catch"><b>The catch:</b> a non-active client accumulates requests to allow a "burst" of 5. Whilst maintaining an overall average rate of 5 requests per second, short term bursts are accepted.</p>
       </article>
     </div>
   </section>
