@@ -15,3 +15,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 `writing/pr-103/`: the new HashMap post (The HashMap order nobody promised), the draft before and the humanized wording after, in pull request 103, on desktop in the dark theme and on a phone (390 px) in the light theme.
 - lab/pr-105: Rate Limiter guide, humanized wording (PR 105)
 - cases/pr-106: URL shortener case study, humanized wording (PR 106)
+- lab/pr-107: Casebook IV.11, humanized wording around the microservices video (PR 107)
