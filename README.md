@@ -16,3 +16,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - lab/pr-105: Rate Limiter guide, humanized wording (PR 105)
 - cases/pr-106: URL shortener case study, humanized wording (PR 106)
 - lab/pr-107: Casebook IV.11, humanized wording around the microservices video (PR 107)
+- cases/pr-108: News Feed case study, humanized wording (PR 108)
