@@ -1,0 +1,2 @@
+# installed by npm ci in tools/ci, or linked there from the main checkout; never committed
+node_modules

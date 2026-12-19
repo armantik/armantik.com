@@ -950,7 +950,7 @@
           <li>Client B reads x from Node 2 and gets 1: an answer, but a stale one.</li>
           <li>The network heals and Node 2 syncs to x = 2.</li>
         </ol>
-        <p class="wb-catch"><b>The catch:</b> if clients wrote to both sides during the cut, the heal has two versions to merge. Last write wins quietly drops one, so carts merge their items and counters add up their changes.</p>
+        <p class="wb-catch"><b>The catch:</b> if clients wrote to both sides during the cut, the heal has two versions to merge. Last write wins drops one with no warning, so carts merge their items and counters add up their changes.</p>
       </article>
     </div>
   </div>
@@ -1310,7 +1310,7 @@
       <tr><td><b>401 Unauthorized</b></td><td>No valid credentials: who are you?</td><td>An expired token</td></tr>
       <tr><td><b>403 Forbidden</b></td><td>Known caller, not allowed to do this</td><td>Reading another user’s order</td></tr>
       <tr><td><b>404 Not Found</b></td><td>No such resource</td><td>GET <code>/orders/999</code></td></tr>
-      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>Cancelling an order that has already shipped</td></tr>
+      <tr><td><b>409 Conflict</b></td><td>The request clashes with the current state</td><td>Canceling an order that has already shipped</td></tr>
       <tr><td><b>429 Too Many Requests</b></td><td>Slow down; the Retry-After header says when to try again</td><td>Over the rate limit</td></tr>
       <tr><td><b>500 Internal Server Error</b></td><td>The server failed, not the client</td><td>An unhandled exception</td></tr>
       <tr><td><b>503 Service Unavailable</b></td><td>Temporarily unable; try again later</td><td>Overloaded or shedding load</td></tr>
@@ -1401,7 +1401,7 @@
   <ul>
     <li>Name the golden signals you would graph for the main service (latency, traffic, errors, saturation) and the one or two alerts tied to its SLO.</li>
     <li>Say how a request ID travels: created at the edge, passed in a header on every call and every queued message, written into every log line.</li>
-    <li>Mind cardinality: a metric labelled by user ID creates millions of series. Per user detail belongs in logs and traces.</li>
+    <li>Mind cardinality: a metric labeled by user ID creates millions of series. Per user detail belongs in logs and traces.</li>
   </ul>
 </section>
 
@@ -1583,7 +1583,7 @@
       <tr><td>4</td><td><b>The shared database</b></td><td>All services access and update common database tables. A single change to the database structure breaks all services.</td><td>Each service has its own database. Other services interact with service owners (either via an API or via events).</td></tr>
       <tr><td>5</td><td><b>Chatty synchronous chains</b></td><td>Response times accumulate and system availability reduces. Four services operating at 99.9% availability provide just 99.6%. And a single slow link can halt the entire sequence.</td><td>Use asynchronous processing where possible. Maintain short synchronous sequences and make parallel calls.</td></tr>
       <tr><td>6</td><td><b>No timeouts, endless retries</b></td><td>A slow service causes those making calls to wait. Threads back up, and automatic re-tries result in a flood of re-attempts.</td><td>Time-out for each service call. Limited number of re-tries (with backoff and randomized delays) plus a circuit-breaker and default response.</td></tr>
-      <tr><td>7</td><td><b>Distributed transactions</b></td><td>Two-phase commit coordinating multiple services is both slow and error-prone. It also holds up all services whilst one node is unavailable.</td><td>Use sagas: making local commits, using events and performing compensating actions. Allow for eventual consistency.</td></tr>
+      <tr><td>7</td><td><b>Distributed transactions</b></td><td>Two-phase commit coordinating multiple services is both slow and error-prone. It also holds up all services while one node is unavailable.</td><td>Use sagas: making local commits, using events and performing compensating actions. Allow for eventual consistency.</td></tr>
       <tr><td>8</td><td><b>Handlers that are not idempotent</b></td><td>Messages may be delivered more than once. For example, a customer could be charged twice.</td><td>Add an idempotency identifier to each message. Ignore previously processed messages. Publish messages using an outbox approach.</td></tr>
       <tr><td>9</td><td><b>Breaking API contracts</b></td><td>Changing (or deleting) a field in a service adversely affects consuming services. Only discover this in production.</td><td>Only make backward compatible changes, such as adding fields. Run new and existing versions of services in parallel. Validate using tests based around service contracts.</td></tr>
       <tr><td>10</td><td><b>Flying blind</b></td><td>Requests often pass through several services, and it is difficult to determine where any requests have failed.</td><td>Include a trace identifier with each request. Use distributed tracing. Collect metrics and maintain a centralized logging facility.</td></tr>
