@@ -275,6 +275,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "Making AI easy on Macs: when mlx-lm still beats Ollama in 2026",
+      date: "2026-12-18",
+      href: "https://armantik.medium.com/making-ai-easy-on-macs-when-mlx-lm-still-beats-ollama-in-2026-841306183a5b",
+      source: "Medium",
+      summary: "Ollama also works on Apple's MLX, so the performance difference on Macs has largely disappeared. However, mlx-lm continues to provide advantages for fine-tuning, converting models yourself and Python based control. With Qwen3.5 commands and an example in Python."
+    },
+    {
       title: "The HashMap order nobody promised",
       date: "2026-12-16",
       href: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html",
