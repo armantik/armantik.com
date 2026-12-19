@@ -47,5 +47,6 @@ The guides are written by Arman in his own words. Each one works on its own page
 ## Optional
 
 - [Writing](https://armantik.com/writing/): articles and posts on backend engineering, Java, Go and AI engineering.
+- [Videos](https://armantik.com/videos/): hand drawn whiteboard explainers on system design, Java, algorithms and AI engineering, about five minutes each.
 - [Privacy](https://armantik.com/privacy/): no cookies, no analytics or trackers.
-- [LinkedIn](https://www.linkedin.com/in/arman-ajabkhani/) and [Medium](https://armantik.medium.com/): Arman's profiles elsewhere.
+- [LinkedIn](https://www.linkedin.com/in/arman-ajabkhani/), [Medium](https://armantik.medium.com/) and [YouTube](https://www.youtube.com/@Armantik-code): Arman's profiles elsewhere.

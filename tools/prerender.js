@@ -14,6 +14,7 @@
      data-lab-count                        the number of guides
      data-writing, data-talks              the Writing and Talks rows (data-writing="5": the five newest),
                                            only while show.writing or show.talks is on, empty otherwise
+     data-videos                           the video cards on /videos/, only while show.videos is on
      data-services, data-service-topics    only while show.services is on, empty otherwise
    A list whose switch is off stays empty, so a section you parked (a talk not yet announced, say)
    is not in the page source for crawlers to read.
@@ -110,6 +111,7 @@ for (const file of htmlFiles(ROOT, [])) {
   fill('data-lab-count', () => R.labCount());
   fill('data-writing', (v) => (R.on('writing') ? R.writing(parseInt(v, 10) || 0) : ''));
   fill('data-talks', (v) => (R.on('talks') ? R.talks(parseInt(v, 10) || 0) : ''));
+  fill('data-videos', (v) => (R.on('videos') ? R.videos(parseInt(v, 10) || 0) : ''));
   fill('data-services', () => (R.on('services') ? R.services() : ''));
   fill('data-service-topics', () => (R.on('services') ? R.serviceTopics() : ''));
 
