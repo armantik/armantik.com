@@ -24,6 +24,7 @@ window.SITE = {
   /* ---------- SHOW: switch whole sections on (true) or off (false) ---------- */
   show: {
     writing: true,       // articles and posts
+    videos: true,        // the Videos page (/videos/) and its link in the menus
     talks: false,        // conference talks and meetups
     kairos: true,        // the "Now building" section
     services: false,     // the "How I can help" section (off until side work is approved)
@@ -41,6 +42,7 @@ window.SITE = {
     linkedin: "https://www.linkedin.com/in/arman-ajabkhani/",
     github: "",          // e.g. "https://github.com/your-username"
     medium: "https://armantik.medium.com/",
+    youtube: "https://www.youtube.com/@Armantik-code",   // the Armantik channel: the YouTube buttons and the Subscribe link on /videos/
     // The "Ask me" buttons open this Google Form, "Ask Arman" in your Google Drive. Answers land in the
     // "Ask Arman (Responses)" sheet and Google emails you for each one. Set it to "" to hide every Ask me button.
     ask: "https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform",
@@ -369,6 +371,78 @@ window.SITE = {
       summary: "One sentence that makes people want to click."
     }
     */
+  ],
+
+  /* ---------- VIDEOS: the whiteboard explainers on YouTube (switch: show.videos) ----------
+     yt: the video id (the part after watch?v=). length: as YouTube shows it.
+     thumb: a 1280 x 720 JPG kept on this site, so nothing loads from YouTube before a visitor presses play.
+     post (optional): the page on this site that goes with the video, and postLabel the words on its link.
+     Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
+  videos: [
+    {
+      title: "Rate Limiter Algorithms: Sliding Window vs Token Bucket (Fixed Window, Log, Counter)",
+      date: "2026-12-15",
+      yt: "HwKRbexQ_A4",
+      length: "5:26",
+      thumb: "assets/rate-limiter-video.jpg",
+      alt: "Video thumbnail: Rate Limiters, sliding window vs token bucket, with requests on a timeline from 0 to 3 seconds and a bucket of tokens.",
+      summary: "Four rate limiters get the same 20 requests with a limit of 5 a second, and each one gives a different answer. Fixed window, sliding window log, sliding window counter and token bucket, and when to pick which.",
+      post: "lab/rate-limiter.html",
+      postLabel: "Try it in the Lab"
+    },
+    {
+      title: "AI Engineering Patterns Explained: Workflow vs Agent (Prompting, RAG, Multi Agent)",
+      date: "2026-12-15",
+      yt: "tw9AqHoA-kw",
+      length: "4:54",
+      thumb: "assets/ai-engineering-patterns-video.jpg",
+      alt: "Whiteboard title card: AI Engineering Patterns, workflow or agent, five layers and one rule",
+      summary: "One bug ticket climbs five layers: prompting, RAG, workflow, agent and multi agent. The rule for choosing is to use the simplest pattern that solves the problem.",
+      post: "lab/ai-engineering-patterns.html",
+      postLabel: "Read the guide"
+    },
+    {
+      title: "HashMap vs LinkedHashMap vs TreeMap: Same Keys, Three Orders (Java)",
+      date: "2026-12-15",
+      yt: "drvGt0TrAEw",
+      length: "5:06",
+      thumb: "assets/java-maps-video.jpg",
+      alt: "Video thumbnail: HashMap, LinkedHashMap and TreeMap, with the same keys printed in three orders: 20 40 10 30, 30 10 40 20, and 10 20 30 40.",
+      summary: "Put 30, 10, 40, 20 into a HashMap and get 20, 40, 10, 30 back. Why the order scrambles, and which map to use for an LRU cache, for the closest key and for plain lookups.",
+      post: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html",
+      hidden: true   /* private on YouTube: remove this line once the video is public */
+    },
+    {
+      title: "Every Microservices Mistake Explained: 10 Mistakes vs 10 Fixes",
+      date: "2026-12-13",
+      yt: "ddJaSEnbHPQ",
+      length: "4:06",
+      thumb: "lab/system-design/microservices-mistakes.jpg",
+      alt: "Whiteboard title card: Every Microservices Mistake, a trade off that solves some problems and creates new ones, ten mistakes and how to fix each one",
+      summary: "Ten classic microservices mistakes on one whiteboard, each next to its fix, from going micro too soon and the shared database to no timeouts and no observability.",
+      post: "lab/system-design-casebook.html#services",
+      postLabel: "Read it in the Casebook"
+    },
+    {
+      title: "Scheduling Dependent Tasks: Weighted vs Unweighted",
+      date: "2026-12-13",
+      yt: "ljoQzkraBao",
+      length: "5:46",
+      thumb: "assets/dependent-task-scheduling-video.jpg",
+      alt: "Video thumbnail: Task Scheduling, Kahn plus Critical Path, next to a small graph of six tasks with the critical path drawn in red.",
+      summary: "One graph, two questions: the fewest rounds when tasks have no weights, and the minimum total time when they do. Kahn's algorithm, then the critical path.",
+      post: "writing/2026-12-dependent-task-scheduling.html"
+    },
+    {
+      title: "Java Concurrent Collections Explained: ConcurrentHashMap vs BlockingQueue",
+      date: "2026-12-13",
+      yt: "vlsSXF43Ebk",
+      length: "4:52",
+      thumb: "assets/concurrent-collections-video.jpg",
+      alt: "Video thumbnail: Concurrent Collections in Java. Two threads point at a counter that went from 5 to 6, and the expected 7 is crossed out.",
+      summary: "One line of Java that passes every test and still loses data with two threads. How ConcurrentHashMap and BlockingQueue fix it, and the one mistake that breaks them again.",
+      post: "writing/2026-12-java-concurrent-collections.html"
+    }
   ],
 
   /* ---------- TALKS (hidden until show.talks is true) ---------- */

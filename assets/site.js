@@ -137,6 +137,29 @@
         '<li class="row nodate"><span class="what"><span class="note">Nothing here yet.</span></span></li>';
     }
 
+    /* ---- videos: one card per entry in SITE.videos ----
+       The card holds the same player as the posts (assets/yt.js): a picture kept on this site with a play
+       button, and the YouTube player only loads from www.youtube-nocookie.com after a press on play. */
+    function videoCard(item) {
+      var watch = 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.yt);
+      return '<article class="vid' + (item.hidden ? ' is-hidden-item' : '') + '">' +
+        '<div class="yt" data-yt="' + esc(item.yt) + '" data-title="' + esc(item.title) + '">' +
+        '<img src="' + esc(url(item.thumb)) + '" width="1280" height="720" loading="lazy" alt="' + esc(item.alt || '') + '">' +
+        '<button class="yt-play" type="button" aria-label="Play video: ' + esc(item.title) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button></div>' +
+        '<div class="vid-body"><h3 class="vid-title">' + esc(item.title) + '</h3>' +
+        (item.length ? '<p class="vid-meta"><span>' + esc(item.length) + '</span>' + hiddenTag(item) + '</p>' : '') +
+        (item.summary ? '<p class="vid-sum">' + esc(item.summary) + '</p>' : '') +
+        '<p class="vid-links">' +
+        (item.post ? '<a href="' + esc(url(item.post)) + '"' + target(item.post) + '>' + esc(item.postLabel || 'Read the post') + ' →</a>' : '') +
+        '<a href="' + esc(watch) + '" target="_blank" rel="noopener">Watch on YouTube ↗</a></p></div></article>';
+    }
+    function videos(limit) {
+      var items = (SITE.videos || []).filter(visible).sort(byDateDesc);
+      if (limit) items = items.slice(0, limit);
+      return items.length ? items.map(videoCard).join('') : '<p class="vid-none">Nothing here yet.</p>';
+    }
+
     /* ---- services: one card per entry in SITE.services ---- */
     function services() {
       return (SITE.services || []).filter(visible).map(function (s) {
@@ -161,6 +184,7 @@
       labCount: labCount,
       writing: function (limit) { return rows(SITE.writing, writingRow, limit); },
       talks: function (limit) { return rows(SITE.talks, talkRow, limit); },
+      videos: videos,
       services: services,
       serviceTopics: serviceTopics
     };
@@ -220,6 +244,9 @@
   /* ---- writing and talks rows ---- */
   document.querySelectorAll('[data-writing]').forEach(function (el) { el.innerHTML = shown('writing') ? R.writing(parseInt(el.getAttribute('data-writing'), 10) || 0) : ''; });
   document.querySelectorAll('[data-talks]').forEach(function (el) { el.innerHTML = shown('talks') ? R.talks(parseInt(el.getAttribute('data-talks'), 10) || 0) : ''; });
+
+  /* ---- video cards (assets/yt.js loads after this script, so it finds the cards drawn here) ---- */
+  document.querySelectorAll('[data-videos]').forEach(function (el) { el.innerHTML = shown('videos') ? R.videos(parseInt(el.getAttribute('data-videos'), 10) || 0) : ''; });
 
   /* ---- services cards, and the service titles in the contact section ---- */
   document.querySelectorAll('[data-services]').forEach(function (el) { el.innerHTML = shown('services') ? R.services() : ''; });

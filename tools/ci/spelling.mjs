@@ -44,7 +44,7 @@ function pageText(page) {
 }
 
 /* every string in an object, except addresses and the scrambled contact bytes */
-function strings(v, skipKeys = /^(href|url|src|image|emailBytes|id|level|group)$/) {
+function strings(v, skipKeys = /^(href|url|src|image|emailBytes|id|level|group|yt|thumb|post)$/) {
   const out = [];
   (function walk(x, key) {
     if (typeof x === "string") { if (!skipKeys.test(key || "")) out.push(x); }
