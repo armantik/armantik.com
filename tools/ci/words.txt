@@ -114,6 +114,8 @@ Vazirmatn
 Vonage
 
 # Technical terms
+indegree
+indegrees
 acked
 acking
 acks
