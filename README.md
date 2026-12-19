@@ -20,3 +20,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - writing/pr-109: writing list with the new mlx-lm and Ollama post from Medium (PR 109)
 - videos/pr-111: new Videos page, YouTube link next to Medium, Videos in the menu (PR 111)
 - writing/pr-112: new article, Java version by version 8 to 28, with the chart (PR 112)
+- writing/pr-113: new API gateway vs load balancer vs reverse proxy post, the draft before and the humanized wording after (PR 113)
