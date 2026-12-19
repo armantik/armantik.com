@@ -248,3 +248,4 @@ Tbps
 cloudflareinsights
 
 # British spellings Arman chose for the AI Engineering Patterns guide
+CORBA

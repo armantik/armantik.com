@@ -277,6 +277,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "Java, version by version: 8 to 28",
+      date: "2026-12-19",
+      href: "writing/2026-12-java-versions-8-to-28.html",
+      source: "armantik.com",
+      summary: "What each Java release from 8 to 28 added and why it matters, in one chart: the LTS versions, virtual threads, and what Java 28 brings in March 2027."
+    },
+    {
       title: "Making AI easy on Macs: when mlx-lm still beats Ollama in 2026",
       date: "2026-12-18",
       href: "https://armantik.medium.com/making-ai-easy-on-macs-when-mlx-lm-still-beats-ollama-in-2026-841306183a5b",
