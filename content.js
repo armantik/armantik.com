@@ -386,7 +386,7 @@ window.SITE = {
       length: "5:26",
       thumb: "assets/rate-limiter-video.jpg",
       alt: "Video thumbnail: Rate Limiters, sliding window vs token bucket, with requests on a timeline from 0 to 3 seconds and a bucket of tokens.",
-      summary: "Four rate limiters get the same 20 requests with a limit of 5 a second, and each one gives a different answer. Fixed window, sliding window log, sliding window counter and token bucket, and when to pick which.",
+      summary: "Four rate limiters, all handling 20 requests with a 5 per second constraint, provide differing responses. Fixed window, sliding window log, sliding window counter and token bucket, and when to use each.",
       post: "lab/rate-limiter.html",
       postLabel: "Try it in the Lab"
     },
@@ -397,7 +397,7 @@ window.SITE = {
       length: "4:54",
       thumb: "assets/ai-engineering-patterns-video.jpg",
       alt: "Whiteboard title card: AI Engineering Patterns, workflow or agent, five layers and one rule",
-      summary: "One bug ticket climbs five layers: prompting, RAG, workflow, agent and multi agent. The rule for choosing is to use the simplest pattern that solves the problem.",
+      summary: "A single bug report progresses through 5 levels: prompting, RAG, workflow, agent and multi agent. Choose the most basic solution which meets the requirement.",
       post: "lab/ai-engineering-patterns.html",
       postLabel: "Read the guide"
     },
@@ -408,7 +408,7 @@ window.SITE = {
       length: "5:06",
       thumb: "assets/java-maps-video.jpg",
       alt: "Video thumbnail: HashMap, LinkedHashMap and TreeMap, with the same keys printed in three orders: 20 40 10 30, 30 10 40 20, and 10 20 30 40.",
-      summary: "Put 30, 10, 40, 20 into a HashMap and get 20, 40, 10, 30 back. Why the order scrambles, and which map to use for an LRU cache, for the closest key and for plain lookups.",
+      summary: "Add 30, 10, 40 and 20 to a HashMap and retrieve 20, 40, 10 and 30. Explained is why the order is changed and which maps to use for an LRU cache, nearest key and general key searches.",
       post: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html",
       hidden: true   /* private on YouTube: remove this line once the video is public */
     },
@@ -419,7 +419,7 @@ window.SITE = {
       length: "4:06",
       thumb: "lab/system-design/microservices-mistakes.jpg",
       alt: "Whiteboard title card: Every Microservices Mistake, a trade off that solves some problems and creates new ones, ten mistakes and how to fix each one",
-      summary: "Ten classic microservices mistakes on one whiteboard, each next to its fix, from going micro too soon and the shared database to no timeouts and no observability.",
+      summary: "Ten common errors relating to microservices, with corrective actions, including starting micro too early and using a common database, along with ignoring both timeouts and observability.",
       post: "lab/system-design-casebook.html#services",
       postLabel: "Read it in the Casebook"
     },
@@ -430,7 +430,7 @@ window.SITE = {
       length: "5:46",
       thumb: "assets/dependent-task-scheduling-video.jpg",
       alt: "Video thumbnail: Task Scheduling, Kahn plus Critical Path, next to a small graph of six tasks with the critical path drawn in red.",
-      summary: "One graph, two questions: the fewest rounds when tasks have no weights, and the minimum total time when they do. Kahn's algorithm, then the critical path.",
+      summary: "One graph. Two problems: what is the minimum number of rounds where tasks are unweighted and the least time required where they are weighted. Then, Kahn's algorithm and critical path.",
       post: "writing/2026-12-dependent-task-scheduling.html"
     },
     {
@@ -440,7 +440,7 @@ window.SITE = {
       length: "4:52",
       thumb: "assets/concurrent-collections-video.jpg",
       alt: "Video thumbnail: Concurrent Collections in Java. Two threads point at a counter that went from 5 to 6, and the expected 7 is crossed out.",
-      summary: "One line of Java that passes every test and still loses data with two threads. How ConcurrentHashMap and BlockingQueue fix it, and the one mistake that breaks them again.",
+      summary: "A single line of Java code which successfully passes tests but allows data to be lost where two threads are used. How both ConcurrentHashMap and BlockingQueue overcome this problem, and the one error which re-introduces the problem.",
       post: "writing/2026-12-java-concurrent-collections.html"
     }
   ],
