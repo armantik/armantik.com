@@ -396,8 +396,8 @@ window.SITE = {
     {
       title: "API Gateway vs Load Balancer vs Reverse Proxy, Explained",
       date: "2026-12-22",
-      yt: "VIDEOID",
-      length: "6:39",
+      yt: "IPl4qQj45vo",
+      length: "6:40",
       thumb: "assets/api-gateway-video.jpg",
       alt: "Video thumbnail: Same spot, 3 questions. A phone sends a request to one box with a question mark, and the box picks one of three servers.",
       summary: "One shop example and three questions: how users reach the servers through one address, which healthy copy gets the request, and whether a request gets in at all.",
