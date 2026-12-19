@@ -1,0 +1,12 @@
+# Exceptions for check-humanize.mjs: one line per file and rule, then # and the reason.
+# Add a line only when the wording is right on purpose; otherwise rewrite the sentence.
+# The rule id is the [bracketed] name at the end of each finding. compare-... ids only matter in a humanize pull request.
+
+# Arman's own wording on this guide, kept word for word (pull request 99)
+lab/ai-engineering-patterns.html  key-adjective      # "approve key decisions", Arman's own words
+lab/ai-engineering-patterns.html  valuable           # "the most valuable point at which to involve humans", Arman's own words
+lab/ai-engineering-patterns.html  transition-opener  # "Furthermore, ensure that each agent...", Arman's own words
+lab/ai-engineering-patterns.html  enhance            # "enhanced functionality", "to enhance resilience", Arman's own words
+
+# a name, not a tell
+lab/system-design-casebook.html   deep-dive          # "Deep dive" is the name of step 4 in the 45 minute interview plan

@@ -245,8 +245,3 @@ Tbps
 cloudflareinsights
 
 # British spellings Arman chose for the AI Engineering Patterns guide
-standardised
-summarisation
-organised
-utilises
-prioritised

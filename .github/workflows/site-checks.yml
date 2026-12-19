@@ -32,6 +32,9 @@ jobs:
     steps:
       - name: Get the code
         uses: actions/checkout@v5
+        with:
+          # on a pull request HEAD is the merge commit; its first parent (HEAD^1) is main, which the humanize check compares with
+          fetch-depth: 2
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -80,6 +83,21 @@ jobs:
       - name: Spelling
         if: ${{ !cancelled() }}
         run: node spelling.mjs
+
+      - name: Humanize check rules still catch what they should
+        if: ${{ !cancelled() }}
+        run: node --test --test-reporter=spec humanize-rules.test.mjs
+
+      # British spelling, the obvious AI writing patterns and code in quotes, in all the text people read. On a pull
+      # request whose branch name contains "humaniz" (humanize/..., copy/...-humanized), it also compares every changed
+      # page with main: numbers, names, code and links kept, no paragraph dropped, headings and tables unchanged.
+      - name: Humanized text (American spelling, no AI patterns, facts kept)
+        if: ${{ !cancelled() }}
+        env:
+          HUMANIZE_PR: ${{ github.event_name == 'pull_request' && contains(github.head_ref, 'humaniz') }}
+        run: |
+          if [ "$HUMANIZE_PR" = "true" ]; then node check-humanize.mjs --base HEAD^1
+          else node check-humanize.mjs; fi
 
       - name: HTML validation
         if: ${{ !cancelled() }}

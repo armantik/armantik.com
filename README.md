@@ -50,7 +50,7 @@ armantik.com/
 │   └── logo.py                draws the logo and the mark (see Logo and mark below)
 ├── CNAME                      tells GitHub Pages to serve this repo at armantik.com
 ├── .nojekyll                  tells GitHub Pages to serve files as they are (keep it)
-├── tools/ci/                  the checks that run on every pull request (see Checks below); words.txt is the spelling check's word list
+├── tools/ci/                  the checks that run on every pull request (see Checks below); words.txt is the spelling check's word list, humanize-allow.txt the humanize check's exceptions
 └── .github/workflows/         site-checks.yml runs those checks on GitHub
 ```
 
@@ -255,6 +255,7 @@ Every pull request, every push to `main` or a version branch (`v6`, `v7`, ...), 
 | Java guide | an entry is missing a field, ids are not 1, 2, 3 ..., a topic is split, a Basic question comes after an Advanced one in its topic, `code` or **bold** markup is broken, or any count shown to people (page title, search tags, header, Lab card, links) differs from the data |
 | Interview bank guard | a guide question repeats wording from the private interview bank (only runs when the `INTERVIEW_BANK` secret is set) |
 | Spelling | a word in the text people read (pages, titles, descriptions, alt text, `content.js`, the Java guide's questions and answers; not code) is not in the American English, software or company dictionaries, or in `tools/ci/words.txt`; or a name with inner capitals like GitHub also appears as "Github" |
+| Humanized text | a word in the text people read is British spelling (serialised, whilst, colour, cancelled, centre), or `words.txt` lets one through; an obvious AI writing pattern appears: a staged contrast like "not just X, but Y" or "it's not X, it's Y", a one-line closer, a run-up like "let's dive in", "Moreover," or "Furthermore," to open a sentence, words like delve, crucial, robust, pivotal, quietly, leverage, "plays a key role", "serves as a", a chatbot leftover, an emoji in a heading (the full list is `AI_PATTERNS` in `tools/ci/humanize-rules.mjs`); or a code identifier is written in quotes instead of `<code>`. On a pull request whose branch name contains `humaniz` (`humanize/...`, `copy/...-humanized`) it also compares every changed page with `main`: headings, tables, code blocks, the title and the description stay the same, no paragraph goes missing, and every number, name, code identifier and link is still there. A changed negation ("waits" became "cannot be added"), a much shorter paragraph or a number written another way ("three" became "3") is a warning to read the sentence again. Run it alone with `node check-humanize.mjs`, or `node check-humanize.mjs --base origin/main` to compare too |
 | HTML validation | the markup is broken: unclosed or misnested elements, duplicate ids, invalid attributes, images without alt text. Accessibility details are listed as warnings |
 | Browser smoke test | a page throws a JavaScript error, a local file fails to load, a page is wider than a 390px phone, a link points to a missing `#anchor`, the theme switch does nothing, or the Java guide does not render, filter and open all its questions |
 | System Design Casebook | a building block section (IV.7 on) lacks its structure, rail link, term definitions, glossary entries or Review additions; a simulator shows the wrong result for fixed inputs; the hero's topic count differs from the rail; a count word that would drift is back; the casebook CSS uses a color outside the theme's variables; or a JavaScript error happens while it clicks through the simulators |
@@ -263,7 +264,8 @@ Every pull request, every push to `main` or a version branch (`v6`, `v7`, ...), 
 
 **When a check is wrong, not the site:**
 
-- **A word is spelled right but the spelling check flags it** (a name, a tool): add it to `tools/ci/words.txt`, one per line.
+- **A word is spelled right but the spelling check flags it** (a name, a tool): add it to `tools/ci/words.txt`, one per line. Not a British spelling: write the American one instead.
+- **The humanize check flags wording that is right on purpose** (your own words, a name like "Deep dive", a quote): add a line to `tools/ci/humanize-allow.txt` with the file, the rule id shown in brackets at the end of the finding, and the reason after a `#`. The same works for a fact that was reworded rather than lost (`compare-numbers`). The check warns when a line there no longer matches anything.
 - **Text is faded on purpose** (the step drawings in the Lab guides dim what is done): low contrast there is a warning, not a failure. The list is `FADED_ON_PURPOSE` at the top of `tools/ci/layout.mjs`. Today it holds the small grid coordinates and the done or past steps in Two Sum, Merge Intervals, Number of Islands and Word Search, and the stages a query never reaches in the casebook's IV.16 Database performance.
 - **You decide to show 0+X on the card:** remove that line from `NOT_ON_CARD` at the top of `tools/ci/check-facts.mjs`.
 
@@ -275,11 +277,13 @@ Run them on your computer before pushing:
 cd tools/ci
 npm ci
 npx playwright install chromium   # once
-npm run all                       # or one at a time: static, privacy, facts, guide, bank, spelling, html, smoke, casebook, layout, links
+npm run all                       # or one at a time: static, privacy, facts, guide, bank, spelling, humanize, html, smoke, casebook, layout, links
 SCREENSHOTS=screenshots npm run layout   # also saves the pictures, in tools/ci/screenshots/
 ```
 
 If `npx playwright install` is not possible on a computer, point the browser checks at a Chrome you already have: `CHROME_PATH=/path/to/chrome npm run layout`.
+
+**Check a LinkedIn or X post** with the same rules before posting: save it as a text file and run `node check-humanize.mjs --text post.txt` in `tools/ci`. It also flags dashes. Add `--before draft.txt` to compare it with the draft you started from: every number, name, `code` in backticks and link must still be there.
 
 **The interview bank guard** compares the guide with your private question bank without the bank ever being in this repository. Store the bank once as a repository secret: **Settings → Secrets and variables → Actions → New repository secret**, name `INTERVIEW_BANK`, value the gzip + base64 JSON described at the top of `tools/ci/check-bank.mjs`. Its findings name only the guide question number, never the bank's text. Pull requests from forks never receive secrets, so for them the guard is skipped.
 

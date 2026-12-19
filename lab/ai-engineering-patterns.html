@@ -89,7 +89,7 @@
       <p class="yt-note">Watch a 5 minute version of this article (your browser will only connect to YouTube when you click ‘play’). Alternatively, <a href="https://www.youtube.com/watch?v=tw9AqHoA-kw" target="_blank" rel="noopener">watch on YouTube</a>.</p>
 
       <h2>Golden rule</h2>
-      <p>Always choose the most basic pattern which fulfils your requirements. More advanced patterns incur greater costs. Whilst enhanced functionality is provided, additional points of potential system failure are also introduced.</p>
+      <p>Always choose the most basic pattern which fulfills your requirements. More advanced patterns incur greater costs. While enhanced functionality is provided, additional points of potential system failure are also introduced.</p>
 
       <ol class="ladder" aria-label="Patterns from simplest to most complex">
         <li><span class="bar"></span><span class="n">1</span><span class="name">Prompting</span></li>
@@ -117,9 +117,9 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Pattern</th><th>Use when</th></tr></thead>
         <tbody>
-          <tr><td>Zero-shot</td><td>Standardised and well-defined task (eg summarisation)</td></tr>
+          <tr><td>Zero-shot</td><td>Standardized and well-defined task (eg summarization)</td></tr>
           <tr><td>Few-shot</td><td>Output format (and/or style) important: provide 2-5 examples</td></tr>
-          <tr><td>Chain-of-thought</td><td>Tasks requiring reasoning (maths, logic etc)</td></tr>
+          <tr><td>Chain-of-thought</td><td>Tasks requiring reasoning (math, logic etc)</td></tr>
           <tr><td>Structured output</td><td>Code makes use of output: eg request JSON output (either via tool use or JSON mode)</td></tr>
           <tr><td>Role/system prompt</td><td>To ensure consistent ‘voice’, and/or to enforce particular rules during a session</td></tr>
         </tbody>
@@ -130,7 +130,7 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Pattern</th><th>Use when</th></tr></thead>
         <tbody>
-          <tr><td>Naive RAG</td><td>Embed and search, then append to prompt. Good for small, well organised data sets</td></tr>
+          <tr><td>Naive RAG</td><td>Embed and search, then append to prompt. Good for small, well organized data sets</td></tr>
           <tr><td>Hybrid search</td><td>Both vector and keyword (BM25) searches performed. Used where specific words (including codes, names etc) are important.</td></tr>
           <tr><td>Rerank</td><td>Search for 50 items then re-rank, to retain top 5 items. Addresses low search precision</td></tr>
           <tr><td>Query re-write (HyDE)</td><td>Re-write query prior to searching. Particularly helpful for loose, conversational queries</td></tr>
@@ -158,7 +158,7 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Pattern</th><th>Process flow</th><th>Use when</th></tr></thead>
         <tbody>
-          <tr><td>Prompt chaining</td><td>Step 2 utilises outputs from step 1</td><td>Known steps, for example write then edit</td></tr>
+          <tr><td>Prompt chaining</td><td>Step 2 utilizes outputs from step 1</td><td>Known steps, for example write then edit</td></tr>
           <tr><td>Routing</td><td>Input directed to specific prompt(s) and/or model(s) by a classifier</td><td>Triage, directing inputs to low and/or high cost models</td></tr>
           <tr><td>Fan-out</td><td>Split work, make concurrent calls, then collate outputs</td><td>Independent processes (can also be used for voting)</td></tr>
           <tr><td>Evaluate/optimize</td><td>Generator and assessor repeatedly perform tasks until satisfactory output is obtained</td><td>Outputs need to be of high quality, for example for code analysis and translation</td></tr>
@@ -201,7 +201,7 @@
         <tbody>
           <tr><td>Orchestrator-workers (supervisor)</td><td>Lead agent assigns work to agents. Agents do not communicate with each other.</td><td>Unpredictable process steps. Control remains with the supervisor.</td><td>Supervisor accumulates information relating to each outcome.</td></tr>
           <tr><td>Sequential process</td><td>A→B→C. Different agents undertake different process steps.</td><td>Process steps are pre-defined. Each may have different tools and/or context.</td><td>Potential for errors to accumulate.</td></tr>
-          <tr><td>Evaluator-optimizer</td><td>Generator and assessor continually process work.</td><td>Quality is prioritised over speed. Definition of ‘good’ outputs can be specified.</td><td>2-5x more costly than other options. Assessors require clear guidelines, not just ‘is this good?’.</td></tr>
+          <tr><td>Evaluator-optimizer</td><td>Generator and assessor continually process work.</td><td>Quality is prioritized over speed. Definition of ‘good’ outputs can be specified.</td><td>2-5x more costly than other options. Assessors require clear guidelines, not just ‘is this good?’.</td></tr>
           <tr><td>Debate/vote</td><td>Multiple outputs produced. Then either assessed and/or majority voting used.</td><td>For high value processes where there is no objective ‘correct’ answer.</td><td>Most expensive per output. Beyond using 3-5 agents, no further improvement in outputs is achieved.</td></tr>
           <tr><td>Hierarchical</td><td>Multiple supervisors</td><td>Used for genuinely large processes (although these are rare).</td><td>Multiple points of potential failure, and these are difficult to trace.</td></tr>
           <tr><td>Swarm</td><td>Agents share work with each other. No lead agent.</td><td>Processes where topics change, for instance sales, accounting and technology.</td><td>Low levels of determinism. Difficult to test.</td></tr>
@@ -265,7 +265,7 @@
         <li class="arrow-down" aria-hidden="true">↓</li>
         <li><span class="step gate">Merge (human)</span></li>
       </ol>
-      <p><span class="stage-h">Investigation is undertaken using separate parallel read-only sub-agents.</span> Each identifies particular information, for example one finds a problem; another identifies which tests are impacted; whilst a third checks against guidelines and looks up related PRs. Summaries (rather than actual file information) are returned by each sub-agent ensuring the parent agent maintains a clean context. Key information (such as underlying problem, relevant files and alternative solutions and their associated risks) is collated into a document.</p>
+      <p><span class="stage-h">Investigation is undertaken using separate parallel read-only sub-agents.</span> Each identifies particular information, for example one finds a problem; another identifies which tests are impacted; while a third checks against guidelines and looks up related PRs. Summaries (rather than actual file information) are returned by each sub-agent ensuring the parent agent maintains a clean context. Key information (such as underlying problem, relevant files and alternative solutions and their associated risks) is collated into a document.</p>
       <p><span class="stage-h">A human then approves the plan.</span> This is the most valuable point at which to involve humans as approving plans is inexpensive whereas rectifying incorrect code diffs is more costly.</p>
       <p><span class="stage-h">Implementation is undertaken using a single agent.</span> Code is highly inter-related and two agents working on related files often conflict and make differing assumptions. Only fan-out implementation (and even then) should be used where a ticket really does require splitting into separate areas (such as backend, front-end and documentation). Furthermore, ensure that each agent has exclusive responsibility for specific files (so no overlap occurs).</p>
       <p><span class="stage-h">Verification is undertaken using new evaluators (never the implementer agent).</span> Agents often prove lenient when reviewing their own outputs. Hence, always use new agents to evaluate. Each receives the ticket and code diff. One runs tests; another checks against guidelines; and a third confirms that acceptance criteria are met. Feedback is sent back to the implementer agent (again up to 2 or 3 times) before being passed on to a human to merge.</p>

@@ -88,7 +88,7 @@
         <li>Thread 2 also reads 5.</li>
         <li>Both add one, and both write 6.</li>
       </ol>
-      <p>Whilst we expected 7, we have only received 6. There are three stages: read, increment and write. Unfortunately there is no prevention for another thread to interfere with these. <code>HashMap</code> was never designed for multiple threads to write to it.</p>
+      <p>While we expected 7, we have only received 6. There are three stages: read, increment and write. Unfortunately there is no prevention for another thread to interfere with these. <code>HashMap</code> was never designed for multiple threads to write to it.</p>
 
       <h2>ConcurrentHashMap: lock one bucket, not the map</h2>
       <p>A basic solution is to lock the entire map. This works but causes all threads to become serialized. <code>ConcurrentHashMap</code> is even better. Again it is based on an array of buckets. However, when writing to the map, a thread will only lock the relevant bucket.</p>
@@ -98,7 +98,7 @@
         <figcaption>Two threads, two buckets. Both can write simultaneously. No lock is required for reading.</figcaption>
       </figure>
 
-      <p>Thread 1 can write to <code>home</code> and thread 2 can write to <code>cart</code>. If both wish to write to <code>home</code>, one will pause for a short period then proceed. Importantly, no reader is ever paused.</p>
+      <p>Thread 1 can write to <code>home</code> and thread 2 can write to <code>cart</code>. If both wish to write to <code>home</code>, one will pause for a short period then proceed. No reader is ever paused.</p>
       <p>There are two key issues:</p>
       <ul>
         <li>No <code>null</code> keys or values are permitted.</li>
@@ -134,8 +134,8 @@ Task next = queue.take(); // consumer: waits while the queue is empty</code></pr
     map.put(key, 1);      // check, then act: two steps
 }</code></pre>
 
-      <p>Whilst individual operations are thread safe, together they are not. Threads can independently read ‘missing’ and then both add items. Allow the map to manage this in one operation using <code>merge</code>, <code>compute</code> or <code>computeIfAbsent</code>.</p>
-      <p>The queue has the same trap. <code>add()</code> produces an error if the queue is at capacity. <code>offer()</code> returns false. In neither case is there any pausing. Consequently, inadvertently combining these methods can lead to tasks being silently dropped. Instead use <code>put()</code> and <code>take()</code>.</p>
+      <p>While individual operations are thread safe, together they are not. Threads can independently read ‘missing’ and then both add items. Allow the map to manage this in one operation using <code>merge</code>, <code>compute</code> or <code>computeIfAbsent</code>.</p>
+      <p>The queue has the same trap. <code>add()</code> produces an error if the queue is at capacity. <code>offer()</code> returns false. In neither case is there any pausing. So inadvertently combining these methods can lead to tasks being silently dropped. Instead use <code>put()</code> and <code>take()</code>.</p>
 
       <blockquote>Always check: is my check and my update one step?</blockquote>
 

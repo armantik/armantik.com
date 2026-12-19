@@ -1,7 +1,7 @@
 {
   "name": "armantik-site-checks",
   "private": true,
-  "description": "The checks that run on every pull request and push: links, scripts, search tags, sitemap, writing style, contact details, privacy and security, facts that must agree across pages, the Java guide, spelling, HTML validity, a browser smoke test, layout and contrast in both themes, and outside links.",
+  "description": "The checks that run on every pull request and push: links, scripts, search tags, sitemap, writing style, contact details, privacy and security, facts that must agree across pages, the Java guide, spelling, humanized text (American spelling, no AI writing patterns, facts kept), HTML validity, a browser smoke test, layout and contrast in both themes, and outside links.",
   "type": "module",
   "scripts": {
     "static": "node check-site.mjs",
@@ -10,6 +10,8 @@
     "guide": "node check-guide.mjs",
     "bank": "node check-bank.mjs",
     "spelling": "node spelling.mjs",
+    "humanize": "node check-humanize.mjs",
+    "humanize-test": "node --test humanize-rules.test.mjs",
     "html": "node html.mjs",
     "smoke": "node smoke.mjs",
     "casebook": "node check-casebook.mjs",
@@ -18,7 +20,7 @@
     "links": "node check-links.mjs",
     "whiteboards": "node export-whiteboards.mjs",
     "cases": "node check-cases.mjs",
-    "all": "node check-site.mjs && node check-seo.mjs && node check-privacy.mjs && node check-facts.mjs && node check-guide.mjs && node check-bank.mjs && node spelling.mjs && node html.mjs && node smoke.mjs && node check-casebook.mjs && node check-cases.mjs && node layout.mjs"
+    "all": "node check-site.mjs && node check-seo.mjs && node check-privacy.mjs && node check-facts.mjs && node check-guide.mjs && node check-bank.mjs && node spelling.mjs && node --test humanize-rules.test.mjs && node check-humanize.mjs && node html.mjs && node smoke.mjs && node check-casebook.mjs && node check-cases.mjs && node layout.mjs"
   },
   "devDependencies": {
     "cheerio": "1.2.0",
