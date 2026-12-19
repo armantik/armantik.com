@@ -10,3 +10,8 @@ lab/ai-engineering-patterns.html  enhance            # "enhanced functionality",
 
 # a name, not a tell
 lab/system-design-casebook.html   deep-dive          # "Deep dive" is the name of step 4 in the 45 minute interview plan
+
+# the home page lists the five newest posts, so a new post pushes the oldest one off it (the API gateway post)
+index.html                        compare-numbers    # "Scheduling dependent tasks: why it's 9, not 11" left the home page list when the API gateway post arrived, and its 9 with it
+index.html                        compare-names      # "BFS" was in that post's summary, gone from the home page with it
+index.html                        compare-links      # "writing/2026-12-dependent-task-scheduling.html" left the home page list with it; the post is still in the writing index
