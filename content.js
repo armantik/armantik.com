@@ -277,6 +277,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "API gateway vs load balancer vs reverse proxy: one question each",
+      date: "2026-12-19",
+      href: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html",
+      source: "armantik.com",
+      summary: "Three components in one place: one front address, which healthy copy to use and whether to allow requests. With a six minute whiteboard video."
+    },
+    {
       title: "Java, version by version: 8 to 28",
       date: "2026-12-19",
       href: "writing/2026-12-java-versions-8-to-28.html",
@@ -386,6 +393,16 @@ window.SITE = {
      post (optional): the page on this site that goes with the video, and postLabel the words on its link.
      Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
   videos: [
+    {
+      title: "Reverse Proxy, Load Balancer or API Gateway? How to Choose",
+      date: "2026-12-26",
+      yt: "IDGPr1TByt4",
+      length: "7:10",
+      thumb: "assets/api-gateway-video.jpg",
+      alt: "Video thumbnail: One NGINX, 3 jobs. Arman, drawn in ink with a yellow cap, thinks with his hand on his chin next to the labels reverse proxy, load balancer and gateway.",
+      summary: "One shop example and three questions: how users reach the servers through one address, which healthy copy gets the request, and whether a request gets in at all.",
+      post: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html"
+    },
     {
       title: "Rate Limiter Algorithms: Sliding Window vs Token Bucket (Fixed Window, Log, Counter)",
       date: "2026-12-15",
