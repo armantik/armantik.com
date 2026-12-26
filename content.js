@@ -394,15 +394,14 @@ window.SITE = {
      Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
   videos: [
     {
-      title: "API Gateway vs Load Balancer vs Reverse Proxy, Explained",
-      date: "2026-12-22",
-      yt: "IPl4qQj45vo",
-      length: "6:40",
+      title: "Reverse Proxy, Load Balancer or API Gateway? How to Choose",
+      date: "2026-12-26",
+      yt: "IDGPr1TByt4",
+      length: "7:10",
       thumb: "assets/api-gateway-video.jpg",
-      alt: "Video thumbnail: Same spot, 3 questions. A phone sends a request to one box with a question mark, and the box picks one of three servers.",
+      alt: "Video thumbnail: One NGINX, 3 jobs. Arman, drawn in ink with a yellow cap, thinks with his hand on his chin next to the labels reverse proxy, load balancer and gateway.",
       summary: "One shop example and three questions: how users reach the servers through one address, which healthy copy gets the request, and whether a request gets in at all.",
-      post: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html",
-      hidden: true   /* scheduled on YouTube for 22 Dec 2026, 17:00 Stockholm: remove this line once the video is public */
+      post: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html"
     },
     {
       title: "Rate Limiter Algorithms: Sliding Window vs Token Bucket (Fixed Window, Log, Counter)",

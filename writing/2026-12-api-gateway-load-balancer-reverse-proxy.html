@@ -15,12 +15,12 @@
 <meta property="og:image" content="https://armantik.com/assets/api-gateway-video.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Whiteboard thumbnail: same spot, 3 questions, with a phone, one box and three servers">
+<meta property="og:image:alt" content="Whiteboard thumbnail: one NGINX, 3 jobs, with Arman drawn in ink and a yellow cap">
 <meta property="article:published_time" content="2026-12-19">
-<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-26">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://armantik.com/assets/api-gateway-video.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "@id": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html#article", "headline": "API gateway vs load balancer vs reverse proxy: one question each", "description": "Three boxes sit in front of your servers and get mixed up in every system design interview. Each answers a different question. Here is which, with one example.", "url": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html", "image": "https://armantik.com/assets/api-gateway-video.jpg", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "mainEntityOfPage": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "@id": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html#article", "headline": "API gateway vs load balancer vs reverse proxy: one question each", "description": "Three boxes sit in front of your servers and get mixed up in every system design interview. Each answers a different question. Here is which, with one example.", "url": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html", "image": "https://armantik.com/assets/api-gateway-video.jpg", "datePublished": "2026-12-19", "dateModified": "2026-12-26", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "mainEntityOfPage": "https://armantik.com/writing/2026-12-api-gateway-load-balancer-reverse-proxy.html"}</script>
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -64,17 +64,17 @@
     <header class="article-head">
       <p class="crumb"><a href="index.html">writing</a></p>
       <h1>API gateway vs load balancer vs reverse proxy: one question each</h1>
-      <p class="standfirst">Reverse proxies, load balancers and API gateways all reside in front of your servers and so are often confused. However, each answers a different question, and here I explain those questions, walk through one shop example and show a six minute whiteboard video.</p>
+      <p class="standfirst">Reverse proxies, load balancers and API gateways all reside in front of your servers and so are often confused. However, each answers a different question, and here I explain those questions, walk through one shop example and show a seven minute whiteboard video.</p>
       <p class="meta"><span>19 Dec 2026</span><span>6 min read</span><span>System design · Networking</span></p>
     </header>
 
     <div class="article-body">
 <!-- ===================== ARTICLE START ===================== -->
 
-      <div class="yt" data-yt="IPl4qQj45vo" data-title="API Gateway vs Load Balancer vs Reverse Proxy, Explained">
-        <img src="../assets/api-gateway-video.jpg" width="1280" height="720" alt="Video thumbnail: Same spot, 3 questions. A phone sends a request to one box with a question mark, and the box picks one of three servers.">
+      <div class="yt" data-yt="IDGPr1TByt4" data-title="Reverse Proxy, Load Balancer or API Gateway? How to Choose">
+        <img src="../assets/api-gateway-video.jpg" width="1280" height="720" alt="Video thumbnail: One NGINX, 3 jobs. Arman, drawn in ink with a yellow cap, thinks with his hand on his chin next to the labels reverse proxy, load balancer and gateway.">
       </div>
-      <p class="yt-note">This post is the written version of my whiteboard explainer, API Gateway vs Load Balancer vs Reverse Proxy (6:40). <a href="https://www.youtube.com/watch?v=IPl4qQj45vo" target="_blank" rel="noopener">Watch it on YouTube</a>.</p>
+      <p class="yt-note">This post is the written version of my whiteboard explainer, Reverse Proxy, Load Balancer or API Gateway? How to Choose (7:10). <a href="https://www.youtube.com/watch?v=IDGPr1TByt4" target="_blank" rel="noopener">Watch it on YouTube</a>.</p>
 
       <h2>The short answer: three questions</h2>
       <p>All three components are in the same location: between the Internet and your servers. For this reason they tend to be confused. Each addresses a distinct question, so name the question first and the box follows.</p>
@@ -123,7 +123,7 @@
       <p>In addition, every few seconds it calls <code>/health</code> on each service instance. When orders 2 fails that check then it is removed from the list and requests go to orders 1 and 3 alternately. Users do not see any problem.</p>
 
       <figure>
-        <img src="../assets/api-gateway-load-balancer.jpg" width="1280" height="720" alt="Whiteboard: a load balancer sends requests 1, 2 and 3 to three orders copies. Orders 2 fails its health check and is slashed out, round robin 1 2 3 1 2 3 is slashed and 1 3 1 3 is written beside it, and picks a healthy copy is circled.">
+        <img src="../assets/api-gateway-load-balancer.jpg" width="1280" height="720" alt="Whiteboard: a load balancer sends requests 1, 2 and 3 to three orders copies. Orders 2 fails its health check and is slashed out, round robin 1 2 3 1 2 3 is slashed and 1 3 1 3 is written beside it, and picks a healthy copy is circled. Below, a healthy server fails its /health check because its connection pool is full.">
         <figcaption>Orders 2 fails its health check and is removed. The original order is slashed, not erased.</figcaption>
       </figure>
 
