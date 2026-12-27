@@ -34,6 +34,7 @@ armantik.com/
 │   ├── theme.js               the light and dark switch (no need to edit)
 │   ├── analytics.js           the Cloudflare Web Analytics visit counter; paste your token at the top to switch it on (see Visit counter)
 │   ├── help-foot.css          the "How can I help?" band with your contact ways, at the bottom of the Lab, Writing and Lab guides
+│   ├── character/             Arman drawn in ink with a yellow cap, one WebP per pose (see The drawn character below)
 │   ├── icons/                 hand-drawn icons as separate SVG files (for print, slides and posts)
 │   ├── fonts/                 the fonts, served from this site instead of Google (see Fonts and the security tag below)
 │   ├── og-image.png           the 1200x630 image shown when a page is shared on LinkedIn, Slack and the like
@@ -131,6 +132,10 @@ At the bottom of the Lab, the Writing pages, the article template and every Lab 
 Every page uses the same marker style icons, drawn with rough.js: one per section in the left rail, a large one above the title of each inner page, and smaller ones on the Lab cards, the How I help tiles and rows, and the buttons. They are inline SVG, so their lines take the text color (dark on light, light on dark) and the scribble fill is petrol (styles: `.ico`, `.sec-ico`, `.page-ico` in `assets/style.css`). The Lab track icons on the home page and the Lab page come from `<template id="ico-...">` blocks near the bottom of those pages. All icons are shown on `/brand/`.
 
 To use an icon somewhere new, copy its SVG from `tools/icons.json` and wrap it, for example `<span class="sec-ico" aria-hidden="true">...</span>` before a `/path` label. Copies with fixed colors for print and slides are in `assets/icons/`. To redraw or add one: `npm install roughjs`, edit the shapes in `tools/icons.js`, and run `node tools/icons.js assets/style.css`.
+
+### The drawn character
+
+The same drawing of Arman that is in the videos and thumbnails: black ink, and only the cap in yellow (RGB 255 205 28), the one exception to "no second bright color" on `/brand/`. He is on three pages: waving in the home page hero, explaining at the top of Videos, and scratching his head on the 404 page. To add him to another page header, put `has-me` next to `hero` or `page-head` and add `<img class="me" ...>` as the last thing inside it, with its `width`, `height` and an `alt` that says what he does (styles: `.has-me` in `assets/style.css`). He stands to the right of the text, so he must look left: mirror a pose that looks right. The files are 960 px wide with a white fill inside the outline, because plain ink lines disappear on the dark theme. Do not redraw or restyle the face, and use him once per page.
 
 ### Whiteboard drawings
 
