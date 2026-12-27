@@ -112,6 +112,20 @@ b, strong { font-weight: 600; }
 .btn.primary:hover { filter: brightness(1.08); color: var(--on-petrol); }
 .btn .arrow { font-family: var(--mono); font-weight: 400; }
 
+/* ---------- Arman's drawn character (assets/character/) ----------
+   He stands on the rule under the header: on the right of the text on wide screens, under it on narrow ones.
+   The drawings have a white fill, so the ink lines read the same on the light and the dark page. */
+.hero.has-me, .page-head.has-me { padding-bottom: 0; }
+.has-me .me { display: block; width: min(250px, 72vw); justify-self: end; margin-top: 10px; }
+.page-head.has-me { border-bottom: 1px solid var(--mist); }
+.page-head.has-me + .sec, .page-head.has-me + [hidden] + .sec { border-top: 0; }
+@media (min-width: 960px) {
+  .hero.has-me, .page-head.has-me { position: relative; padding-right: 420px; }
+  .hero.has-me { padding-bottom: clamp(40px, 6vw, 72px); }
+  .page-head.has-me { padding-bottom: 48px; }
+  .has-me .me { position: absolute; right: 0; bottom: 0; width: 400px; margin: 0; }
+}
+
 /* ---------- sections with the label rail ---------- */
 .sec {
   display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: 12px 40px;
