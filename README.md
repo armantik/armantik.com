@@ -22,3 +22,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - writing/pr-112: new article, Java version by version 8 to 28, with the chart (PR 112)
 - writing/pr-113: new API gateway vs load balancer vs reverse proxy post, the draft before and the humanized wording after (PR 113)
 - `copy/pr-114/`: the drawn character on the home page, Videos and the 404 page
+* `lab/pr-115/`: the System Design Interview Game
