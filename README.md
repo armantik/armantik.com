@@ -25,3 +25,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 * `lab/pr-115/`: the System Design Interview Game
 - `copy/pr-116/`: the drawn character in the About section of the home page
 - `videos/pr-117/`: the Rate Limiter card on the Videos page, old and rebuilt video
+- `videos/pr-118/`: the HashMap post and its card on the Videos page, old and new video, plus one public frame of the video
