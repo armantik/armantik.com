@@ -140,7 +140,17 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 .board h3 { margin: 0; font: 700 18px/1.3 var(--body); }
 .board p { margin: 0; }
 .talk { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 22px; align-items: end; border-bottom: 2px solid var(--line-strong); }
-.talk img { display: block; width: 100%; height: auto; }
+#spot { display: flex; align-items: flex-end; justify-content: center; height: 132px; }
+#me { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.talk.away { grid-template-columns: minmax(0, 1fr); }
+.talk.away #spot { display: none; }
+/* where he goes to think or react: he stands on the bottom edge, at the right */
+.has-me { position: relative; min-height: 134px; padding-right: 196px !important; }
+.has-me #me { position: absolute; right: 4px; bottom: 0; width: 180px; height: 128px; object-fit: contain; object-position: right bottom; }
+.ask, .card, #fb { scroll-margin: 80px 0 16px; }
+.ask { background: var(--tint); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; align-content: center; font-size: 17px; }
+.ask h3 { font-size: 20px; }
+.note.has-me { background: var(--tint); border-radius: 0 14px 14px 0; padding-top: 14px; padding-bottom: 14px; }
 .say { display: grid; gap: 8px; align-self: center; padding-bottom: 18px; }
 .bubble { position: relative; background: var(--tint); border-radius: 16px 16px 4px 16px; padding: 14px 18px; font: 400 18px/1.45 var(--hand); }
 .rule { color: var(--muted); max-width: 70ch; }
@@ -225,9 +235,6 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .stamp small { font: 700 17px/1 var(--body); margin-top: -8px; }
 .stamp.in { animation: stamp .35s cubic-bezier(.2, 1.4, .5, 1); }
 @keyframes stamp { from { transform: rotate(14deg) scale(1.9); opacity: 0; } }
-.stamp .fail { position: absolute; top: -8px; right: -10px; font-size: 54px; line-height: 1; transform: rotate(8deg); }
-.oops { font-size: 1.35em; line-height: 1; vertical-align: -.1em; }
-.drop { position: fixed; z-index: 9; top: 0; left: 0; font-size: 32px; line-height: 1; pointer-events: none; }
 .lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .lines li { padding-left: 26px; position: relative; }
 .lines li::before { position: absolute; left: 0; font-weight: 700; content: "✓"; color: var(--good); }
@@ -249,6 +256,11 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
 @media (max-width: 700px) {
   .clk-t { display: none; }
+  #spot { height: 84px; }
+  .has-me { min-height: 104px; padding-right: 112px !important; }
+  .has-me #me { width: 104px; height: 92px; right: 2px; }
+  .ask { padding: 12px 14px; font-size: 16px; }
+  .ask h3 { font-size: 18px; }
   .clk b { font-size: 21px; min-width: 76px; padding: 10px 8px; }
   .kit { gap: 8px; }
   .tool { padding: 8px 11px; font-size: 14.5px; }
@@ -295,12 +307,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     <div class="pop calc" id="calc" role="dialog" aria-label="Calculator" hidden></div>
   </div>
   <section class="board" id="board" aria-label="Game" style="--c:var(--c3)">
-    <div class="talk">
+    <div class="talk" id="talk">
       <div class="say">
         <h2 id="title" tabindex="-1">Ready when you are</h2>
         <p class="bubble" id="bubble">Hi, I'm your interviewer today. Design a URL shortener: a long link goes in, a short one comes out, and clicking the short one takes you to the long one.</p>
       </div>
-      <img id="me" src="../assets/character/waving.webp" width="960" height="561" alt="Drawing of Arman in a yellow cap, playing the interviewer">
+      <div id="spot"><img id="me" src="../assets/character/waving.webp" width="960" height="561" alt="Drawing of Arman in a yellow cap, playing the interviewer"></div>
     </div>
     <div class="view" id="view">
       <p class="rule">You will ask questions, do the math, draw the design, keep it alive under traffic, fix it at 3 am and defend your choices. It takes about 15 minutes, and your best grades are saved in this browser.</p>
@@ -392,19 +404,27 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       });
     } catch (e) { /* no audio here */ }
   }
-  /* emoji for the moments that go wrong; decoration only, so screen readers skip them */
-  const oops = (list) => ` <span class="oops" aria-hidden="true">${list[Math.floor(Math.random() * list.length)]}</span>`;
-  const WRONG = ['🙈', '😬', '🤔', '😅', '🫠'], LATE = ['⏰', '🐌'], DOWN = ['🔥', '💥', '🧯'];
-  const FAIL = { clarify: '🤐', estimate: '🧮', sketch: '🕸️', scale: '🔥', incident: '🚨', defend: '🥊', hotseat: '🥵' };
-  function rain(e) {
-    if (RM || !document.body.animate) return;
-    const box = $('board').getBoundingClientRect(), y = Math.max(0, box.top);
-    for (let i = 0; i < 14; i++) {
-      const b = document.createElement('span'); b.className = 'drop'; b.setAttribute('aria-hidden', 'true'); b.textContent = e; document.body.appendChild(b);
-      const x = Math.min(innerWidth - 44, box.left + box.width * (i + Math.random()) / 14);
-      b.animate([{ transform: `translate(${x}px,${y}px) rotate(-15deg)`, opacity: 1 }, { transform: `translate(${x}px,${y + 420}px) rotate(20deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 900, easing: 'ease-in' }).onfinish = () => b.remove();
-    }
+  /* ---------- Arman, one drawing on the page: he stands by the question thinking, then moves to the answer and reacts ---------- */
+  const POSE = {
+    waving: ['../assets/character/waving.webp', 'Arman in a yellow cap, waving'], explaining: ['../assets/character/explaining.webp', 'Arman explaining'],
+    thinking: ['../assets/character/thinking.webp', 'Arman thinking, hand on his chin'], like: ['../assets/character/thumbs-up.webp', 'Arman gives a thumbs up'],
+    facepalm: ['../assets/character/facepalm.webp', 'Arman covers his face with a hand'], shocked: ['../assets/character/shocked.webp', 'Arman is shocked, hands on his cheeks'],
+    sad: ['../assets/character/stressed.webp', 'Arman looks unhappy, fingers on his forehead']
+  };
+  Object.values(POSE).forEach((p) => { new Image().src = p[0]; });
+  const me = $('me'); /* kept here, so a redraw that removes him from the page cannot lose him */
+  function stand(host, pose) {
+    const home = host === $('spot');
+    document.querySelectorAll('.has-me').forEach((h) => { if (h !== host) h.classList.remove('has-me'); });
+    if (!home) host.classList.add('has-me');
+    me.src = POSE[pose][0]; me.alt = 'Drawing: ' + POSE[pose][1]; host.append(me);
+    if (!RM && me.animate) me.animate([{ transform: 'translateY(22%) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.3,.5,1)' });
   }
+  /* before a board is redrawn he steps back to his place at the top, so he is never thrown away with it */
+  const rest = () => { $('spot').append(me); };
+  const show = (n) => { const b = n.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 10) n.scrollIntoView({ block: b.top < 70 ? 'start' : 'nearest', behavior: RM ? 'auto' : 'smooth' }); };
+  const think = (host) => { stand(host, 'thinking'); $('talk').classList.add('away'); show(host); };
+  const react = (host, ok, bad) => { stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) show($('fb')); else show(host); };
   function confetti() {
     if (RM || !document.body.animate) return;
     const box = $('board').getBoundingClientRect();
@@ -546,8 +566,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         if (k.p >= 20) { save.asked.push(ASKS.indexOf(k)); store(); if (!$('facts').hidden) drawFacts(); }
         const ok = k.p >= 20; tone(ok ? 'good' : 'bad');
         b.classList.add(ok ? 'good' : 'bad');
-        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}${ok ? '' : oops(WRONG)}</span>`));
-        say(`${k.a} Plus ${k.p} points.`);
+        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}</span>`));
+        react(b, ok); say(`${k.a} Plus ${k.p} points.`);
         lines.push({ ok, t: ok ? k.q : `${k.q} ${k.p ? 'You could work this out later.' : 'The answer does not change the design.'}` });
         if (!left) {
           view.querySelectorAll('.card:not(:disabled)').forEach((c) => { c.disabled = true; c.classList.add('dim'); });
@@ -556,7 +576,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       };
       $('cards').append(b);
     });
-    $('next').onclick = () => done(score, lines, score === 100);
+    $('next').onclick = () => { rest(); done(score, lines, score === 100); };
   }
 
   /* ================= stage 2: estimate ================= */
@@ -574,11 +594,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     view.innerHTML = `<h3>First, agree on the assumptions</h3>${sheet()}<p class="rule">Say these out loud before you do any math. If one is wrong, the interviewer can correct it now. You can open the list again at any time, and there is a calculator next to it.</p><div class="row"><button class="go" type="button" id="agree">Agreed, start the math</button></div>`;
     $('agree').onclick = () => { stageClock(STAGES[1].secs); ask(); };
     function ask() {
-      const k = SUMS[i];
+      const k = SUMS[i]; rest();
       view.innerHTML = `<div class="row"><b>Number ${i + 1} of ${SUMS.length}</b></div>
-        <div class="est"><h3><label for="sl">${k.q}</label></h3><p class="rule">Given: ${k.given}</p><output for="sl" id="out"></output>
+        <div class="est"><div class="ask" id="ask"><h3><label for="sl">${k.q}</label></h3><p class="rule">Given: ${k.given}</p><output for="sl" id="out"></output></div>
         <input type="range" id="sl" min="0" max="${k.lin ? k.hi - k.lo : 600}" step="1" value="${k.lin ? 0 : 60}"><div class="ends"><span>${k.f(k.lo)}</span><span>${k.f(k.hi)}</span></div></div>
         <div id="fb"></div><div class="row"><button class="go" type="button" id="lock">Lock it in</button></div>`;
+      think($('ask'));
       const sl = $('sl'), val = () => k.lin ? k.lo + +sl.value : k.lo * Math.pow(k.hi / k.lo, sl.value / 600);
       const show = () => { const t = k.f(val()); $('out').textContent = t; sl.setAttribute('aria-valuetext', t); };
       sl.oninput = show; show();
@@ -591,7 +612,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         lines.push({ ok: p >= 14, t: `${k.s}: you said ${k.f(v)}, the answer is about ${k.f(k.ans)}` });
         const word = p === 20 ? 'Spot on' : p >= 14 ? 'Close enough' : p >= 6 ? 'Within ten times' : 'Too far off';
         const msg = `${word}, +${p}. ${k.why}`;
-        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b>${p >= 14 ? '' : oops(WRONG)} ${k.why}</p>`; say(msg);
+        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}</p>`; react($('fb').firstElementChild, p >= 14); say(msg);
         sl.disabled = true;
         const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade';
         b.onclick = () => { if (++i < SUMS.length) { ask(); $('sl').focus({ preventScroll: true }); } else done(score, lines, perfect); };
@@ -686,12 +707,13 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       tone(bad.length ? 'bad' : 'good');
       if (tries === 1 && bad.length) {
         good.forEach((s) => { locked[s.id] = true; });
-        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b>${oops(WRONG)} The green boxes stay. Read these, fix the red ones and send one more request.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
-        bad.forEach((s) => delete put[s.id]); say(`${good.length} of 7 are right. Fix the red boxes and send again.`);
+        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b> The green boxes stay. Read these, fix the red ones and send one more request.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
+        react($('fb').firstElementChild, false); bad.forEach((s) => delete put[s.id]); say(`${good.length} of 7 are right. Fix the red boxes and send again.`);
         draw(); bad.forEach((s) => nodeOf(s.id).classList.add('bad')); return;
       }
       busy = true; draw();
-      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b>${bad.length ? oops(['📭', '🕳️']) : ''} ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
+      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
+      react($('fb').firstElementChild, !bad.length);
       const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
       b.onclick = () => done(score, SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` })), first === 7);
     };
@@ -756,9 +778,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       })(t0);
     }
     function shop() {
-      const w = WAVES[i];
+      const w = WAVES[i]; rest();
       view.innerHTML = `<div class="row"><h3>Wave ${i + 1} of 5: ${w.name}</h3><span class="coins push" id="coins"></span></div>
-        <p class="note">${w.t}</p><canvas class="sim" id="sim" role="img" aria-label="Clicks flowing through your servers, cache and database"></canvas><div id="fb"></div>
+        <p class="ask" id="ask">${w.t}</p><canvas class="sim" id="sim" role="img" aria-label="Clicks flowing through your servers, cache and database"></canvas><div id="fb"></div>
         <p class="rule">A database reads 2,000 links a second. Coins you do not spend carry over, and spending little raises your grade.</p>
         <div class="shop" id="shop"></div><div class="row"><button class="go" type="button" id="run">Open the gates</button></div>`;
       $('shop').append(...GOODS.map((gd) => {
@@ -768,7 +790,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const move = (d) => { own[gd.id] += d; bought[gd.id] = (bought[gd.id] || 0) + d; coins -= d * gd.cost; spent += d * gd.cost; tone('tap'); draw(); };
         minus.onclick = () => move(-1); plus.onclick = () => move(1); return n;
       }));
-      $('run').onclick = go; draw();
+      think($('ask')); $('run').onclick = go; draw();
     }
     function draw() {
       $('coins').textContent = `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
@@ -786,7 +808,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; pts += 16 * r.served; all.push(r.served); tone(ok ? 'good' : 'bad');
         const why = r.appOk < 1 ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
         const txt = `Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
-        $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b>${ok ? '' : oops(DOWN)} ${txt}</p>`; say(`${pct}% served. ${txt}`);
+        $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; react($('fb').firstElementChild, ok, 'shocked'); say(`${pct}% served. ${txt}`);
         lines.push({ ok, t: `${w.name}: ${pct}% served. ${why}` });
         const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade';
         b.onclick = () => {
@@ -823,8 +845,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   function incident(view, done) {
     let i = 0, score = 0, right = 0; const lines = [];
     (function page() {
-      const k = PAGES[i];
-      view.innerHTML = `<div class="row"><h3>${k.h}</h3><span class="push">Page ${i + 1} of 5</span></div><p>${k.t}</p>
+      const k = PAGES[i]; rest();
+      view.innerHTML = `<div class="ask" id="ask"><p>Page ${i + 1} of 5</p><h3>${k.h}</h3><p>${k.t}</p></div>
         <div class="dash">${k.m.map(([n, c, v]) => `<div class="metric">${n}<b>${v}</b><svg viewBox="0 0 90 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="${CURVES[c].map((y, x) => `${x * 10},${(42 - y * 4).toFixed(1)}`).join(' ')}"/></svg><span class="sr">${{ flat: 'steady', up: 'jumped', down: 'dropped', low: 'low and steady', climb: 'climbing' }[c]}</span></div>`).join('')}</div>
         <div class="clock" id="clock" aria-hidden="true"><i></i></div><div class="cards" id="cards"></div><div id="fb"></div>`;
       const pick = (o, b) => {
@@ -833,12 +855,13 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         score += p; if (ok) right++; tone(ok ? 'good' : 'bad');
         view.querySelectorAll('.card').forEach((c) => { c.disabled = true; c.classList.add(c.dataset.p === '14' ? 'good' : c === b ? 'bad' : 'dim'); });
         const word = ok ? `Fixed, +${p}.` : o ? `Not the cause, +${p}.` : 'Out of time, +0.';
-        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b>${ok ? '' : oops(o ? DOWN : LATE)} ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next page' : 'See my grade'}</button></div></div>`;
-        say(`${word} ${k.w}`); lines.push({ ok, t: k.w.split('. ')[0].replace(/\.$/, '') + '.' });
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next page' : 'See my grade'}</button></div></div>`;
+        react($('fb').querySelector('.note'), ok, o ? 'facepalm' : 'shocked'); say(`${word} ${k.w}`); lines.push({ ok, t: k.w.split('. ')[0].replace(/\.$/, '') + '.' });
         $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < 5) page(); else done(score, lines, right === 5); };
       };
       shuffle(k.o).forEach((o) => { const b = el(`<button class="card" type="button" data-p="${o[1]}">${o[0]}</button>`); b.onclick = () => pick(o, b); $('cards').append(b); });
+      think($('ask'));
       const timer = countdown($('clock'), 40, () => pick(null, null));
     })();
   }
@@ -869,8 +892,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   function defend(view, done) {
     let i = 0, score = 0, reasons = 0; const lines = [];
     (function duel() {
-      const k = DUELS[i];
-      view.innerHTML = `<div class="row"><h3>${k.q}</h3><span class="push">Question ${i + 1} of 5</span></div><div class="cards" id="pos"></div><div class="view" id="why"></div><div id="fb"></div>`;
+      const k = DUELS[i]; rest();
+      view.innerHTML = `<div class="ask" id="ask"><p>Question ${i + 1} of 5</p><h3>${k.q}</h3></div><div class="cards" id="pos"></div><div class="view" id="why"></div><div id="fb"></div>`;
+      think($('ask'));
       shuffle(k.o).forEach((o) => {
         const b = el(`<button class="card" type="button">${o.n}</button>`);
         b.onclick = () => {
@@ -883,8 +907,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
               const p = o.p + (ok ? 10 : 0); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
               $('rs').querySelectorAll('.card').forEach((x) => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'good' : x === c ? 'bad' : 'dim'); });
               const word = ok ? (o.p === 10 ? 'Convincing' : 'Honest reason') : 'That reason does not hold';
-              $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b>${ok ? '' : oops(WRONG)} ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
-              say(`${word}, plus ${p}. ${k.w}`); lines.push({ ok: p >= 18, t: `${k.q} ${p} of 20.` });
+              $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
+              react($('fb').querySelector('.note'), ok); say(`${word}, plus ${p}. ${k.w}`); lines.push({ ok: p >= 18, t: `${k.q} ${p} of 20.` });
               $('nx').focus({ preventScroll: true });
               $('nx').onclick = () => { if (++i < 5) duel(); else done(score, lines, reasons === 5); };
             };
@@ -914,18 +938,19 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   function hotseat(view, done) {
     const list = shuffle(CLAIMS); let i = 0, right = 0, streak = 0, best = 0; const lines = [];
     (function claim() {
-      const [t, truth, why] = list[i];
+      const [t, truth, why] = list[i]; rest();
       view.innerHTML = `<div class="row"><b>Claim ${i + 1} of ${list.length}</b><span class="push">${streak > 1 ? `${streak} in a row` : ''}</span></div>
-        <p class="claim">${t}</p><div class="clock" id="clock" aria-hidden="true"><i></i></div>
+        <div class="claim" id="ask"><span>${t}</span></div><div class="clock" id="clock" aria-hidden="true"><i></i></div>
         <div class="duo" id="duo"><button class="go" type="button" data-v="1">True</button><button class="go" type="button" data-v="0">False</button></div><div id="fb"></div>`;
       const pick = (v) => {
         timer.stop(); const ok = v === truth; if (ok) { right++; streak++; best = Math.max(best, streak); } else { streak = 0; lines.push({ ok: false, t: `${t} ${truth ? 'True' : 'False'}. ${why}` }); }
         tone(ok ? 'good' : 'bad'); $('duo').remove();
         const word = ok ? 'Right.' : v === null ? 'Out of time.' : 'No.';
-        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b>${ok ? '' : oops(v === null ? LATE : WRONG)} It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
-        say(`${word} It is ${truth ? 'true' : 'false'}. ${why}`); $('nx').focus({ preventScroll: true });
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
+        say(`${word} It is ${truth ? 'true' : 'false'}. ${why}`); react($('fb').querySelector('.note'), ok, v === null ? 'shocked' : 'facepalm'); $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < list.length) claim(); else { lines.unshift({ ok: right >= 9, t: `${right} of 12 right, with a best streak of ${best}.` }); done(Math.round(right / 12 * 100), lines, best >= 8); } };
       };
+      think($('ask'));
       $('duo').querySelectorAll('button').forEach((b) => { b.onclick = () => pick(b.dataset.v === '1'); });
       const timer = countdown($('clock'), 10, () => pick(null));
     })();
@@ -943,12 +968,10 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   ];
   let cur = -1;
 
-  const POSE = { waving: 1, explaining: 1, confused: 1 };
-  Object.keys(POSE).forEach((p) => { POSE[p] = '../assets/character/' + p + '.webp'; });
   function scene(c, title, words, pose) {
     ticking++; clearInterval(soft && soft.id); soft = null; useAnswer = null; $('use').hidden = true; $('kit').hidden = cur < 0; pop('facts', false); pop('calc', false);
     $('board').style.setProperty('--c', c); $('title').textContent = title; $('bubble').textContent = words;
-    if (!$('me').src.endsWith(POSE[pose])) $('me').src = POSE[pose];
+    $('talk').classList.remove('away'); stand($('spot'), pose);
     $('title').focus({ preventScroll: true });
     const top = $('board').getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.25) $('board').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   }
@@ -965,8 +988,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     $('route').querySelectorAll('.stop').forEach((b) => { b.onclick = () => play(+b.dataset.i); });
   }
   function play(i) {
+    rest();
     cur = i; hud(); const s = STAGES[i];
-    scene(`var(--c${i + 1})`, `Stage ${i + 1}: ${s.name}`, s.say, 'explaining');
+    scene(`var(--c${i + 1})`, `Stage ${i + 1}: ${s.name}`, s.say, i ? 'explaining' : 'thinking');
     const v = $('view'); v.innerHTML = `<p class="rule">${s.rule}${s.secs && save.timer ? ` You have ${s.secs / 60} minutes, and going over costs 10 points.` : ''}</p>`;
     if (s.each) face(save.timer ? mmss(s.each) : null, false, s.run === incident ? 'Each page' : 'Each claim'); else if (s.run === estimate) face(save.timer ? mmss(s.secs) : null); else stageClock(s.secs);
     const area = el('<div class="view"></div>');
@@ -978,26 +1002,27 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   }
   const WORDS = { S: 'I have nothing to add, and that is rare.', A: 'Strong. I would be happy to work with you on this.', B: 'Good. A few gaps, and you can close them.', C: 'You pass, just. Read the notes before you go on.', D: 'Not yet. Read the notes and take another go.' };
   function finish(i, score, lines, badge) {
+    rest();
     if (soft && soft.over && save.timer) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
     const s = STAGES[i], g = gradeOf(score), ok = score >= PASS, old = save.best[s.id];
     save.best[s.id] = Math.max(score, old || 0); if (badge) save.badges[s.id] = true; store(); hud();
     const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
-    scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'waving' : 'confused');
+    scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'like' : 'sad');
     $('kit').hidden = true;
-    $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${ok ? '' : `<span class="fail">${FAIL[s.id]}</span>`}${g}<small>${score} / 100</small></div>
+    $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
       <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
       ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
       <div class="row">${ok || passed(i) ? `<button class="go" type="button" id="on">${all && last ? 'Get the decision' : last ? 'See the report card' : `Go to stage ${i + 2}: ${STAGES[i + 1].name}`}</button>` : ''}<button class="${ok || passed(i) ? 'alt' : 'go'}" type="button" id="again">Play again</button></div>
       <p class="rule">Study this: <a href="${s.study[0]}" style="color:var(--accent)">${s.study[1]}</a></p></div></div>`;
     $('again').onclick = () => play(i); if ($('on')) $('on').onclick = () => last ? report() : play(i + 1);
-    say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti(); else rain(FAIL[s.id]);
+    say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti();
   }
   function report() {
     cur = -1; hud();
     const avg = Math.round(total() / 7), v = avg >= 90 ? 'Strong hire' : avg >= 78 ? 'Hire' : avg >= 65 ? 'Lean hire' : 'Not yet';
     const weak = STAGES.reduce((a, s) => save.best[s.id] < save.best[a.id] ? s : a), nb = Object.keys(save.badges).length;
-    scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'confused');
-    $('view').innerHTML = `<p class="verdict">${v}${avg >= 65 ? '' : oops(['🌱'])}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
+    scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'sad');
+    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
       <div class="row"><button class="go" type="button" id="copy">Copy my result</button><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>`;
     $('weak').onclick = () => play(STAGES.indexOf(weak));
