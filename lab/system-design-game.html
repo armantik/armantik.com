@@ -321,12 +321,6 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .pop.calc { position: absolute; top: 62px; bottom: auto; left: auto; right: 0; width: 316px; max-height: calc(100vh - 74px); border-radius: 14px; }
 }
 #fb > .row { margin-top: 18px; }
-.guess { border: 0; margin: 0; padding: 0; min-width: 0; }
-.guess legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
-.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.opts .card { min-height: 48px; padding: 10px 12px; align-content: center; text-align: center; }
-.guess-why { font-size: 15px; color: var(--muted); padding-top: 8px; }
-@media (max-width: 700px) { .opts { gap: 7px; } .opts .card { font-size: 15px; padding: 8px 6px; } }
 .card.good[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
 .card.bad[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px var(--bad); }
 </style>
@@ -371,7 +365,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     <h2>What each stage tests</h2>
     <ol>
       <li><b>Clarify.</b> You get five questions. Spend them on what changes the design.</li>
-      <li><b>Estimate.</b> Make your own assumptions, then turn monthly numbers into requests per second and terabytes.</li>
+      <li><b>Estimate.</b> Assume what nobody told you, and turn monthly numbers into requests per second and terabytes.</li>
       <li><b>Sketch.</b> Put each component where it belongs, then send a request through your drawing.</li>
       <li><b>Scale.</b> Five waves of traffic and a small budget. Buy what the next wave needs, and think about what can break.</li>
       <li><b>Incident.</b> Read the graphs, find the cause and pick the fix before the clock runs out.</li>
@@ -557,21 +551,16 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     [0, '100 million new links a month'], [0, 'About 100 clicks for each new link'], [1, 'Links are kept for 10 years'], [2, 'Choosing your own short name is optional'],
     [3, 'A redirect takes under 100 ms, and staying up comes first'], [4, 'Every click is counted, and a minute late is fine'], [5, 'Not today: accounts, billing, link previews']
   ];
-  /* your own assumptions: the player picks them in stage 2, and only then do they appear on the sheet */
-  const GUESS = [
-    { q: 'How many seconds are in a month?', o: ['260 thousand', '2.6 million', '26 million'], a: 1, w: '30 days × 86,400 seconds is about 2.6 million.', t: 'A month is about 2.6 million seconds' },
-    { q: 'How much space does one link take?', o: ['5 bytes', '500 bytes', '5 MB'], a: 1, w: 'A long URL, a short code, an owner and two dates fit in about 500 bytes.', t: 'One link takes about 500 bytes' },
-    { q: 'How busy is the busiest hour, next to the average?', o: ['The same', 'About 2 times', 'About 100 times'], a: 1, w: 'Traffic follows the day, so about 2 times is a common first guess.', t: 'Peak traffic is about twice the average' },
-    { q: 'Which characters can a short code use?', o: ['Digits: 10', 'Letters and digits: 62', 'Every key on the keyboard: 94'], a: 1, w: 'a to z, A to Z and 0 to 9 are 62, and all of them are safe in a URL. Signs such as / and ? are not.', t: 'Codes use letters and digits: 62 characters' }
-  ];
-  let agreed = false; /* true once the player has shared them in this round */
+  /* your own assumptions stay hidden in stage 2: each one is shown after the calculation that needs it (`as` in SUMS) */
+  const MINE = ['A month is 30 days, about 2.6 million seconds', 'Peak traffic is about twice the average', 'One link takes about 500 bytes', 'Codes use letters and digits: 62 characters'];
+  let told2 = []; /* the ones shown so far in this round */
   const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters'];
   let asking = []; /* the round of stage 1 that is being played now */
   function sheet() {
     const live = cur === 0, has = (k) => (live ? asking : save.asked).includes(k), told = FACTS.filter(([k]) => !live || has(k));
-    const missed = !live && FACTS.some(([k]) => !has(k)), mine = cur > 1 || agreed ? GUESS.map((g) => g.t).concat(cur > 1 ? SUMSUP : []) : [];
+    const missed = !live && FACTS.some(([k]) => !has(k)), mine = live ? [] : cur > 1 ? MINE.concat(SUMSUP) : told2;
     return `<div class="sheet"><div><p class="sh">The interviewer told you</p>${told.length ? `<ul>${told.map(([k, t]) => `<li>${t}${live || has(k) ? '' : ' <span class="new">(you did not ask)</span>'}</li>`).join('')}</ul>` : '<p>Nothing yet. Ask, and the answers land here.</p>'}</div>
-      <div><p class="sh">You told the interviewer</p>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : `<p>${live ? 'Your own assumptions come in stage 2.' : 'Nothing yet. You are choosing your assumptions now.'}</p>`}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
+      <div><p class="sh">You told the interviewer</p>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : `<p>${live ? 'Your own assumptions come in stage 2.' : 'Nothing yet. Each one appears here after you lock in the calculation that needs it.'}</p>`}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
   }
   const drawFacts = () => { $('facts').innerHTML = `<div class="pop-h"><span>Shared assumptions</span><button class="x" type="button" aria-label="Close assumptions">×</button></div>${sheet()}`; $('facts').querySelector('.x').onclick = () => pop('facts', false); };
   function pop(id, on) {
@@ -678,33 +667,15 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const SI = (n) => n >= 1e12 ? +(n / 1e12).toPrecision(2) + ' trillion' : n >= 1e9 ? +(n / 1e9).toPrecision(2) + ' billion' : n >= 1e6 ? +(n / 1e6).toPrecision(2) + ' million' : nf(+n.toPrecision(2));
   const TB = (n) => n >= 1000 ? +(n / 1000).toPrecision(2) + ' PB' : n >= 1 ? +n.toPrecision(2) + ' TB' : +(n * 1000).toPrecision(2) + ' GB';
   const SUMS = [
-    { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second' },
-    { q: 'How many redirects per second?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second' },
+    { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second', as: 0 },
+    { q: 'How many redirects per second?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second', as: 1 },
     { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e5, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
-    { q: 'How much storage is that?', unit: 1e12, given: 'about 500 bytes per link', lo: 0.01, hi: 1e5, ans: 6, f: TB, why: '12 billion × 500 bytes is 6 TB. One large machine can hold that.', s: 'Storage' },
-    { q: 'How long must the short code be?', given: 'letters and digits, so 62 choices per character', lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: '62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
+    { q: 'How much storage is that?', unit: 1e12, given: '12 billion links. You decide how much space one link needs', loose: 1.3, as: 2, lo: 0.01, hi: 1e5, ans: 6, f: TB, why: 'A long URL, a short code, an owner and two dates fit in about 500 bytes. 12 billion × 500 bytes is 6 TB. One large machine can hold that.', s: 'Storage' },
+    { q: 'How long must the short code be?', given: '12 billion links. You decide which characters a code may use', as: 3, lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: 'With 62 choices per character, 62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
   ];
   function estimate(view, done) {
     let i = 0, score = 0, perfect = true; const lines = [];
-    agreed = false; const picks = [];
-    view.innerHTML = `<h3>First, say what you assume</h3><p class="rule">The interviewer gave you some numbers. The rest you have to assume yourself. Pick one answer in each row, then share them. Each good one is worth 5 points.</p>
-      ${GUESS.map((g, n) => `<fieldset class="guess" data-n="${n}"><legend>${g.q}</legend><div class="opts"></div></fieldset>`).join('')}<div id="fb"></div><div class="row"><button class="go" type="button" id="agree" disabled>Share my assumptions</button></div>`;
-    view.querySelectorAll('.guess').forEach((f, n) => shuffle(GUESS[n].o.map((t, k) => [t, k])).forEach(([t, k]) => {
-      const b = el(`<button class="card" type="button" aria-pressed="false" data-k="${k}">${t}</button>`);
-      b.onclick = () => { picks[n] = k; f.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); tone('tap'); $('agree').disabled = GUESS.some((g, m) => picks[m] === undefined); };
-      f.lastElementChild.append(b);
-    }));
-    $('agree').onclick = () => {
-      const right = GUESS.filter((g, n) => picks[n] === g.a).length, all = right === GUESS.length; score += right * 5; if (!all) perfect = false; agreed = true; tone(all ? 'good' : 'bad');
-      view.querySelectorAll('.guess').forEach((f, n) => {
-        f.querySelectorAll('.card').forEach((c) => { const k = +c.dataset.k; c.disabled = true; c.classList.add(k === GUESS[n].a ? 'good' : k === picks[n] ? 'bad' : 'dim'); });
-        f.append(el(`<p class="guess-why">${GUESS[n].w}</p>`));
-      });
-      const msg = `${right} of ${GUESS.length} are fine, +${right * 5}.`, more = all ? 'I would assume the same. Go on.' : 'I corrected the others. Use the green ones from here.';
-      $('fb').innerHTML = `<p class="note"><b class="${all ? 't-good' : 't-bad'}">${msg}</b> ${more}</p>`; react($('fb').firstElementChild, all); say(`${msg} ${more}`);
-      lines.push({ ok: all, t: `Assumptions: ${right} of ${GUESS.length} right` });
-      const b = $('agree'); b.textContent = 'Start the math'; b.onclick = ask; $('fb').append(b.parentElement); show($('fb'));
-    };
+    told2 = [];
     function ask() {
       const k = SUMS[i]; rest();
       view.innerHTML = `<div class="row"><b>Number ${i + 1} of ${SUMS.length}</b></div>
@@ -719,17 +690,19 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       $('use').hidden = false; $('use').textContent = k.unit ? 'Put these bytes on the slider' : 'Put it on the slider';
       $('lock').onclick = () => {
         const v = val(), off = Math.max(v / k.ans, k.ans / v);
-        const p = k.lin ? (v === 7 ? 16 : v === 6 || v === 8 ? 13 : v === 9 ? 6 : 0) : off <= 1.6 ? 16 : off <= 3.2 ? 11 : off <= 10.5 ? 5 : 0;
-        score += p; if (p < 16) perfect = false; tone(p >= 11 ? 'good' : 'bad');
-        lines.push({ ok: p >= 11, t: `${k.s}: you said ${k.f(v)}, the answer is about ${k.f(k.ans)}` });
-        const word = p === 16 ? 'Spot on' : p >= 11 ? 'Close enough' : p >= 5 ? 'Within ten times' : 'Too far off';
-        const msg = `${word}, +${p}. ${k.why}`;
-        $('fb').innerHTML = `<p class="note"><b class="${p >= 11 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}</p>`; react($('fb').firstElementChild, p >= 11); say(msg);
+        const p = k.lin ? (v === 7 ? 20 : v === 6 || v === 8 ? 16 : v === 9 ? 8 : 0) : off <= 1.6 * (k.loose || 1) ? 20 : off <= 3.2 * (k.loose || 1) ? 14 : off <= 10.5 * (k.loose || 1) ? 6 : 0;
+        score += p; if (p < 20) perfect = false; tone(p >= 14 ? 'good' : 'bad');
+        lines.push({ ok: p >= 14, t: `${k.s}: you said ${k.f(v)}, the answer is about ${k.f(k.ans)}` });
+        const word = p === 20 ? 'Spot on' : p >= 14 ? 'Close enough' : p >= 6 ? 'Within ten times' : 'Too far off';
+        const as = k.as === undefined ? '' : MINE[k.as]; if (as) { told2.push(as); if (!$('facts').hidden) drawFacts(); }
+        const msg = `${word}, +${p}. ${k.why}${as ? ' Assumption: ' + as + '.' : ''}`;
+        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}${as ? `<br><b>Assumption:</b> ${as}.` : ''}</p>`; react($('fb').firstElementChild, p >= 14); say(msg);
         sl.disabled = true; useAnswer = null; $('use').hidden = true; if (i === SUMS.length - 1) freeze();
-        const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade';
+        const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade'; $('fb').append(b.parentElement); show0($('fb'));
         b.onclick = () => { if (++i < SUMS.length) ask(); else done(score, lines, perfect); };
       };
     }
+    ask();
   }
 
   /* ================= stage 3: sketch ================= */
@@ -1081,7 +1054,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   /* ================= the seven stages ================= */
   const STAGES = [
     { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design. A question that does not help costs 10 points.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
-    { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Choose your assumptions, then do the math with them. Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
+    { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Some numbers you have from the interviewer, the rest you have to assume. Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
     { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the whole design, then send one click through it.' },
     { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
     { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each alert. Fast fixes earn up to 6 extra points, or 4 with the timer off.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
