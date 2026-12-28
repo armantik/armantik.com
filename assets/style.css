@@ -125,6 +125,14 @@ b, strong { font-weight: 600; }
   .page-head.has-me { padding-bottom: 48px; }
   .has-me .me { position: absolute; right: 0; bottom: 0; width: 400px; margin: 0; }
 }
+/* in a section (About on the home page): smaller, and he stands on the rule of the next section */
+.sec.has-me { padding-bottom: 0; }
+.sec.has-me .me { grid-column: -2 / -1; }
+@media (min-width: 960px) {
+  .sec.has-me { position: relative; padding-bottom: 56px; }
+  .sec.has-me .sec-body { padding-right: 330px; }
+  .sec.has-me .me { width: 300px; }
+}
 
 /* ---------- sections with the label rail ---------- */
 .sec {
