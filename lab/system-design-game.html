@@ -128,6 +128,7 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 #cr { display: block; min-height: 34px; margin: 6px 0; text-align: right; font: 700 22px/34px var(--mono); }
 .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .keys button { min-height: 44px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 17px var(--body); cursor: pointer; }
+.keys sup { font-size: 12px; line-height: 0; }
 .keys .op { background: var(--c5); color: var(--on-c); border-color: var(--c5); }
 .keys .un { background: var(--c3); color: var(--on-c); border-color: var(--c3); }
 .keys .w2 { grid-column: span 2; } .keys .w3 { grid-column: span 3; }
@@ -220,10 +221,13 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
 /* results */
 .result { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 26px; align-items: start; }
-.stamp { width: 180px; height: 180px; border-radius: 50%; background: var(--c); color: var(--on-c); display: grid; place-content: center; text-align: center; font: 700 96px/1 var(--hand); transform: rotate(-8deg); }
+.stamp { position: relative; width: 180px; height: 180px; border-radius: 50%; background: var(--c); color: var(--on-c); display: grid; place-content: center; text-align: center; font: 700 96px/1 var(--hand); transform: rotate(-8deg); }
 .stamp small { font: 700 17px/1 var(--body); margin-top: -8px; }
 .stamp.in { animation: stamp .35s cubic-bezier(.2, 1.4, .5, 1); }
 @keyframes stamp { from { transform: rotate(14deg) scale(1.9); opacity: 0; } }
+.stamp .fail { position: absolute; top: -8px; right: -10px; font-size: 54px; line-height: 1; transform: rotate(8deg); }
+.oops { font-size: 1.35em; line-height: 1; vertical-align: -.1em; }
+.drop { position: fixed; z-index: 9; top: 0; left: 0; font-size: 32px; line-height: 1; pointer-events: none; }
 .lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .lines li { padding-left: 26px; position: relative; }
 .lines li::before { position: absolute; left: 0; font-weight: 700; content: "✓"; color: var(--good); }
@@ -388,6 +392,19 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       });
     } catch (e) { /* no audio here */ }
   }
+  /* emoji for the moments that go wrong; decoration only, so screen readers skip them */
+  const oops = (list) => ` <span class="oops" aria-hidden="true">${list[Math.floor(Math.random() * list.length)]}</span>`;
+  const WRONG = ['🙈', '😬', '🤔', '😅', '🫠'], LATE = ['⏰', '🐌'], DOWN = ['🔥', '💥', '🧯'];
+  const FAIL = { clarify: '🤐', estimate: '🧮', sketch: '🕸️', scale: '🔥', incident: '🚨', defend: '🥊', hotseat: '🥵' };
+  function rain(e) {
+    if (RM || !document.body.animate) return;
+    const box = $('board').getBoundingClientRect(), y = Math.max(0, box.top);
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement('span'); b.className = 'drop'; b.setAttribute('aria-hidden', 'true'); b.textContent = e; document.body.appendChild(b);
+      const x = Math.min(innerWidth - 44, box.left + box.width * (i + Math.random()) / 14);
+      b.animate([{ transform: `translate(${x}px,${y}px) rotate(-15deg)`, opacity: 1 }, { transform: `translate(${x}px,${y + 420}px) rotate(20deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 900, easing: 'ease-in' }).onfinish = () => b.remove();
+    }
+  }
   function confetti() {
     if (RM || !document.body.animate) return;
     const box = $('board').getBoundingClientRect();
@@ -458,16 +475,17 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   /* ---------- calculator: its own small parser, understands K, M, B and T ---------- */
   const UNIT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
   function calc(text) {
-    const s = text.toUpperCase().replace(/[\s,]/g, '').replace(/[×X]/g, '*').replace(/÷/g, '/').replace(/−/g, '-'), tk = s.match(/(\d+\.?\d*|\.\d+)[KMBT]?|[-+*/()]/g) || [];
+    const s = text.toUpperCase().replace(/[\s,]/g, '').replace(/[×X]/g, '*').replace(/÷/g, '/').replace(/−/g, '-'), tk = s.match(/(\d+\.?\d*|\.\d+)[KMBT]?|[-+*/()^]/g) || [];
     if (!s || tk.join('') !== s) return NaN;
     let i = 0;
     const atom = () => {
       const t = tk[i++]; if (t === undefined) return NaN;
-      if (t === '-') return -atom();
+      if (t === '-') return -pow();
       if (t === '(') { const v = sum(); return tk[i++] === ')' ? v : NaN; }
       return /^[\d.]/.test(t) ? parseFloat(t) * (UNIT[t.slice(-1)] || 1) : NaN;
     };
-    const prod = () => { let v = atom(); while (tk[i] === '*' || tk[i] === '/') v = tk[i++] === '*' ? v * atom() : v / atom(); return v; };
+    const pow = () => { const v = atom(); if (tk[i] !== '^') return v; i++; return Math.pow(v, pow()); }; /* 2^3^2 is 2^9, and -2^2 is -4 */
+    const prod = () => { let v = pow(); while (tk[i] === '*' || tk[i] === '/') v = tk[i++] === '*' ? v * pow() : v / pow(); return v; };
     const sum = () => { let v = prod(); while (tk[i] === '+' || tk[i] === '-') v = tk[i++] === '+' ? v + prod() : v - prod(); return v; };
     const v = sum(); return i === tk.length ? v : NaN;
   }
@@ -477,7 +495,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     const K = ['7', '8', '9', '÷', 'K', '4', '5', '6', '×', 'M', '1', '2', '3', '−', 'B', '0', '.', '⌫', '+', 'T'], names = { K: 'thousand', M: 'million', B: 'billion', T: 'trillion', '⌫': 'Delete', '÷': 'divide', '×': 'times', '−': 'minus', '+': 'plus' };
     $('calc').innerHTML = `<div class="pop-h" id="grip"><span>Calculator</span><button class="x" type="button" aria-label="Close calculator">×</button></div>
       <label class="sr" for="cx">Sum</label><input id="cx" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="100M ÷ 2.6M"><output id="cr" for="cx"></output>
-      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="w3" data-k="=">=</button></div>
+      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="op" data-k="^" aria-label="to the power of">x<sup>y</sup></button><button type="button" class="w2" data-k="=">=</button></div>
       <button class="alt" type="button" id="use" style="width:100%;justify-content:center;margin-top:10px" hidden>Put it on the slider</button>`;
     const x = $('cx'), show = () => { const v = calc(x.value), ok = isFinite(v); $('cr').textContent = ok ? '= ' + short(v) : ''; $('use').disabled = !ok || v <= 0; };
     const key = (k) => {
@@ -528,7 +546,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         if (k.p >= 20) { save.asked.push(ASKS.indexOf(k)); store(); if (!$('facts').hidden) drawFacts(); }
         const ok = k.p >= 20; tone(ok ? 'good' : 'bad');
         b.classList.add(ok ? 'good' : 'bad');
-        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}</span>`));
+        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}${ok ? '' : oops(WRONG)}</span>`));
         say(`${k.a} Plus ${k.p} points.`);
         lines.push({ ok, t: ok ? k.q : `${k.q} ${k.p ? 'You could work this out later.' : 'The answer does not change the design.'}` });
         if (!left) {
@@ -573,7 +591,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         lines.push({ ok: p >= 14, t: `${k.s}: you said ${k.f(v)}, the answer is about ${k.f(k.ans)}` });
         const word = p === 20 ? 'Spot on' : p >= 14 ? 'Close enough' : p >= 6 ? 'Within ten times' : 'Too far off';
         const msg = `${word}, +${p}. ${k.why}`;
-        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}</p>`; say(msg);
+        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b>${p >= 14 ? '' : oops(WRONG)} ${k.why}</p>`; say(msg);
         sl.disabled = true;
         const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade';
         b.onclick = () => { if (++i < SUMS.length) { ask(); $('sl').focus({ preventScroll: true }); } else done(score, lines, perfect); };
@@ -668,12 +686,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       tone(bad.length ? 'bad' : 'good');
       if (tries === 1 && bad.length) {
         good.forEach((s) => { locked[s.id] = true; });
-        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b> The green boxes stay. Read these, fix the red ones and send one more request.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
+        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b>${oops(WRONG)} The green boxes stay. Read these, fix the red ones and send one more request.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
         bad.forEach((s) => delete put[s.id]); say(`${good.length} of 7 are right. Fix the red boxes and send again.`);
         draw(); bad.forEach((s) => nodeOf(s.id).classList.add('bad')); return;
       }
       busy = true; draw();
-      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
+      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b>${bad.length ? oops(['📭', '🕳️']) : ''} ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
       const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
       b.onclick = () => done(score, SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` })), first === 7);
     };
@@ -768,7 +786,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; pts += 16 * r.served; all.push(r.served); tone(ok ? 'good' : 'bad');
         const why = r.appOk < 1 ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
         const txt = `Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
-        $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; say(`${pct}% served. ${txt}`);
+        $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b>${ok ? '' : oops(DOWN)} ${txt}</p>`; say(`${pct}% served. ${txt}`);
         lines.push({ ok, t: `${w.name}: ${pct}% served. ${why}` });
         const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade';
         b.onclick = () => {
@@ -815,7 +833,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         score += p; if (ok) right++; tone(ok ? 'good' : 'bad');
         view.querySelectorAll('.card').forEach((c) => { c.disabled = true; c.classList.add(c.dataset.p === '14' ? 'good' : c === b ? 'bad' : 'dim'); });
         const word = ok ? `Fixed, +${p}.` : o ? `Not the cause, +${p}.` : 'Out of time, +0.';
-        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next page' : 'See my grade'}</button></div></div>`;
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b>${ok ? '' : oops(o ? DOWN : LATE)} ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next page' : 'See my grade'}</button></div></div>`;
         say(`${word} ${k.w}`); lines.push({ ok, t: k.w.split('. ')[0].replace(/\.$/, '') + '.' });
         $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < 5) page(); else done(score, lines, right === 5); };
@@ -865,7 +883,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
               const p = o.p + (ok ? 10 : 0); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
               $('rs').querySelectorAll('.card').forEach((x) => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'good' : x === c ? 'bad' : 'dim'); });
               const word = ok ? (o.p === 10 ? 'Convincing' : 'Honest reason') : 'That reason does not hold';
-              $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
+              $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b>${ok ? '' : oops(WRONG)} ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
               say(`${word}, plus ${p}. ${k.w}`); lines.push({ ok: p >= 18, t: `${k.q} ${p} of 20.` });
               $('nx').focus({ preventScroll: true });
               $('nx').onclick = () => { if (++i < 5) duel(); else done(score, lines, reasons === 5); };
@@ -904,7 +922,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         timer.stop(); const ok = v === truth; if (ok) { right++; streak++; best = Math.max(best, streak); } else { streak = 0; lines.push({ ok: false, t: `${t} ${truth ? 'True' : 'False'}. ${why}` }); }
         tone(ok ? 'good' : 'bad'); $('duo').remove();
         const word = ok ? 'Right.' : v === null ? 'Out of time.' : 'No.';
-        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b>${ok ? '' : oops(v === null ? LATE : WRONG)} It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
         say(`${word} It is ${truth ? 'true' : 'false'}. ${why}`); $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < list.length) claim(); else { lines.unshift({ ok: right >= 9, t: `${right} of 12 right, with a best streak of ${best}.` }); done(Math.round(right / 12 * 100), lines, best >= 8); } };
       };
@@ -966,20 +984,20 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
     scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'waving' : 'confused');
     $('kit').hidden = true;
-    $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
+    $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${ok ? '' : `<span class="fail">${FAIL[s.id]}</span>`}${g}<small>${score} / 100</small></div>
       <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
       ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
       <div class="row">${ok || passed(i) ? `<button class="go" type="button" id="on">${all && last ? 'Get the decision' : last ? 'See the report card' : `Go to stage ${i + 2}: ${STAGES[i + 1].name}`}</button>` : ''}<button class="${ok || passed(i) ? 'alt' : 'go'}" type="button" id="again">Play again</button></div>
       <p class="rule">Study this: <a href="${s.study[0]}" style="color:var(--accent)">${s.study[1]}</a></p></div></div>`;
     $('again').onclick = () => play(i); if ($('on')) $('on').onclick = () => last ? report() : play(i + 1);
-    say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti();
+    say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti(); else rain(FAIL[s.id]);
   }
   function report() {
     cur = -1; hud();
     const avg = Math.round(total() / 7), v = avg >= 90 ? 'Strong hire' : avg >= 78 ? 'Hire' : avg >= 65 ? 'Lean hire' : 'Not yet';
     const weak = STAGES.reduce((a, s) => save.best[s.id] < save.best[a.id] ? s : a), nb = Object.keys(save.badges).length;
     scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'confused');
-    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
+    $('view').innerHTML = `<p class="verdict">${v}${avg >= 65 ? '' : oops(['🌱'])}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
       <div class="row"><button class="go" type="button" id="copy">Copy my result</button><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>`;
     $('weak').onclick = () => play(STAGES.indexOf(weak));
