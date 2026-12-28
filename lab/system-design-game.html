@@ -106,8 +106,35 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 .tog { font: 500 14px var(--body); min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer; }
 .tog[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
+/* the tools above the board: clock, assumptions, calculator */
+.kit { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0 10px; background: var(--bg); }
+.clk { margin-right: auto; display: inline-flex; align-items: center; gap: 10px; }
+.clk b { font-size: 27px; line-height: 1; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 8px 12px; min-width: 96px; text-align: center; }
+.clk.low b { background: var(--bad); }
+.tool { font: 700 15px/1.2 var(--body); min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; }
+.tool[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.pop { position: absolute; top: 62px; right: 0; width: min(480px, 100%); max-height: min(72vh, 620px); overflow: auto; background: var(--board); border: 2px solid var(--ink); border-radius: 14px; padding: 0 16px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }
+.pop.calc { width: 316px; }
+.pop-h { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; background: var(--board); padding: 10px 0; font-weight: 700; touch-action: none; }
+.calc .pop-h { cursor: grab; }
+.x { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font: 400 24px/1 var(--body); cursor: pointer; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sheet h3, .board .sheet h3 { font: 700 16px/1.3 var(--body); margin: 0 0 8px; }
+.sheet ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
+.sheet .new { color: var(--muted); }
+.view .sheet > div { background: var(--tint); border-radius: 12px; padding: 14px 16px; }
+.view .sheet ul { font-size: 16px; }
+#cx { width: 100%; font: 500 18px var(--mono); padding: 10px; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); }
+#cr { display: block; min-height: 34px; margin: 6px 0; text-align: right; font: 700 22px/34px var(--mono); }
+.keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.keys button { min-height: 44px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 17px var(--body); cursor: pointer; }
+.keys .op { background: var(--c5); color: var(--on-c); border-color: var(--c5); }
+.keys .un { background: var(--c3); color: var(--on-c); border-color: var(--c3); }
+.keys .w2 { grid-column: span 2; } .keys .w3 { grid-column: span 3; }
+.kit button:focus-visible, .kit input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 /* the board */
-.board { background: var(--board); border: 2px solid var(--line-strong); border-top: 10px solid var(--c); border-radius: 14px; padding: clamp(16px, 3vw, 30px); display: grid; gap: 20px; min-width: 0; --tint: color-mix(in srgb, var(--c) var(--tint-a), var(--board)); }
+.board { scroll-margin-top: 74px; background: var(--board); border: 2px solid var(--line-strong); border-top: 10px solid var(--c); border-radius: 14px; padding: clamp(16px, 3vw, 30px); display: grid; gap: 20px; min-width: 0; --tint: color-mix(in srgb, var(--c) var(--tint-a), var(--board)); }
 .board h2 { margin: 0; font: 700 clamp(25px, 4vw, 34px)/1.2 var(--hand); outline: none; }
 .board h3 { margin: 0; font: 700 18px/1.3 var(--body); }
 .board p { margin: 0; }
@@ -217,6 +244,14 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 700px) {
+  .clk-t { display: none; }
+  .clk b { font-size: 21px; min-width: 76px; padding: 10px 8px; }
+  .kit { gap: 8px; }
+  .tool { padding: 8px 11px; font-size: 14.5px; }
+  .pop { max-height: 62vh; }
+  .pop.calc { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: none; border-radius: 14px 14px 0 0; padding-bottom: 12px; }
+  .calc .pop-h { padding: 2px 0; }
+  .view .sheet { grid-template-columns: minmax(0, 1fr); }
   body { padding: 20px 14px 40px; }
   .stop { width: 40px; height: 40px; font-size: 17px; border-width: 3px; }
   .route li::before { top: 17px; height: 6px; }
@@ -247,6 +282,14 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     <button class="tog" type="button" id="t-timer" aria-pressed="true">Timer on</button>
     <button class="tog" type="button" id="t-sound" aria-pressed="false">Sound off</button>
   </div>
+  <div class="play">
+  <div class="kit" id="kit" hidden>
+    <span class="clk" id="clk"><span class="clk-t" id="clk-l">Time left</span> <b class="num" id="clk-n" role="timer" aria-labelledby="clk-l"></b></span>
+    <button class="tool" type="button" id="b-facts" aria-expanded="false" aria-controls="facts">Assumptions</button>
+    <button class="tool" type="button" id="b-calc" aria-expanded="false" aria-controls="calc">Calculator</button>
+    <div class="pop" id="facts" role="dialog" aria-label="Shared assumptions" hidden></div>
+    <div class="pop calc" id="calc" role="dialog" aria-label="Calculator" hidden></div>
+  </div>
   <section class="board" id="board" aria-label="Game" style="--c:var(--c3)">
     <div class="talk">
       <div class="say">
@@ -261,12 +304,13 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     </div>
     <p class="sr" id="live" aria-live="polite"></p>
   </section>
+  </div>
 
   <section class="about">
     <h2>What each stage tests</h2>
     <ol>
       <li><b>Clarify.</b> You get five questions. Spend them on what changes the design.</li>
-      <li><b>Estimate.</b> Turn monthly numbers into requests per second and terabytes.</li>
+      <li><b>Estimate.</b> Agree on the assumptions, then turn monthly numbers into requests per second and terabytes.</li>
       <li><b>Sketch.</b> Put each component where it belongs, then send a request through your drawing.</li>
       <li><b>Scale.</b> Five waves of traffic and a small budget. Buy only what the next wave needs.</li>
       <li><b>Incident.</b> Read the graphs, find the cause and pick the fix before the clock runs out.</li>
@@ -274,7 +318,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       <li><b>Hot seat.</b> Twelve claims, true or false, ten seconds each.</li>
     </ol>
     <h2>How the grades work</h2>
-    <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
+    <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Every stage has a clock: going over it costs 10 points, and you can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
     <p>To study first, read the <a href="system-design/url-shortener/index.html">URL shortener case study</a> or the <a href="system-design-casebook.html">System Design Casebook</a>.</p>
   </section>
 </div>
@@ -312,10 +356,10 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const CASE = 'system-design/url-shortener/index.html';
 
   /* ---------- saved progress: best score per stage, badges, the two switches ---------- */
-  let save = { best: {}, badges: {}, timer: true, sound: false };
+  let save = { best: {}, badges: {}, asked: [], timer: true, sound: false };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    save = { best: s.best || {}, badges: s.badges || {}, timer: s.timer !== false, sound: s.sound === true };
+    save = { best: s.best || {}, badges: s.badges || {}, asked: Array.isArray(s.asked) ? s.asked : [], timer: s.timer !== false, sound: s.sound === true };
   } catch (e) { /* no storage: play without saving */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* same */ } };
 
@@ -356,18 +400,106 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   }
 
   /* ---------- countdown shared by stages 5 and 7; stops when its board is gone ---------- */
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function face(text, low, label) {
+    $('clk').hidden = text === null; if (text === null) return;
+    if ($('clk-n').textContent !== text) $('clk-n').textContent = text;
+    $('clk-l').textContent = label || 'Time left'; $('clk').classList.toggle('low', !!low);
+  }
+  /* the soft clock of stages 1 to 4 and 6: going over costs points, nothing is cut off */
+  let soft = null;
+  function stageClock(seconds) {
+    clearInterval(soft && soft.id); soft = null;
+    if (!save.timer) { face(null); return; }
+    const t0 = performance.now(), me = { over: false };
+    const step = () => {
+      const left = Math.ceil(seconds - (performance.now() - t0) / 1000);
+      if (left < 0 && !me.over) { me.over = true; tone('bad'); say('Time is up. You can finish, but it costs 10 points.'); }
+      face(left < 0 ? '+' + mmss(-left) : mmss(left), left <= 20, left < 0 ? 'Over time' : 'Time left');
+    };
+    me.id = setInterval(step, 250); soft = me; step();
+  }
   let ticking = 0;
   function countdown(bar, seconds, onEnd) {
     const mine = ++ticking, t0 = performance.now();
-    if (!save.timer) { bar.hidden = true; return { left: () => null, stop: () => { ticking++; } }; }
+    if (!save.timer) { bar.hidden = true; face(null); return { left: () => null, stop: () => { ticking++; } }; }
     const left = () => Math.max(0, 1 - (performance.now() - t0) / (seconds * 1000));
     (function step() {
       if (mine !== ticking || !bar.isConnected) return;
+      if (!save.timer) { ticking++; bar.hidden = true; face(null); return; }
+      const sec = Math.ceil(left() * seconds); face(mmss(sec), sec <= 5);
       bar.firstElementChild.style.width = left() * 100 + '%';
       if (left() <= 0) { ticking++; onEnd(); return; }
       requestAnimationFrame(step);
     })();
-    return { left, stop: () => { if (mine === ticking) ticking++; } };
+    return { left: () => save.timer ? left() : null, stop: () => { if (mine === ticking) ticking++; } };
+  }
+
+  /* ---------- shared assumptions: what the interviewer told you, and what you told the interviewer ---------- */
+  const FACTS = [
+    [0, '100 million new links a month'], [0, 'About 100 clicks for each new link'], [1, 'Links are kept for 10 years'], [2, 'Choosing your own short name is optional'],
+    [3, 'A redirect takes under 100 ms, and staying up comes first'], [4, 'Every click is counted, and a minute late is fine'], [5, 'Not today: accounts, billing, link previews']
+  ];
+  const MINE = ['A month is 30 days, about 2.6 million seconds', 'One link takes about 500 bytes', 'Peak traffic is about twice the average', 'Codes use letters and digits: 62 characters', '1 TB is 1,000 billion bytes'];
+  const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters'];
+  function sheet() {
+    const live = cur === 0, has = (k) => save.asked.includes(k), told = FACTS.filter(([k]) => !live || has(k));
+    const missed = !live && FACTS.some(([k]) => !has(k)), mine = live ? [] : MINE.concat(cur > 1 ? SUMSUP : []);
+    return `<div class="sheet"><div><h3>The interviewer told you</h3>${told.length ? `<ul>${told.map(([k, t]) => `<li>${t}${live || has(k) ? '' : ' <span class="new">(you did not ask)</span>'}</li>`).join('')}</ul>` : '<p>Nothing yet. Ask, and the answers land here.</p>'}</div>
+      <div><h3>You told the interviewer</h3>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : '<p>Your own assumptions come in stage 2.</p>'}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
+  }
+  const drawFacts = () => { $('facts').innerHTML = `<div class="pop-h"><span>Shared assumptions</span><button class="x" type="button" aria-label="Close assumptions">×</button></div>${sheet()}`; $('facts').querySelector('.x').onclick = () => pop('facts', false); };
+  function pop(id, on) {
+    const b = $('b-' + id); $(id).hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (on) { if (id === 'facts') { drawFacts(); pop('calc', false); $('facts').querySelector('.x').focus({ preventScroll: true }); } else { pop('facts', false); $('cx').focus({ preventScroll: true }); } }
+    else if ($(id).contains(document.activeElement)) b.focus({ preventScroll: true });
+  }
+
+  /* ---------- calculator: its own small parser, understands K, M, B and T ---------- */
+  const UNIT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+  function calc(text) {
+    const s = text.toUpperCase().replace(/[\s,]/g, '').replace(/[×X]/g, '*').replace(/÷/g, '/').replace(/−/g, '-'), tk = s.match(/(\d+\.?\d*|\.\d+)[KMBT]?|[-+*/()]/g) || [];
+    if (!s || tk.join('') !== s) return NaN;
+    let i = 0;
+    const atom = () => {
+      const t = tk[i++]; if (t === undefined) return NaN;
+      if (t === '-') return -atom();
+      if (t === '(') { const v = sum(); return tk[i++] === ')' ? v : NaN; }
+      return /^[\d.]/.test(t) ? parseFloat(t) * (UNIT[t.slice(-1)] || 1) : NaN;
+    };
+    const prod = () => { let v = atom(); while (tk[i] === '*' || tk[i] === '/') v = tk[i++] === '*' ? v * atom() : v / atom(); return v; };
+    const sum = () => { let v = prod(); while (tk[i] === '+' || tk[i] === '-') v = tk[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const v = sum(); return i === tk.length ? v : NaN;
+  }
+  const short = (n) => { const a = Math.abs(n), u = a >= 1e12 ? 'T' : a >= 1e9 ? 'B' : a >= 1e6 ? 'M' : ''; return u ? +(n / UNIT[u]).toPrecision(4) + u : (+n.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 }); };
+  let useAnswer = null; /* stage 2 sets this: puts a result on the slider */
+  function buildCalc() {
+    const K = ['7', '8', '9', '÷', 'K', '4', '5', '6', '×', 'M', '1', '2', '3', '−', 'B', '0', '.', '⌫', '+', 'T'], names = { K: 'thousand', M: 'million', B: 'billion', T: 'trillion', '⌫': 'Delete', '÷': 'divide', '×': 'times', '−': 'minus', '+': 'plus' };
+    $('calc').innerHTML = `<div class="pop-h" id="grip"><span>Calculator</span><button class="x" type="button" aria-label="Close calculator">×</button></div>
+      <label class="sr" for="cx">Sum</label><input id="cx" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="100M ÷ 2.6M"><output id="cr" for="cx"></output>
+      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="w3" data-k="=">=</button></div>
+      <button class="alt" type="button" id="use" style="width:100%;justify-content:center;margin-top:10px" hidden>Put it on the slider</button>`;
+    const x = $('cx'), show = () => { const v = calc(x.value), ok = isFinite(v); $('cr').textContent = ok ? '= ' + short(v) : ''; $('use').disabled = !ok || v <= 0; };
+    const key = (k) => {
+      if (k === 'C') x.value = ''; else if (k === '⌫') x.value = x.value.slice(0, -1);
+      else if (k === '=') { const v = calc(x.value); if (isFinite(v)) x.value = short(v).replace(/,/g, ''); }
+      else x.value += k;
+      show(); x.scrollLeft = x.scrollWidth;
+    };
+    $('calc').querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => key(b.dataset.k); });
+    x.oninput = show; x.onkeydown = (e) => { if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); key('='); } };
+    $('use').onclick = () => { const v = calc(x.value); if (useAnswer && isFinite(v) && v > 0) useAnswer(v); };
+    $('calc').querySelector('.x').onclick = () => pop('calc', false);
+    /* drag it by its title on wide screens */
+    const g = $('grip'), c = $('calc'); let from = null, off = [0, 0];
+    g.onpointerdown = (e) => { if (e.target.closest('button') || innerWidth <= 700) return; from = [e.clientX - off[0], e.clientY - off[1]]; g.setPointerCapture(e.pointerId); };
+    g.onpointermove = (e) => {
+      if (!from) return; const r = c.getBoundingClientRect(), dx = e.clientX - from[0] - off[0], dy = e.clientY - from[1] - off[1];
+      off = [off[0] + Math.max(-r.left, Math.min(innerWidth - r.right, dx)), off[1] + Math.max(-r.top, Math.min(innerHeight - 60 - r.top, dy))];
+      c.style.transform = `translate(${off[0]}px,${off[1]}px)`;
+    };
+    g.onpointerup = g.onpointercancel = () => { from = null; };
+    addEventListener('resize', () => { off = [0, 0]; c.style.transform = ''; });
   }
 
   /* ================= stage 1: clarify ================= */
@@ -384,7 +516,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     { q: 'What should the landing page look like?', p: 0, a: 'Nice, I hope. We are here for the backend.' }
   ];
   function clarify(view, done) {
-    let left = 5, score = 0; const lines = [];
+    let left = 5, score = 0; const lines = []; save.asked = []; store();
     view.innerHTML = '<div class="row"><b>Questions left</b><span class="pips" id="pips"></span><button class="go push" type="button" id="next" disabled>Finish asking</button></div><div class="cards" id="cards"></div>';
     const pips = () => { $('pips').innerHTML = [0, 1, 2, 3, 4].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join(''); };
     pips();
@@ -393,6 +525,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       b.onclick = () => {
         if (!left) return;
         left--; score += k.p; b.disabled = true; pips();
+        if (k.p >= 20) { save.asked.push(ASKS.indexOf(k)); store(); if (!$('facts').hidden) drawFacts(); }
         const ok = k.p >= 20; tone(ok ? 'good' : 'bad');
         b.classList.add(ok ? 'good' : 'bad');
         b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}</span>`));
@@ -415,12 +548,14 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second' },
     { q: 'How many redirects per second?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second' },
     { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e7, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
-    { q: 'How much storage is that?', given: 'about 500 bytes per link', lo: 0.01, hi: 1e5, ans: 6, f: TB, why: '12 billion × 500 bytes is 6 TB. One large machine can hold that, so size alone is no reason to shard.', s: 'Storage' },
+    { q: 'How much storage is that?', unit: 1e12, given: 'about 500 bytes per link', lo: 0.01, hi: 1e5, ans: 6, f: TB, why: '12 billion × 500 bytes is 6 TB. One large machine can hold that, so size alone is no reason to shard.', s: 'Storage' },
     { q: 'How long must the short code be?', given: 'letters and digits, so 62 choices per character', lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: '62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
   ];
   function estimate(view, done) {
     let i = 0, score = 0, perfect = true; const lines = [];
-    (function ask() {
+    view.innerHTML = `<h3>First, agree on the assumptions</h3>${sheet()}<p class="rule">Say these out loud before you do any math. If one is wrong, the interviewer can correct it now. You can open the list again at any time, and there is a calculator next to it.</p><div class="row"><button class="go" type="button" id="agree">Agreed, start the math</button></div>`;
+    $('agree').onclick = () => { stageClock(STAGES[1].secs); ask(); };
+    function ask() {
       const k = SUMS[i];
       view.innerHTML = `<div class="row"><b>Number ${i + 1} of ${SUMS.length}</b></div>
         <div class="est"><h3><label for="sl">${k.q}</label></h3><p class="rule">Given: ${k.given}</p><output for="sl" id="out"></output>
@@ -429,6 +564,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       const sl = $('sl'), val = () => k.lin ? k.lo + +sl.value : k.lo * Math.pow(k.hi / k.lo, sl.value / 600);
       const show = () => { const t = k.f(val()); $('out').textContent = t; sl.setAttribute('aria-valuetext', t); };
       sl.oninput = show; show();
+      useAnswer = (v) => { if (sl.disabled) return; v /= k.unit || 1; v = Math.min(k.hi, Math.max(k.lo, v)); sl.value = k.lin ? Math.ceil(v) - k.lo : 600 * Math.log(v / k.lo) / Math.log(k.hi / k.lo); show(); };
+      $('use').hidden = false; $('use').textContent = k.unit ? 'Put these bytes on the slider' : 'Put it on the slider';
       $('lock').onclick = () => {
         const v = val(), off = Math.max(v / k.ans, k.ans / v);
         const p = k.lin ? (v === 7 ? 20 : v === 6 || v === 8 ? 16 : v === 9 ? 8 : 0) : off <= 1.6 ? 20 : off <= 3.2 ? 14 : off <= 10.5 ? 6 : 0;
@@ -441,7 +578,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade';
         b.onclick = () => { if (++i < SUMS.length) { ask(); $('sl').focus({ preventScroll: true }); } else done(score, lines, perfect); };
       };
-    })();
+    }
   }
 
   /* ================= stage 3: sketch ================= */
@@ -778,20 +915,20 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
   /* ================= the seven stages ================= */
   const STAGES = [
-    { id: 'clarify', name: 'Clarify', run: clarify, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
-    { id: 'estimate', name: 'Estimate', run: estimate, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Do it in your head, I will wait.' },
-    { id: 'sketch', name: 'Sketch', run: sketch, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the path of one click.' },
-    { id: 'scale', name: 'Scale', run: scale, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
-    { id: 'incident', name: 'Incident', run: incident, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each page.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
-    { id: 'defend', name: 'Defend', run: defend, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Half the points are for the choice, and half for the reason behind it.', say: 'I do not agree with your design. Convince me.' },
-    { id: 'hotseat', name: 'Hot seat', run: hotseat, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'True or false, ten seconds for each claim.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
+    { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
+    { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
+    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the path of one click.' },
+    { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
+    { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each page.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
+    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Half the points are for the choice, and half for the reason behind it.', say: 'I do not agree with your design. Convince me.' },
+    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 10, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'True or false, ten seconds for each claim.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
   ];
   let cur = -1;
 
   const POSE = { waving: 1, explaining: 1, confused: 1 };
   Object.keys(POSE).forEach((p) => { POSE[p] = '../assets/character/' + p + '.webp'; });
   function scene(c, title, words, pose) {
-    ticking++;
+    ticking++; clearInterval(soft && soft.id); soft = null; useAnswer = null; $('use').hidden = true; $('kit').hidden = cur < 0; pop('facts', false); pop('calc', false);
     $('board').style.setProperty('--c', c); $('title').textContent = title; $('bubble').textContent = words;
     if (!$('me').src.endsWith(POSE[pose])) $('me').src = POSE[pose];
     $('title').focus({ preventScroll: true });
@@ -812,7 +949,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   function play(i) {
     cur = i; hud(); const s = STAGES[i];
     scene(`var(--c${i + 1})`, `Stage ${i + 1}: ${s.name}`, s.say, 'explaining');
-    const v = $('view'); v.innerHTML = `<p class="rule">${s.rule}</p>`;
+    const v = $('view'); v.innerHTML = `<p class="rule">${s.rule}${s.secs && save.timer ? ` You have ${s.secs / 60} minutes, and going over costs 10 points.` : ''}</p>`;
+    if (s.each) face(save.timer ? mmss(s.each) : null, false, s.run === incident ? 'Each page' : 'Each claim'); else if (s.run === estimate) face(save.timer ? mmss(s.secs) : null); else stageClock(s.secs);
     const area = el('<div class="view"></div>');
     if (s.run === incident || s.run === hotseat) { /* timed stages wait for a press */
       const b = el(`<div class="row"><button class="go" type="button">${s.run === incident ? 'Open the first page' : 'I am ready'}</button></div>`);
@@ -822,10 +960,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   }
   const WORDS = { S: 'I have nothing to add, and that is rare.', A: 'Strong. I would be happy to work with you on this.', B: 'Good. A few gaps, and you can close them.', C: 'You pass, just. Read the notes before you go on.', D: 'Not yet. Read the notes and take another go.' };
   function finish(i, score, lines, badge) {
+    if (soft && soft.over && save.timer) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
     const s = STAGES[i], g = gradeOf(score), ok = score >= PASS, old = save.best[s.id];
     save.best[s.id] = Math.max(score, old || 0); if (badge) save.badges[s.id] = true; store(); hud();
     const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
     scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'waving' : 'confused');
+    $('kit').hidden = true;
     $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
       <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
       ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
@@ -849,12 +989,15 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       catch (e) { const a = el('<textarea readonly rows="3" aria-label="Your result" style="width:100%;font:inherit"></textarea>'); a.value = t; $('view').append(a); a.select(); }
     };
     let sure = false;
-    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades?'; return; } save.best = {}; save.badges = {}; store(); play(0); };
+    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades?'; return; } save.best = {}; save.badges = {}; save.asked = []; store(); play(0); };
     if (avg >= 65) { tone('win'); confetti(); }
   }
 
-  $('t-timer').onclick = () => { save.timer = !save.timer; store(); hud(); };
+  $('t-timer').onclick = () => { save.timer = !save.timer; store(); hud(); if (!save.timer) { clearInterval(soft && soft.id); soft = null; face(null); } else if (cur >= 0 && $('clk').hidden && STAGES[cur].secs && !$('kit').hidden && !$('agree')) stageClock(STAGES[cur].secs); };
   $('t-sound').onclick = () => { save.sound = !save.sound; store(); hud(); tone('good'); };
+  $('b-facts').onclick = () => pop('facts', $('facts').hidden); $('b-calc').onclick = () => pop('calc', $('calc').hidden);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['facts', 'calc'].forEach((p) => { if (!$(p).hidden) pop(p, false); }); });
+  buildCalc();
   const nextUp = STAGES.findIndex((s, i) => !passed(i));
   hud();
   if (total() > 0) $('start').textContent = nextUp < 0 ? 'See my report card' : `Continue with stage ${nextUp + 1}: ${STAGES[nextUp].name}`;
