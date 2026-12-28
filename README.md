@@ -24,3 +24,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - `copy/pr-114/`: the drawn character on the home page, Videos and the 404 page
 * `lab/pr-115/`: the System Design Interview Game
 - `copy/pr-116/`: the drawn character in the About section of the home page
+- `videos/pr-117/`: the Rate Limiter card on the Videos page, old and rebuilt video
