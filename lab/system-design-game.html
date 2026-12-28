@@ -13,12 +13,12 @@
 <link rel="canonical" href="https://armantik.com/lab/system-design-game.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="armantik.com">
-<meta property="og:image" content="https://armantik.com/assets/og-image.png">
+<meta property="og:image" content="https://armantik.com/assets/system-design-game-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Arman Ajabkhani, Senior Backend Engineer: Java and Go, AI engineering">
+<meta property="og:image:alt" content="The system design interview game: seven graded stages, and Arman in a yellow cap thinking">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://armantik.com/assets/og-image.png">
+<meta name="twitter:image" content="https://armantik.com/assets/system-design-game-og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "@id": "https://armantik.com/lab/system-design-game.html#guide", "name": "System Design Interview Game: 7 Graded Stages", "description": "Play a full system design interview in your browser: seven graded stages, from questions and estimates to a live traffic simulator and a 3 am incident.", "url": "https://armantik.com/lab/system-design-game.html", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Game", "about": ["System design interview", "Scalability", "Caching", "Capacity estimation", "Tradeoffs"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "armantik.com", "item": "https://armantik.com/"}, {"@type": "ListItem", "position": 2, "name": "Learning Lab", "item": "https://armantik.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "System Design Interview Game: 7 Graded Stages", "item": "https://armantik.com/lab/system-design-game.html"}]}]}</script>
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -229,7 +229,14 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .duo .go { min-height: 66px; font-size: 20px; }
 
+.claim { gap: 10px; }
+.claim .ctx { font: 400 17px/1.45 var(--body); }
+.card[aria-pressed="true"] { border-color: var(--ink); background: var(--tint); box-shadow: inset 0 0 0 1px var(--ink); }
+
 /* results */
+.share { background: var(--tint); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.share textarea { width: 100%; font: 400 16px/1.5 var(--body); color: var(--ink); background: var(--board); border: 2px solid var(--line-strong); border-radius: 10px; padding: 12px 14px; resize: vertical; field-sizing: content; }
+.share .go { background: #0A66C2; color: #FFFFFF; box-shadow: 0 5px 0 #07468a; text-decoration: none; display: inline-flex; align-items: center; }
 .result { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 26px; align-items: start; }
 .stamp { position: relative; width: 180px; height: 180px; border-radius: 50%; background: var(--c); color: var(--on-c); display: grid; place-content: center; text-align: center; font: 700 96px/1 var(--hand); transform: rotate(-8deg); }
 .stamp small { font: 700 17px/1 var(--body); margin-top: -8px; }
@@ -331,7 +338,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       <li><b>Scale.</b> Five waves of traffic and a small budget. Buy only what the next wave needs.</li>
       <li><b>Incident.</b> Read the graphs, find the cause and pick the fix before the clock runs out.</li>
       <li><b>Defend.</b> Take a position, then give the reason that really supports it.</li>
-      <li><b>Hot seat.</b> Twelve claims, true or false, ten seconds each.</li>
+      <li><b>Hot seat.</b> Twelve short situations, each with a claim. True or false, 25 seconds each.</li>
     </ol>
     <h2>How the grades work</h2>
     <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Every stage has a clock: going over it costs 10 points, and you can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
@@ -862,7 +869,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       };
       shuffle(k.o).forEach((o) => { const b = el(`<button class="card" type="button" data-p="${o[1]}">${o[0]}</button>`); b.onclick = () => pick(o, b); $('cards').append(b); });
       think($('ask'));
-      const timer = countdown($('clock'), 40, () => pick(null, null));
+      const timer = countdown($('clock'), STAGES[4].each, () => pick(null, null));
     })();
   }
 
@@ -897,14 +904,16 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       think($('ask'));
       shuffle(k.o).forEach((o) => {
         const b = el(`<button class="card" type="button">${o.n}</button>`);
+        b.setAttribute('aria-pressed', 'false');
         b.onclick = () => {
-          $('pos').querySelectorAll('.card').forEach((c) => { c.disabled = true; if (c !== b) c.classList.add('dim'); });
-          b.style.borderColor = 'var(--ink)'; b.style.background = 'var(--tint)'; tone('tap');
-          $('why').innerHTML = '<h3 tabindex="-1" id="whyh">Why? Pick the reason that supports it.</h3><div class="cards" id="rs"></div>'; $('whyh').focus({ preventScroll: true });
+          if (b.getAttribute('aria-pressed') === 'true') return;
+          $('pos').querySelectorAll('.card').forEach((c) => { c.setAttribute('aria-pressed', String(c === b)); c.classList.toggle('dim', c !== b); }); tone('tap');
+          $('why').innerHTML = '<h3 tabindex="-1" id="whyh">Why? Pick the reason that supports it.</h3><p class="rule">Do the reasons make you doubt? You can still switch to the other answer above. Your answer counts once you pick a reason.</p><div class="cards" id="rs"></div>'; $('whyh').focus({ preventScroll: true });
           shuffle(o.r).forEach(([t, ok]) => {
             const c = el(`<button class="card" type="button" data-ok="${ok}">${t}</button>`);
             c.onclick = () => {
               const p = o.p + (ok ? 10 : 0); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
+              $('pos').querySelectorAll('.card').forEach((x) => { x.disabled = true; });
               $('rs').querySelectorAll('.card').forEach((x) => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'good' : x === c ? 'bad' : 'dim'); });
               const word = ok ? (o.p === 10 ? 'Convincing' : 'Honest reason') : 'That reason does not hold';
               $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
@@ -921,29 +930,30 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   }
 
   /* ================= stage 7: hot seat ================= */
+  /* claim, is it true, why, and the situation it is about */
   const CLAIMS = [
-    ['Adding a cache makes every single read faster.', false, 'A miss is slower than before: you ask the cache, then the database.'],
-    ['With 3 copies, writing to 2 and reading from 2 always reaches the newest write.', true, '2 + 2 is more than 3, so the two groups share at least one copy.'],
-    ['If sessions live in Redis, any app server can answer any request.', true, 'That is what stateless means, and it lets you add or lose servers freely.'],
-    ['On a normal day, the CAP theorem makes you give up consistency or availability.', false, 'The choice only comes up while the network is split.'],
-    ['With at least once delivery, a consumer must cope with the same message twice.', true, 'Make the work idempotent, so doing it twice changes nothing.'],
-    ['With hash(key) mod N, adding one server moves only a few keys.', false, 'It moves most of them. Consistent hashing moves only a few.'],
-    ['Read replicas fix a database that cannot keep up with writes.', false, 'Every replica has to apply every write as well.'],
-    ['99.9% uptime allows about 43 minutes of downtime a month.', true, '0.1% of 43,200 minutes is 43 minutes.'],
-    ['One more index speeds up everything a table does.', false, 'Reads that use it get faster. Every write has to update it.'],
-    ['A p99 of 200 ms means about 1 request in 100 takes longer than 200 ms.', true, 'It describes the slow end, which an average hides.'],
-    ['An idempotency key makes it safe to retry a payment.', true, 'The server sees the same key and returns the first result.'],
-    ['One load balancer in front of your servers leaves no single point of failure.', false, 'The load balancer is one now. Run at least two.']
+    ['Every single read gets faster.', false, 'A miss is slower than before: you ask the cache, then the database.', 'You put a cache in front of your database.'],
+    ['A read always reaches a copy that has the newest write.', true, '2 + 2 is more than 3, so the two groups share at least one copy.', 'You keep 3 copies of each record. Every write goes to 2 of them, and every read asks 2 of them.'],
+    ['Any app server can answer any request.', true, 'That is what stateless means, and it lets you add or lose servers freely.', 'People log in, and their sessions are kept in Redis, not on the app servers.'],
+    ['The CAP theorem still makes you give up consistency or availability.', false, 'The choice only comes up while the network is split.', 'Your database runs in two regions, and the network between them works fine.'],
+    ['Your consumer must cope with getting the same message twice.', true, 'Make the work idempotent, so doing it twice changes nothing.', 'Your queue promises at least once delivery.'],
+    ['Only a few keys move to another server.', false, 'About 80% of them move. Consistent hashing would move about 20%.', 'You choose a server with hash(key) mod N, and you go from 4 servers to 5.'],
+    ['Adding read replicas fixes it.', false, 'Every replica has to apply every write as well.', 'Your primary database cannot keep up with the writes.'],
+    ['You may be down for about 43 minutes a month.', true, 'A month has 43,200 minutes, and 0.1% of that is 43.', 'You promise your customers 99.9% uptime.'],
+    ['One more index makes everything on this table faster.', false, 'Reads that use it get faster. Every write has to update it.', 'A table gets many reads and many writes.'],
+    ['About 1 request in 100 takes longer than 200 ms.', true, 'It describes the slow end, which an average hides.', 'Your dashboard says the p99 latency is 200 ms.'],
+    ['The customer is charged only once.', true, 'The server sees the same key and returns the first result.', 'A payment request times out. The client sends it again with the same idempotency key.'],
+    ['Now there is no single point of failure.', false, 'The load balancer is one. Run at least two.', 'You put one load balancer in front of ten servers.']
   ];
   function hotseat(view, done) {
     const list = shuffle(CLAIMS); let i = 0, right = 0, streak = 0, best = 0; const lines = [];
     (function claim() {
-      const [t, truth, why] = list[i]; rest();
+      const [t, truth, why, ctx] = list[i]; rest();
       view.innerHTML = `<div class="row"><b>Claim ${i + 1} of ${list.length}</b><span class="push">${streak > 1 ? `${streak} in a row` : ''}</span></div>
-        <div class="claim" id="ask"><span>${t}</span></div><div class="clock" id="clock" aria-hidden="true"><i></i></div>
+        <div class="claim" id="ask"><span class="ctx">${ctx}</span><b>${t}</b></div><div class="clock" id="clock" aria-hidden="true"><i></i></div>
         <div class="duo" id="duo"><button class="go" type="button" data-v="1">True</button><button class="go" type="button" data-v="0">False</button></div><div id="fb"></div>`;
       const pick = (v) => {
-        timer.stop(); const ok = v === truth; if (ok) { right++; streak++; best = Math.max(best, streak); } else { streak = 0; lines.push({ ok: false, t: `${t} ${truth ? 'True' : 'False'}. ${why}` }); }
+        timer.stop(); const ok = v === truth; if (ok) { right++; streak++; best = Math.max(best, streak); } else { streak = 0; lines.push({ ok: false, t: `${ctx} "${t}" ${truth ? 'True' : 'False'}. ${why}` }); }
         tone(ok ? 'good' : 'bad'); $('duo').remove();
         const word = ok ? 'Right.' : v === null ? 'Out of time.' : 'No.';
         $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
@@ -952,7 +962,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       };
       think($('ask'));
       $('duo').querySelectorAll('button').forEach((b) => { b.onclick = () => pick(b.dataset.v === '1'); });
-      const timer = countdown($('clock'), 10, () => pick(null));
+      const timer = countdown($('clock'), STAGES[6].each, () => pick(null));
     })();
   }
 
@@ -963,8 +973,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the path of one click.' },
     { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
     { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each page.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
-    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Half the points are for the choice, and half for the reason behind it.', say: 'I do not agree with your design. Convince me.' },
-    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 10, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'True or false, ten seconds for each claim.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
+    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Pick a side, then the reason behind it. Half the points are for each. You can change your mind until you pick a reason.', say: 'I do not agree with your design. Convince me.' },
+    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 25, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'You see 12 short situations, one at a time. Under each one is a claim about it. Decide if the claim is true or false. You have 25 seconds for each, and running out counts as a wrong answer. Read every word: "every", "only" and "always" can hide a trap.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
   ];
   let cur = -1;
 
@@ -1024,13 +1034,18 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'sad');
     $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
-      <div class="row"><button class="go" type="button" id="copy">Copy my result</button><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>`;
+      <div class="row"><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>
+      <div class="share"><h3><label for="post">Share it</label></h3><p>Change the text if you like. The LinkedIn button copies it and opens LinkedIn with the link to the game, so you only have to paste.</p><textarea id="post" rows="6"></textarea>
+      <div class="row"><a class="go" id="li" target="_blank" rel="noopener">Share on LinkedIn</a><button class="alt" type="button" id="copy">Copy the text</button><span id="done" role="status"></span></div></div>`;
     $('weak').onclick = () => play(STAGES.indexOf(weak));
-    $('copy').onclick = async () => {
-      const t = `${v}! I scored ${avg} of 100 in the system design interview game. Grades: ${STAGES.map((s) => gradeOf(save.best[s.id])).join(' ')}\nhttps://armantik.com/lab/system-design-game.html`;
-      try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; }
-      catch (e) { const a = el('<textarea readonly rows="3" aria-label="Your result" style="width:100%;font:inherit"></textarea>'); a.value = t; $('view').append(a); a.select(); }
+    const top = STAGES.reduce((a, x) => save.best[x.id] > save.best[a.id] ? x : a), link = 'https://armantik.com/lab/system-design-game.html';
+    $('post').value = `I just played a system design interview as a game. The verdict: ${v}, ${avg} of 100.\n\nBest stage: ${top.name} (${gradeOf(save.best[top.id])}).\n${weak === top ? '' : `The one that got me: ${weak.name} (${gradeOf(save.best[weak.id])}).\n`}\nSeven stages, about 15 minutes. Can you beat it?\n${link}`;
+    $('li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link);
+    const copy = async (msg) => {
+      try { await navigator.clipboard.writeText($('post').value); $('done').textContent = msg; }
+      catch (e) { $('post').select(); $('done').textContent = 'Could not copy. The text is selected, so copy it yourself.'; }
     };
+    $('copy').onclick = () => copy('Copied'); $('li').onclick = () => { copy('Copied. Paste it into your LinkedIn post.'); };
     let sure = false;
     $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades?'; return; } save.best = {}; save.badges = {}; save.asked = []; store(); play(0); };
     if (avg >= 65) { tone('win'); confetti(); }
