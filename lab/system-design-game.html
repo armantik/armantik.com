@@ -103,7 +103,7 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 .xp { flex: 1 1 160px; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5), var(--c6), var(--c7)); background-size: var(--full, 100%) 100%; transition: width .6s; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.tog { font: 500 14px var(--body); min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer; }
+.tog { font: 500 14px var(--body); min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer; }
 .tog[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* the tools above the board: clock, assumptions, calculator */
@@ -119,13 +119,15 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 .calc .pop-h { cursor: grab; }
 .x { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font: 400 24px/1 var(--body); cursor: pointer; }
 .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.sheet h3, .board .sheet h3 { font: 700 16px/1.3 var(--body); margin: 0 0 8px; }
+.board .sheet .sh, .sheet .sh { font: 700 16px/1.3 var(--body); margin: 0 0 8px; }
 .sheet ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
 .sheet .new { color: var(--muted); }
 .view .sheet > div { background: var(--tint); border-radius: 12px; padding: 14px 16px; }
 .view .sheet ul { font-size: 16px; }
 #cx { width: 100%; font: 500 18px var(--mono); padding: 10px; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); }
 #cr { display: block; min-height: 34px; margin: 6px 0; text-align: right; font: 700 22px/34px var(--mono); }
+#cr.small { font: 500 15px/34px var(--body); color: var(--muted); }
+.result a, .board p > a { display: inline-block; padding: 9px 0; }
 .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .keys button { min-height: 44px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 17px var(--body); cursor: pointer; }
 .keys sup { font-size: 12px; line-height: 0; }
@@ -147,7 +149,11 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 /* where he goes to think or react: he stands on the bottom edge, at the right */
 .has-me { position: relative; min-height: 134px; padding-right: 196px !important; }
 .has-me #me { position: absolute; right: 4px; bottom: 0; width: 180px; height: 128px; object-fit: contain; object-position: right bottom; }
-.ask, .card, #fb { scroll-margin: 80px 0 16px; }
+.ask, .card, #fb, .claim, .sim, #why, .wide { scroll-margin: 80px 0 16px; }
+.board [tabindex="-1"]:focus { outline: none; }
+#title, #bubble, .ask, .duel-line, .vs { overflow-wrap: anywhere; min-width: 0; }
+.wide { grid-column: 1 / -1; }
+[hidden] { display: none !important; }
 .ask { background: var(--tint); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; align-content: center; font-size: 17px; }
 .ask h3 { font-size: 20px; }
 .note.has-me { background: var(--tint); border-radius: 0 14px 14px 0; padding-top: 14px; padding-bottom: 14px; }
@@ -186,7 +192,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 /* stage 2 */
 .est { display: grid; gap: 14px; }
 .est output { font: 700 clamp(30px, 6vw, 46px)/1.1 var(--hand); }
-.est input { width: 100%; accent-color: var(--c); height: 34px; margin: 0; }
+.est input { width: 100%; accent-color: var(--c); height: 44px; margin: 0; }
 .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
 
 /* stage 3 */
@@ -200,6 +206,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .slot.good { border-color: var(--good); background: var(--good-soft); }
 .slot.bad { border-color: var(--bad); background: var(--bad-soft); }
 .slot.fixed { cursor: default; border: 3px solid var(--ink); }
+.bench { display: block; min-width: 0; }
+.bench .sketch { margin-top: 18px; }
+.slot.want { border-style: solid; border-color: var(--ink); background: var(--tint); box-shadow: 0 0 0 3px var(--c); }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; }
 .part { font: 600 15px/1.2 var(--body); min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; }
 .part[aria-pressed="true"] { background: var(--c); color: var(--on-c); border-color: var(--on-c); }
@@ -287,8 +296,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .calc .pop-h { padding: 2px 0; }
   .view .sheet { grid-template-columns: minmax(0, 1fr); }
   body { padding: 20px 14px 40px; }
-  .stop { width: 40px; height: 40px; font-size: 17px; border-width: 3px; }
-  .route li::before { top: 17px; height: 6px; }
+  .stop { width: 44px; height: 44px; font-size: 17px; border-width: 3px; }
+  .route li::before { top: 19px; height: 6px; }
   .stop-name { display: none; }
   .talk { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
   .bubble { font-size: 17px; padding: 12px 14px; }
@@ -302,6 +311,16 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .view > .row > span.coins.push { flex-basis: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .stamp.in { animation: none; } .xp i { transition: none; } }
+@media (max-width: 700px) {
+  .lede, .hud.zero { display: none; }
+  .tray { position: sticky; top: 62px; z-index: 6; flex-wrap: nowrap; overflow-x: auto; background: var(--board); padding: 10px 0; border-bottom: 2px solid var(--line); }
+  .part { flex: none; }
+}
+@media (max-width: 700px), (max-height: 560px) { .board.running .talk, .board.running .intro { display: none; } }
+@media (max-width: 700px) and (max-height: 560px) {
+  .pop.calc { position: absolute; top: 62px; bottom: auto; left: auto; right: 0; width: 316px; max-height: calc(100vh - 74px); border-radius: 14px; }
+}
+#fb > .row { margin-top: 18px; }
 </style>
 <div class="wrap">
   <header class="top">
@@ -309,7 +328,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     <p class="lede">One question, seven stages, a grade after each one. Score at least a C to open the next stage, and finish with a hiring decision.</p>
   </header>
   <ol class="route" id="route" aria-label="Stages"></ol>
-  <div class="hud">
+  <div class="hud" id="hud">
     <span>Level: <span class="rank" id="rank">Candidate</span></span>
     <span class="xp" aria-hidden="true"><i id="xp"></i></span>
     <span class="num" id="pts">0 / 700</span>
@@ -352,9 +371,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       <li><b>Hot seat.</b> Twelve short situations, each with a claim. True or false, 25 seconds each.</li>
     </ol>
     <h2>How the grades work</h2>
-    <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Every stage has a clock: going over it costs 10 points, and you can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
+    <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Five stages have a clock, and going over it costs 10 points. In Incident and Hot seat each question has its own clock, and running out scores zero. You can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
     <h2>Challenge a friend</h2>
-    <p>When you finish, you get a link with your first try in each stage. Whoever opens it plays against your scores. The scores travel in the link, and nothing is saved on a server.</p>
+    <p>When you finish, you get a link with your first try in each stage. Whoever opens it plays against your scores. The scores travel in the link, and no server keeps them. It runs on trust, so play fair.</p>
     <p>To study first, read the <a href="system-design/url-shortener/index.html">URL shortener case study</a> or the <a href="system-design-casebook.html">System Design Casebook</a>.</p>
   </section>
 </div>
@@ -391,10 +410,11 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const BOOK = 'system-design-casebook.html';
   const CASE = 'system-design/url-shortener/index.html';
 
-  /* ---------- duel: seven first try scores and an optional name, carried by the link itself. Nothing is sent anywhere.
-     On the site: ?vs=88-74-95-90-72-90-83#Arman  (the name stays after #, so it never reaches a server) ---------- */
+  /* ---------- duel: seven first try scores and an optional name, carried by the link itself. No server keeps them.
+     On the site: ?vs=88-74-95-90-72-90-83#Arman  (a browser does not send the part after # to the site; LinkedIn gets the whole link when somebody shares it there) ---------- */
   const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const cleanName = (t) => String(t || '').replace(/[^\p{L}\p{M}\p{N} .']/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
+  const cleanName = (t) => [...String(t || '').split('&')[0].replace(/[^\p{L}\p{M}\p{N} .'\u200c-]/gu, ' ').replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, 24).join('');
+  const who = (n) => `<bdi>${esc(n)}</bdi>`, plain = (n) => `\u2068${n}\u2069`; /* keep a right to left name from moving the numbers next to it */
   function goodDuel(d) {
     if (!d || !Array.isArray(d.s) || d.s.length !== 7 || !d.s.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)) return null;
     return { name: cleanName(d.name) || 'A friend', s: d.s };
@@ -409,11 +429,23 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
   /* ---------- saved progress: best score per stage, badges, the two switches ---------- */
   let save = { best: {}, first: {}, badges: {}, asked: [], duel: null, timer: true, sound: false };
+  const nums = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, n]) => Number.isInteger(n) && n >= 0 && n <= 100));
+  const flags = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v === true));
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    save = { best: s.best || {}, first: s.first || {}, duel: goodDuel(s.duel), badges: s.badges || {}, asked: Array.isArray(s.asked) ? s.asked : [], timer: s.timer !== false, sound: s.sound === true };
+    save = { best: nums(s.best), first: nums(s.first), duel: goodDuel(s.duel), badges: flags(s.badges), asked: Array.isArray(s.asked) ? s.asked.filter(Number.isInteger) : [], timer: s.timer !== false, sound: s.sound === true };
   } catch (e) { /* no storage: play without saving */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* same */ } };
+  /* another tab may have saved since: keep the better grade, the earlier first try and every badge */
+  function store(fresh) {
+    try {
+      if (!fresh) {
+        const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}, best = nums(o.best);
+        for (const k in best) save.best[k] = Math.max(best[k], save.best[k] || 0);
+        Object.assign(save.first, nums(o.first)); Object.assign(save.badges, flags(o.badges));
+      }
+      localStorage.setItem(KEY, JSON.stringify(save));
+    } catch (e) { /* same */ }
+  }
 
   const gradeOf = (n) => n >= 95 ? 'S' : n >= 85 ? 'A' : n >= 70 ? 'B' : n >= 55 ? 'C' : 'D';
   const PASS = 55;
@@ -459,10 +491,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     if (!RM && me.animate) me.animate([{ transform: 'translateY(22%) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.3,.5,1)' });
   }
   /* before a board is redrawn he steps back to his place at the top, so he is never thrown away with it */
-  const rest = () => { $('spot').append(me); };
-  const show = (n) => { const b = n.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 10) n.scrollIntoView({ block: b.top < 70 ? 'start' : 'nearest', behavior: RM ? 'auto' : 'smooth' }); };
-  const think = (host) => { stand(host, 'thinking'); $('talk').classList.add('away'); show(host); };
-  const react = (host, ok, bad) => { stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) show($('fb')); else show(host); };
+  let redrawn = 0;
+  const rest = () => { $('spot').append(me); redrawn = performance.now(); };
+  const show = (n, top) => { const b = n.getBoundingClientRect(); if (top) { n.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); return; } if (b.top < 70 || b.bottom > innerHeight - 10) n.scrollIntoView({ block: b.top < 70 ? 'start' : 'nearest', behavior: RM ? 'auto' : 'smooth' }); };
+  const aim = (n) => { n.tabIndex = -1; n.focus({ preventScroll: true }); };
+  const think = (host, top) => { stand(host, 'thinking'); $('talk').classList.add('away'); aim(host.querySelector('h3') || host); show(host, top); };
+  const react = (host, ok, bad) => { stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) { redrawn = performance.now(); if (document.activeElement === document.body) aim(host); show($('fb')); } else show(host); };
   function confetti() {
     if (RM || !document.body.animate) return;
     const box = $('board').getBoundingClientRect();
@@ -484,30 +518,30 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   /* the soft clock of stages 1 to 4 and 6: going over costs points, nothing is cut off */
   let soft = null;
   function stageClock(seconds) {
-    clearInterval(soft && soft.id); soft = null;
-    if (!save.timer) { face(null); return; }
-    const t0 = performance.now(), me = { over: false };
-    const step = () => {
+    clearInterval(soft && soft.id);
+    const t0 = performance.now(), c = { over: false, frozen: false };
+    c.step = () => {
+      if (c.frozen) return;
+      if (!save.timer) { face(null); return; } /* hidden, but the time still counts if it is switched on again */
       const left = Math.ceil(seconds - (performance.now() - t0) / 1000);
-      if (left < 0 && !me.over) { me.over = true; tone('bad'); say('Time is up. You can finish, but it costs 10 points.'); }
+      if (left < 0 && !c.over) { c.over = true; tone('bad'); say('Time is up. You can finish, but it costs 10 points.'); }
       face(left < 0 ? '+' + mmss(-left) : mmss(left), left <= 20, left < 0 ? 'Over time' : 'Time left');
     };
-    me.id = setInterval(step, 250); soft = me; step();
+    c.id = setInterval(c.step, 250); soft = c; c.step();
   }
+  const freeze = () => { if (soft && !soft.frozen) { soft.step(); soft.frozen = true; clearInterval(soft.id); } }; /* the last answer is in: reading is free */
   let ticking = 0;
   function countdown(bar, seconds, onEnd) {
-    const mine = ++ticking, t0 = performance.now();
-    if (!save.timer) { bar.hidden = true; face(null); return { left: () => null, stop: () => { ticking++; } }; }
-    const left = () => Math.max(0, 1 - (performance.now() - t0) / (seconds * 1000));
+    const mine = ++ticking; let spent = 0, last = performance.now();
+    const left = () => Math.max(0, 1 - spent / (seconds * 1000));
     (function step() {
       if (mine !== ticking || !bar.isConnected) return;
-      if (!save.timer) { ticking++; bar.hidden = true; face(null); return; }
-      const sec = Math.ceil(left() * seconds); face(mmss(sec), sec <= 5);
-      bar.firstElementChild.style.width = left() * 100 + '%';
+      const now = performance.now(); if (save.timer) spent += now - last; last = now; bar.hidden = !save.timer;
+      if (save.timer) { const sec = Math.ceil(left() * seconds); face(mmss(sec), sec <= 5); bar.firstElementChild.style.width = left() * 100 + '%'; } else face(null);
       if (left() <= 0) { ticking++; onEnd(); return; }
       requestAnimationFrame(step);
     })();
-    return { left: () => save.timer ? left() : null, stop: () => { if (mine === ticking) ticking++; } };
+    return { left: () => spent || save.timer ? left() : null, stop: () => { if (mine === ticking) ticking++; } };
   }
 
   /* ---------- shared assumptions: what the interviewer told you, and what you told the interviewer ---------- */
@@ -517,11 +551,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   ];
   const MINE = ['A month is 30 days, about 2.6 million seconds', 'One link takes about 500 bytes', 'Peak traffic is about twice the average', 'Codes use letters and digits: 62 characters', '1 TB is 1,000 billion bytes'];
   const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters'];
+  let asking = []; /* the round of stage 1 that is being played now */
   function sheet() {
-    const live = cur === 0, has = (k) => save.asked.includes(k), told = FACTS.filter(([k]) => !live || has(k));
+    const live = cur === 0, has = (k) => (live ? asking : save.asked).includes(k), told = FACTS.filter(([k]) => !live || has(k));
     const missed = !live && FACTS.some(([k]) => !has(k)), mine = live ? [] : MINE.concat(cur > 1 ? SUMSUP : []);
-    return `<div class="sheet"><div><h3>The interviewer told you</h3>${told.length ? `<ul>${told.map(([k, t]) => `<li>${t}${live || has(k) ? '' : ' <span class="new">(you did not ask)</span>'}</li>`).join('')}</ul>` : '<p>Nothing yet. Ask, and the answers land here.</p>'}</div>
-      <div><h3>You told the interviewer</h3>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : '<p>Your own assumptions come in stage 2.</p>'}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
+    return `<div class="sheet"><div><p class="sh">The interviewer told you</p>${told.length ? `<ul>${told.map(([k, t]) => `<li>${t}${live || has(k) ? '' : ' <span class="new">(you did not ask)</span>'}</li>`).join('')}</ul>` : '<p>Nothing yet. Ask, and the answers land here.</p>'}</div>
+      <div><p class="sh">You told the interviewer</p>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : '<p>Your own assumptions come in stage 2.</p>'}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
   }
   const drawFacts = () => { $('facts').innerHTML = `<div class="pop-h"><span>Shared assumptions</span><button class="x" type="button" aria-label="Close assumptions">×</button></div>${sheet()}`; $('facts').querySelector('.x').onclick = () => pop('facts', false); };
   function pop(id, on) {
@@ -533,6 +568,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   /* ---------- calculator: its own small parser, understands K, M, B and T ---------- */
   const UNIT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
   function calc(text) {
+    if (/,(?!\d{3}(?!\d))/.test(text.replace(/\s/g, ''))) return NaN; /* 1,000 is fine, 1,5 is not */
     const s = text.toUpperCase().replace(/[\s,]/g, '').replace(/[×X]/g, '*').replace(/÷/g, '/').replace(/−/g, '-'), tk = s.match(/(\d+\.?\d*|\.\d+)[KMBT]?|[-+*/()^]/g) || [];
     if (!s || tk.join('') !== s) return NaN;
     let i = 0;
@@ -548,23 +584,28 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     const v = sum(); return i === tk.length ? v : NaN;
   }
   const short = (n) => { const a = Math.abs(n), u = a >= 1e12 ? 'T' : a >= 1e9 ? 'B' : a >= 1e6 ? 'M' : ''; return u ? +(n / UNIT[u]).toPrecision(4) + u : (+n.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 }); };
+  const exact = (n) => { const a = Math.abs(n), u = a >= 1e12 ? 'T' : a >= 1e9 ? 'B' : a >= 1e6 ? 'M' : ''; return a >= 1e21 || (a && a < 1e-9) ? null : (+(n / (UNIT[u] || 1)).toPrecision(12)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 12 }) + u; };
   let useAnswer = null; /* stage 2 sets this: puts a result on the slider */
+  const show0 = show;
   function buildCalc() {
     const K = ['7', '8', '9', '÷', 'K', '4', '5', '6', '×', 'M', '1', '2', '3', '−', 'B', '0', '.', '⌫', '+', 'T'], names = { K: 'thousand', M: 'million', B: 'billion', T: 'trillion', '⌫': 'Delete', '÷': 'divide', '×': 'times', '−': 'minus', '+': 'plus' };
     $('calc').innerHTML = `<div class="pop-h" id="grip"><span>Calculator</span><button class="x" type="button" aria-label="Close calculator">×</button></div>
       <label class="sr" for="cx">Sum</label><input id="cx" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="12K × 30"><output id="cr" for="cx"></output>
-      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="op" data-k="^" aria-label="to the power of">x<sup>y</sup></button><button type="button" class="w2" data-k="=">=</button></div>
+      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="op" data-k="^" aria-label="xy, to the power of">x<sup>y</sup></button><button type="button" class="w2" data-k="=">=</button></div>
       <button class="alt" type="button" id="use" style="width:100%;justify-content:center;margin-top:10px" hidden>Put it on the slider</button>`;
-    const x = $('cx'), show = () => { const v = calc(x.value), ok = isFinite(v); $('cr').textContent = ok ? '= ' + short(v) : ''; $('use').disabled = !ok || v <= 0; };
+    const show2 = show0, x = $('cx'), show = () => { const v = calc(x.value), ok = isFinite(v); $('cr').textContent = ok ? '= ' + (v && Math.abs(v) < 1e-6 ? +v.toPrecision(3) : short(v)) : x.value.trim() ? 'Not a full sum yet' : ''; $('cr').classList.toggle('small', !ok); $('use').disabled = !ok || v <= 0; };
     const key = (k) => {
       if (k === 'C') x.value = ''; else if (k === '⌫') x.value = x.value.slice(0, -1);
-      else if (k === '=') { const v = calc(x.value); if (isFinite(v)) x.value = short(v).replace(/,/g, ''); }
+      else if (k === '=') { const v = calc(x.value); const t = isFinite(v) ? exact(v) : null; if (t) x.value = t; }
       else x.value += k;
       show(); x.scrollLeft = x.scrollWidth;
     };
     $('calc').querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => key(b.dataset.k); });
     x.oninput = show; x.onkeydown = (e) => { if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); key('='); } };
-    $('use').onclick = () => { const v = calc(x.value); if (useAnswer && isFinite(v) && v > 0) useAnswer(v); };
+    $('use').onclick = () => { const v = calc(x.value); if (!useAnswer || !isFinite(v) || v <= 0) return;
+      if (!useAnswer(v)) { $('cr').textContent = $('use').textContent.includes('bytes') ? 'Off the slider. Enter bytes.' : 'Off the slider.'; $('cr').classList.add('small'); return; }
+      if (innerWidth <= 700) { pop('calc', false); $('lock').focus({ preventScroll: true }); show2($('ask')); }
+    };
     $('calc').querySelector('.x').onclick = () => pop('calc', false);
     /* drag it by its title on wide screens */
     const g = $('grip'), c = $('calc'); let from = null, off = [0, 0];
@@ -586,35 +627,36 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     { q: 'How fast must a redirect be, and what if we are down?', p: 20, a: 'Under 100 ms. If redirects stop, every link we ever made is broken, so stay up.' },
     { q: 'Do we count clicks, and how fresh must the count be?', p: 20, a: 'Yes, count every click. A minute late is fine.' },
     { q: 'What can we leave out today?', p: 20, a: 'Good question. No accounts, no billing, no link previews.' },
-    { q: 'How many characters should the short code have?', p: 8, a: 'You can work that out yourself from the number of links.' },
-    { q: 'Should I use Postgres or Cassandra?', p: 0, a: 'You tell me. We do not know what we are storing yet.' },
-    { q: 'Which programming language does the team like?', p: 0, a: 'Any. It does not change the design.' },
-    { q: 'What should the landing page look like?', p: 0, a: 'Nice, I hope. We are here for the backend.' }
+    { q: 'How many characters should the short code have?', p: 0, late: true, a: 'You can work that out yourself from the number of links.' },
+    { q: 'Should I use Postgres or Cassandra?', p: -10, a: 'You tell me. We do not know what we are storing yet.' },
+    { q: 'Which programming language does the team like?', p: -10, a: 'Any. It does not change the design.' },
+    { q: 'What should the landing page look like?', p: -10, a: 'Nice, I hope. We are here for the backend.' }
   ];
   function clarify(view, done) {
-    let left = 5, score = 0; const lines = []; save.asked = []; store();
-    view.innerHTML = '<div class="row"><b>Questions left</b><span class="pips" id="pips"></span><button class="go push" type="button" id="next" disabled>Finish asking</button></div><div class="cards" id="cards"></div>';
+    let left = 5, score = 0; const lines = []; asking = [];
+    view.innerHTML = '<div class="row"><b>Questions left</b><span class="pips" id="pips"></span></div><div class="cards" id="cards"></div>';
     const pips = () => { $('pips').innerHTML = [0, 1, 2, 3, 4].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join(''); };
     pips();
     shuffle(ASKS).forEach((k) => {
       const b = el(`<button class="card" type="button"><span>${k.q}</span></button>`);
       b.onclick = () => {
         if (!left) return;
-        left--; score += k.p; b.disabled = true; pips();
-        if (k.p >= 20) { save.asked.push(ASKS.indexOf(k)); store(); if (!$('facts').hidden) drawFacts(); }
+        left--; score += k.p; const had = document.activeElement === b; b.disabled = true; pips();
+        if (k.p >= 20) { asking.push(ASKS.indexOf(k)); if (!$('facts').hidden) drawFacts(); }
         const ok = k.p >= 20; tone(ok ? 'good' : 'bad');
         b.classList.add(ok ? 'good' : 'bad');
-        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">+${k.p}</span>`));
-        react(b, ok); say(`${k.a} Plus ${k.p} points.`);
-        lines.push({ ok, t: ok ? k.q : `${k.q} ${k.p ? 'You could work this out later.' : 'The answer does not change the design.'}` });
+        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">${k.p < 0 ? '−' + -k.p : '+' + k.p}</span>`));
+        react(b, ok); say(`${k.a} ${k.p < 0 ? 'Minus' : 'Plus'} ${Math.abs(k.p)} points.`);
+        lines.push({ ok, t: ok ? k.q : `${k.q} ${k.late ? 'You could work this out later.' : k.q.includes('Postgres') ? 'Too early. First learn what you store and how it is read.' : 'The answer does not change the design.'}` });
         if (!left) {
-          view.querySelectorAll('.card:not(:disabled)').forEach((c) => { c.disabled = true; c.classList.add('dim'); });
-          $('next').disabled = false; $('next').focus({ preventScroll: true });
-        }
+          freeze(); view.querySelectorAll('.card:not(:disabled)').forEach((c) => { c.disabled = true; c.hidden = true; });
+          const row = el('<div class="row wide"><button class="go" type="button" id="next">Finish asking</button></div>'); b.after(row);
+          $('next').onclick = () => { rest(); save.asked = asking; done(Math.max(0, score), lines, score === 100); };
+          $('next').focus({ preventScroll: true }); show(row);
+        } else if (had) { let n = b; while ((n = n.nextElementSibling) && n.disabled); (n || view.querySelector('.card:not(:disabled)')).focus({ preventScroll: true }); }
       };
       $('cards').append(b);
     });
-    $('next').onclick = () => { rest(); done(score, lines, score === 100); };
   }
 
   /* ================= stage 2: estimate ================= */
@@ -623,7 +665,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const SUMS = [
     { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second' },
     { q: 'How many redirects per second?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second' },
-    { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e7, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
+    { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e5, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
     { q: 'How much storage is that?', unit: 1e12, given: 'about 500 bytes per link', lo: 0.01, hi: 1e5, ans: 6, f: TB, why: '12 billion × 500 bytes is 6 TB. One large machine can hold that.', s: 'Storage' },
     { q: 'How long must the short code be?', given: 'letters and digits, so 62 choices per character', lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: '62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
   ];
@@ -641,7 +683,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       const sl = $('sl'), val = () => k.lin ? k.lo + +sl.value : k.lo * Math.pow(k.hi / k.lo, sl.value / 600);
       const show = () => { const t = k.f(val()); $('out').textContent = t; sl.setAttribute('aria-valuetext', t); };
       sl.oninput = show; show();
-      useAnswer = (v) => { if (sl.disabled) return; v /= k.unit || 1; v = Math.min(k.hi, Math.max(k.lo, v)); sl.value = k.lin ? Math.ceil(v) - k.lo : 600 * Math.log(v / k.lo) / Math.log(k.hi / k.lo); show(); };
+      useAnswer = (v) => { v /= k.unit || 1; if (k.lin) v = Math.ceil(v); if (v < k.lo * 0.999 || v > k.hi * 1.001) return false; sl.value = k.lin ? v - k.lo : 600 * Math.log(v / k.lo) / Math.log(k.hi / k.lo); show(); return true; };
       $('use').hidden = false; $('use').textContent = k.unit ? 'Put these bytes on the slider' : 'Put it on the slider';
       $('lock').onclick = () => {
         const v = val(), off = Math.max(v / k.ans, k.ans / v);
@@ -651,9 +693,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const word = p === 20 ? 'Spot on' : p >= 14 ? 'Close enough' : p >= 6 ? 'Within ten times' : 'Too far off';
         const msg = `${word}, +${p}. ${k.why}`;
         $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}</p>`; react($('fb').firstElementChild, p >= 14); say(msg);
-        sl.disabled = true;
+        sl.disabled = true; useAnswer = null; $('use').hidden = true; if (i === SUMS.length - 1) freeze();
         const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade';
-        b.onclick = () => { if (++i < SUMS.length) { ask(); $('sl').focus({ preventScroll: true }); } else done(score, lines, perfect); };
+        b.onclick = () => { if (++i < SUMS.length) ask(); else done(score, lines, perfect); };
       };
     }
   }
@@ -681,26 +723,28 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const EDGES = [['client', 'lb'], ['lb', 'app'], ['ids', 'app'], ['app', 'cache'], ['app', 'db'], ['app', 'queue'], ['queue', 'stats']];
   const TRIP = ['client', 'lb', 'app', 'cache', 'app', 'db', 'app', 'queue', 'stats'];
   function sketch(view, done) {
-    const put = {}, locked = {}; let held = null, tries = 0, first = 0, busy = false, score = 0;
-    view.innerHTML = `<p class="rule" id="tip">Pick a component, then tap the box where it belongs. You can drag it too. Three of them do not belong in this design.</p>
-      <div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">Browser<small>clicks a short link</small></div></div>
+    const put = {}, locked = {}; let held = null, want = null, tries = 0, first = 0, busy = false, score = 0;
+    view.innerHTML = `<p class="rule" id="tip">Tap a box and then the component that belongs there, or the other way round. You can drag too. Three components do not belong in this design.</p>
+      <div class="bench"><div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">Browser<small>clicks a short link</small></div></div></div>
       <div id="fb"></div><div class="row"><button class="go" type="button" id="send" disabled>Send a request</button></div>`;
     const names = shuffle(SLOTS.map((s) => s.name).concat(EXTRA));
     const nodeOf = (id) => $('sk').querySelector(`[data-s="${id}"]`);
     names.forEach((n) => {
       const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${n}</button>`);
-      b.onclick = () => { held = held === n ? null : n; tone('tap'); draw(); };
-      b.ondragstart = (e) => { held = n; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
+      b.onclick = () => { if (want) { put[want] = n; nodeOf(want).classList.remove('bad'); nodeOf(want).focus({ preventScroll: true }); want = held = null; } else held = held === n ? null : n; tone('tap'); draw(); };
+      b.ondragstart = (e) => { held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
       b.dataset.n = n; $('tray').append(b);
     });
     SLOTS.forEach((s) => {
       const b = el(`<button class="slot" type="button" data-s="${s.id}" style="grid-area:${s.at}"></button>`);
       const place = () => {
         if (busy || locked[s.id]) return;
-        if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = null; tone('tap'); }
-        else if (put[s.id]) { held = put[s.id]; delete put[s.id]; }
+        if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = want = null; tone('tap'); }
+        else if (put[s.id]) { held = put[s.id]; delete put[s.id]; want = null; }
+        else want = want === s.id ? null : s.id;
         b.classList.remove('bad'); draw();
       };
+      b.ondragstart = (e) => { if (busy || locked[s.id] || !put[s.id]) { e.preventDefault(); return; } held = put[s.id]; want = null; e.dataTransfer.setData('text/plain', held); setTimeout(draw, 0); };
       b.onclick = place; b.ondragover = (e) => e.preventDefault(); b.ondrop = (e) => { e.preventDefault(); place(); };
       $('sk').append(b);
     });
@@ -709,9 +753,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       $('tray').querySelectorAll('.part').forEach((b) => { b.disabled = busy || used.includes(b.dataset.n); b.setAttribute('aria-pressed', String(held === b.dataset.n)); });
       SLOTS.forEach((s) => {
         const b = nodeOf(s.id);
-        b.innerHTML = `${put[s.id] || '?'}<small>${s.hint}</small>`;
+        b.innerHTML = `${put[s.id] || '<span aria-hidden="true">?</span><span class="sr">Empty box.</span>'} <small>${s.hint}</small>`; b.draggable = !!put[s.id] && !busy && !locked[s.id];
         b.classList.toggle('full', !!put[s.id]);
-        b.setAttribute('aria-label', `${put[s.id] || 'Empty box'}: ${s.hint}`);
+        b.classList.toggle('want', want === s.id); b.setAttribute('aria-pressed', String(want === s.id));
       });
       $('send').disabled = busy || used.length < SLOTS.length;
       wires();
@@ -737,7 +781,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     const right = (id) => put[id] === SLOTS.find((s) => s.id === id).name;
     function judge(id) { if (id !== 'client') { const ok = right(id); nodeOf(id).classList.toggle('good', ok); nodeOf(id).classList.toggle('bad', !ok); } }
     $('send').onclick = async () => {
-      busy = true; held = null; tries++; draw();
+      busy = true; held = want = null; tries++; draw();
       if (!await trip()) return;
       busy = false;
       const good = SLOTS.filter((s) => right(s.id)), bad = SLOTS.filter((s) => !right(s.id));
@@ -749,7 +793,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         react($('fb').firstElementChild, false); bad.forEach((s) => delete put[s.id]); say(`${good.length} of 7 are right. Fix the red boxes and send again.`);
         draw(); bad.forEach((s) => nodeOf(s.id).classList.add('bad')); return;
       }
-      busy = true; draw();
+      busy = true; freeze(); draw();
+      $('tray').hidden = true; wires();
       $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
       react($('fb').firstElementChild, !bad.length);
       const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
@@ -769,7 +814,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   ];
   const GOODS = [
     { id: 'srv', name: 'App server', cost: 1, max: 20, d: 'Handles 4,000 clicks a second.' },
-    { id: 'lb', name: 'Load balancer', cost: 1, max: 1, d: 'Without it, only one server gets traffic.' },
+    { id: 'lb', name: 'Load balancer', cost: 1, max: 1, d: 'Comes as a pair. Without it, only one server gets traffic.' },
     { id: 'cache', name: 'Cache node', cost: 4, max: 2, d: 'Answers 95% of clicks. A second node keeps a copy.' },
     { id: 'rep', name: 'Read replica', cost: 3, max: 6, d: 'Adds 2,000 database reads a second.' }
   ];
@@ -780,6 +825,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     const lost = Math.max(0, reads - dbCap);
     return { srv, cache, appCap, through, reads, dbCap, served: (through - lost) / w.rps, appOk: through / w.rps, dbOk: reads ? Math.min(1, dbCap / reads) : 1 };
   }
+  let repaint = () => {};
+  new MutationObserver(() => repaint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function scale(view, done) {
     const own = { srv: 1, lb: 0, cache: 0, rep: 0 }; let bought = {}, coins = 0, spent = 0, i = 0, pts = 0, busy = false; const lines = [], all = [];
     function drawSim(r, w, onEnd) {
@@ -819,19 +866,19 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       const w = WAVES[i]; rest();
       view.innerHTML = `<div class="row"><h3>Wave ${i + 1} of 5: ${w.name}</h3><span class="coins push" id="coins"></span></div>
         <p class="ask" id="ask">${w.t}</p><canvas class="sim" id="sim" role="img" aria-label="Clicks flowing through your servers, cache and database"></canvas><div id="fb"></div>
-        <p class="rule">A database reads 2,000 links a second. Coins you do not spend carry over, and spending little raises your grade.</p>
-        <div class="shop" id="shop"></div><div class="row"><button class="go" type="button" id="run">Open the gates</button></div>`;
+        <p class="rule">In this game a database reads 2,000 links a second. A real one can do far more. Coins you do not spend carry over, and spending little raises your grade.</p>
+        <div class="shop" id="shop"></div><div class="row"><button class="go" type="button" id="run">Open the gates</button><span class="coins" id="coins2"></span></div>`;
       $('shop').append(...GOODS.map((gd) => {
         const n = el(`<div class="item" data-g="${gd.id}"><div class="row"><h3>${gd.name}</h3><span class="push">${gd.cost} ${gd.cost > 1 ? 'coins' : 'coin'}</span></div><p>${gd.d}</p>
           <div class="row"><button class="step" type="button" aria-label="Return one ${gd.name}">−</button><b class="num"></b><button class="step" type="button" aria-label="Buy one ${gd.name}">+</button></div></div>`);
         const [minus, plus] = n.querySelectorAll('.step');
-        const move = (d) => { own[gd.id] += d; bought[gd.id] = (bought[gd.id] || 0) + d; coins -= d * gd.cost; spent += d * gd.cost; tone('tap'); draw(); };
+        const move = (d) => { own[gd.id] += d; bought[gd.id] = (bought[gd.id] || 0) + d; coins -= d * gd.cost; spent += d * gd.cost; tone('tap'); draw(); if (plus.disabled && d > 0) minus.focus({ preventScroll: true }); else if (minus.disabled && d < 0) plus.focus({ preventScroll: true }); };
         minus.onclick = () => move(-1); plus.onclick = () => move(1); return n;
       }));
       think($('ask')); $('run').onclick = go; draw();
     }
     function draw() {
-      $('coins').textContent = `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
+      $('coins').textContent = $('coins2').textContent = `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
       GOODS.forEach((gd) => {
         const n = $('shop').querySelector(`[data-g="${gd.id}"]`), [minus, plus] = n.querySelectorAll('.step');
         n.querySelector('.num').textContent = own[gd.id];
@@ -841,23 +888,24 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     }
     function go() {
       const w = WAVES[i], r = runWave(own, w); busy = true; draw(); $('run').disabled = true;
-      $('sim').scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+      if (i === 4) freeze(); $('coins2').hidden = true; show($('sim'));
       drawSim(r, w, () => {
-        const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; pts += 16 * r.served; all.push(r.served); tone(ok ? 'good' : 'bad');
-        const why = r.appOk < 1 ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
-        const ev = w.event ? w.event + ' ' : '', txt = `${ev}Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
+        const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; pts += 16 * r.served ** 3; all.push(r.served); tone(ok ? 'good' : 'bad');
+        const none = w.down === 'cache' && !own.cache, why = none && r.dbOk < 1 ? 'You had no cache, so every click hit the database.' : r.appOk < 1 && r.appOk <= r.dbOk ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
+        const ev = w.event && !none ? w.event + (w.down === 'cache' && own.cache > 1 ? ' The second one took over. ' : ' ') : '', txt = `${ev}Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
         $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; react($('fb').firstElementChild, ok, 'shocked'); say(`${pct}% served. ${txt}`);
         lines.push({ ok, t: `${w.name}: ${pct}% served. ${ev}${why}` });
-        const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade';
+        const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade'; $('shop').hidden = true; $('fb').append(b.parentElement); show($('fb'));
         b.onclick = () => {
           busy = false; bought = {};
-          if (++i < 5) { coins += WAVES[i].coins; shop(); $('title').scrollIntoView({ block: 'nearest' }); return; }
+          if (++i < 5) { coins += WAVES[i].coins; shop(); return; }
           const eff = Math.max(0, 20 - 2 * Math.max(0, spent - 20)) * (pts / 80);
           lines.push({ ok: spent <= 20, t: `You spent ${spent} coins. The leanest design that serves every click costs 19.` });
           done(Math.round(pts + eff), lines, spent <= 19 && all.every((s) => s >= 1));
         };
       });
     }
+    repaint = () => { if ($('sim') && !busy) drawSim(null, WAVES[i]); };
     coins = WAVES[0].coins; shop();
   }
 
@@ -865,26 +913,26 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const CURVES = { flat: [5, 5.4, 4.8, 5.1, 5, 5.3, 4.9, 5.2, 5, 5.1], up: [2, 2.2, 2, 2.3, 2.1, 5, 8, 9, 9.2, 9], down: [9, 9.1, 8.9, 9, 9, 6, 3, 2, 2.1, 1.9], low: [1.5, 1.6, 1.4, 1.5, 1.6, 1.5, 1.4, 1.6, 1.5, 1.5], climb: [1.5, 2, 2.6, 3.5, 4.4, 5.5, 6.6, 7.6, 8.6, 9.4] };
   const PAGES = [
     { h: '03:04 The database is at 99% CPU', t: 'It started the second one very popular link fell out of the cache.', m: [['Clicks', 'flat', '4,100/s'], ['Cache hits', 'down', '61%'], ['Database CPU', 'up', '99%'], ['Slowest 1%', 'up', '2.4 s']],
-      o: [['Let one request reload the link while the others wait for it', 14], ['Add more app servers', 0], ['Shard the database tonight', 0], ['Restart the whole cache cluster', 0]],
+      o: [['Let only one request reload it', 14], ['Add more app servers to share the load', 0], ['Shard the database tonight', 0], ['Restart the whole cache cluster', 0]],
       w: 'A cache stampede: thousands of requests missed the same key at once and all asked the database. One should reload it, and the rest should share the answer.' },
-    { h: '03:31 One cache node is on fire', t: 'A celebrity posted one of our links. The other cache nodes are bored.', m: [['Clicks', 'up', '31,000/s'], ['Hottest node', 'up', '100%'], ['Other nodes', 'low', '12%'], ['Cache hits', 'flat', '95%']],
-      o: [['Keep the hottest links in memory on every app server', 14], ['Add three more cache nodes', 4], ['Lower the time to live of every key', 0], ['Move the links to a bigger database', 0]],
+    { h: '03:31 One cache node is on fire', t: 'A celebrity posted one of our links. The other cache nodes are bored.', m: [['Clicks', 'up', '180,000/s'], ['Hottest node', 'up', '100%'], ['Other nodes', 'low', '12%'], ['Cache hits', 'flat', '95%']],
+      o: [['Copy hot links to every app server', 14], ['Split the keys over three more nodes', 4], ['Lower the time to live of every key', 0], ['Move the links to a bigger database', 0]],
       w: 'A hot key. One key lives on one node, so more nodes do not split it. A small copy in each app server does.' },
     { h: '04:10 Traffic tripled, but users did not', t: 'The database was slow for five seconds. It should be fine by now.', m: [['Real users', 'flat', '4,000/s'], ['Requests in', 'up', '12,000/s'], ['Database CPU', 'up', '98%'], ['Errors', 'up', '64%']],
-      o: [['Make clients wait longer between retries, with random gaps and a limit', 14], ['Raise the number of retries from 3 to 10', 0], ['Double the client timeout', 0], ['Drop all traffic until morning', 4]],
+      o: [['Add random waits and a retry limit', 14], ['Raise the number of retries from 3 to 10', 0], ['Double the client timeout', 0], ['Drop all traffic until morning', 4]],
       w: 'A retry storm. Clients that all retry at once keep a recovering system down. Longer, random waits and a retry limit let it breathe.' },
     { h: '05:02 "I made a link and it says not found"', t: 'It works again after a few seconds. Only brand new links are affected.', m: [['New links', 'flat', '41/s'], ['Replica lag', 'climb', '8 s'], ['404 rate', 'climb', '3%'], ['Primary CPU', 'low', '22%']],
-      o: [['Write new links to the cache too when they are created', 14], ['Tell users to refresh the page', 0], ['Send every single read to the primary', 5], ['Add another read replica', 0]],
+      o: [['Put new links in the cache at once', 14], ['Tell users to refresh the page', 0], ['Send every single read to the primary', 5], ['Add another read replica', 0]],
       w: 'Replica lag. The new link is on the primary, but the read went to a replica that is 8 seconds behind. With the link in the cache, its first clicks never ask the replica. Sending all reads to the primary works too, but gives up your replicas.' },
     { h: '05:47 Somebody is making 4,000 links a second', t: 'All of them come from a single API key, and they all point to the same shop.', m: [['New links', 'up', '4,000/s'], ['From one key', 'up', '99%'], ['Clicks', 'flat', '4,050/s'], ['Database writes', 'up', '100×']],
-      o: [['Rate limit each API key and answer 429 above the limit', 14], ['Scale the database for the new load', 0], ['Turn off link creation for everybody', 4], ['Make the short codes longer', 0]],
+      o: [['Limit each API key and answer 429', 14], ['Scale the database for the new load', 0], ['Turn off link creation for everybody', 4], ['Make the short codes longer', 0]],
       w: 'Abuse, not growth. A token bucket per key stops one caller and leaves everybody else alone.' }
   ];
   function incident(view, done) {
     let i = 0, score = 0, right = 0; const lines = [];
     (function page() {
       const k = PAGES[i]; rest();
-      view.innerHTML = `<div class="ask" id="ask"><p>Page ${i + 1} of 5</p><h3>${k.h}</h3><p>${k.t}</p></div>
+      view.innerHTML = `<div class="ask" id="ask"><p>Alert ${i + 1} of 5</p><h3>${k.h}</h3><p>${k.t}</p></div>
         <div class="dash">${k.m.map(([n, c, v]) => `<div class="metric">${n}<b>${v}</b><svg viewBox="0 0 90 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="${CURVES[c].map((y, x) => `${x * 10},${(42 - y * 4).toFixed(1)}`).join(' ')}"/></svg><span class="sr">${{ flat: 'steady', up: 'jumped', down: 'dropped', low: 'low and steady', climb: 'climbing' }[c]}</span></div>`).join('')}</div>
         <div class="clock" id="clock" aria-hidden="true"><i></i></div><div class="cards" id="cards"></div><div id="fb"></div>`;
       const pick = (o, b) => {
@@ -893,13 +941,13 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         score += p; if (ok) right++; tone(ok ? 'good' : 'bad');
         view.querySelectorAll('.card').forEach((c) => { c.disabled = true; c.classList.add(c.dataset.p === '14' ? 'good' : c === b ? 'bad' : 'dim'); });
         const word = ok ? `Fixed, +${p}.` : o ? `Not the cause, +${p}.` : 'Out of time, +0.';
-        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next page' : 'See my grade'}</button></div></div>`;
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next alert' : 'See my grade'}</button></div></div>`;
         react($('fb').querySelector('.note'), ok, o ? 'facepalm' : 'shocked'); say(`${word} ${k.w}`); lines.push({ ok, t: k.w.split('. ')[0].replace(/\.$/, '') + '.' });
         $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < 5) page(); else done(score, lines, right === 5); };
       };
       shuffle(k.o).forEach((o) => { const b = el(`<button class="card" type="button" data-p="${o[1]}">${o[0]}</button>`); b.onclick = () => pick(o, b); $('cards').append(b); });
-      think($('ask'));
+      think($('ask'), true);
       const timer = countdown($('clock'), STAGES[4].each, () => pick(null, null));
     })();
   }
@@ -907,24 +955,24 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   /* ================= stage 6: defend ================= */
   const DUELS = [
     { q: 'When someone clicks, do you answer 301 or 302?', o: [
-      { n: '302, a temporary redirect', p: 10, r: [['Browsers come back to us every time, so we can count every click', 1], ['A 302 is quicker for the browser to follow', 0], ['Search engines require it', 0]] },
-      { n: '301, a permanent redirect', p: 4, r: [['Browsers remember it, so we get less traffic and lose some click counts', 1], ['It lets us change the long URL later', 0], ['It hides the long URL from the user', 0]] }],
-      w: 'You were asked to count every click, so 302 fits. A 301 is a fair answer only when load matters more than counts.' },
+      { n: '302, a temporary redirect', p: 10, r: [['We see every click, so we can count it', 1], ['A 302 is quicker for the browser to follow', 0], ['Search engines require it', 0]] },
+      { n: '301, a permanent redirect', p: 4, r: [['Less load, but we miss some clicks', 1], ['We can change the long URL later, but not often', 0], ['It hides the long URL from the user', 0]] }],
+      w: 'You were asked to count every click, so 302 is the safe answer. A plain 301 is stored by browsers, so you lose counts.' },
     { q: 'How do you make the short code?', o: [
-      { n: 'Lease blocks of IDs and turn each ID into base62', p: 10, r: [['No two servers share a block, so codes never collide', 1], ['Nobody can guess the next code', 0], ['Every ID fits in one byte', 0]] },
-      { n: 'Hash the long URL and keep 7 characters', p: 8, r: [['No shared counter, but each write must check for a collision', 1], ['A hash never gives the same code twice', 0], ['A shorter hash is safer than a long one', 0]] }],
-      w: 'Both work. Leased IDs need no check on write, but the codes can be guessed unless you shuffle them. Hashes need that check.' },
+      { n: 'Lease blocks of IDs and turn each ID into base62', p: 10, r: [['No two servers share a block', 1], ['Nobody can guess the next code', 0], ['Every ID fits in one byte', 0]] },
+      { n: 'Hash the long URL and keep 7 characters', p: 8, r: [['No counter, but writes need a check', 1], ['Codes never repeat, but they get longer', 0], ['A shorter hash is safer than a long one', 0]] }],
+      w: 'Both work. Leased IDs never clash with each other, but custom names still need a check, and the codes can be guessed unless you shuffle them. Hashes need a check on every write.' },
     { q: 'The regions lose contact with each other. What does a redirect do?', o: [
-      { n: 'Answer with the copy we have', p: 10, r: [['A link almost never changes, so an old answer beats no answer', 1], ['Regions cannot drift apart while they are cut off', 0], ['The network always recovers within a second', 0]] },
-      { n: 'Refuse until the regions agree', p: 2, r: [['A wrong answer is never possible then, but links stop working', 1], ['It keeps the service available', 0], ['It makes redirects faster', 0]] }],
+      { n: 'Answer with the copy we have', p: 10, r: [['An old answer beats no answer here', 1], ['Regions cannot drift apart while they are cut off', 0], ['The network always recovers within a second', 0]] },
+      { n: 'Refuse until the regions agree', p: 2, r: [['Never stale, but links fail', 1], ['It keeps the service available', 0], ['Redirects get faster, but less exact', 0]] }],
       w: 'Redirects should stay available. Refusing makes sense when a wrong answer costs more than no answer, for example when moving money.' },
     { q: 'Where do you count the click?', o: [
-      { n: 'Put an event on a queue and count later', p: 10, r: [['The redirect does not wait, and a count one minute late is fine', 1], ['A queue delivers every event exactly once', 0], ['Queues store data more cheaply than disks', 0]] },
-      { n: 'Add one in the database before the redirect', p: 3, r: [['The count is exact right away, but every click becomes a write', 1], ['Writes are cheaper than reads', 0], ['It keeps the cache warm', 0]] }],
+      { n: 'Put an event on a queue and count later', p: 10, r: [['The click does not wait for the count', 1], ['A queue delivers every event exactly once', 0], ['Queues store data more cheaply than disks', 0]] },
+      { n: 'Add one in the database before the redirect', p: 3, r: [['Exact, but each click writes', 1], ['Writes are cheap, but they need a cache', 0], ['It keeps the cache warm', 0]] }],
       w: 'Reads outnumber writes 100 to 1 here. Counting in the redirect turns each of those reads into a write.' },
     { q: 'You have 6 TB after 10 years. Do you shard on day one?', o: [
-      { n: 'No, one primary with replicas first', p: 10, r: [['Size and load fit on one machine, and replicas cover a failure', 1], ['Sharded databases cannot be backed up', 0], ['Replicas make writes faster', 0]] },
-      { n: 'Yes, shard by short code from the start', p: 5, r: [['The code spreads load evenly, but we run many databases before we need them', 1], ['Six terabytes cannot fit on one machine', 0], ['Sharding removes the need for replicas', 0]] }],
+      { n: 'No, one primary with replicas first', p: 10, r: [['Size and load fit on one machine', 1], ['Sharded databases cannot be backed up', 0], ['Replicas make writes faster', 0]] },
+      { n: 'Yes, shard by short code from the start', p: 5, r: [['Even load, but more to run early', 1], ['Six terabytes cannot fit on one machine', 0], ['We need no replicas, but more machines', 0]] }],
       w: 'Sharding too early is a common mistake. Say what number would make you do it, for example writes one machine cannot keep up with.' }
   ];
   function defend(view, done) {
@@ -943,7 +991,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
           shuffle(o.r).forEach(([t, ok]) => {
             const c = el(`<button class="card" type="button" data-ok="${ok}">${t}</button>`);
             c.onclick = () => {
-              const p = o.p + (ok ? 10 : 0); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
+              const p = ok ? o.p + 10 : Math.round(o.p / 2); if (i === 4) freeze(); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
               $('pos').querySelectorAll('.card').forEach((x) => { x.disabled = true; });
               $('rs').querySelectorAll('.card').forEach((x) => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'good' : x === c ? 'bad' : 'dim'); });
               const word = ok ? (o.p === 10 ? 'Convincing' : 'Honest reason') : 'That reason does not hold';
@@ -954,6 +1002,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
             };
             $('rs').append(c);
           });
+          show($('why'));
         };
         $('pos').append(b);
       });
@@ -971,9 +1020,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     ['Only a few keys move to another server.', false, 'About 80% of them move. Consistent hashing would move about 20%.', 'You choose a server with hash(key) mod N, and you go from 4 servers to 5.'],
     ['Adding read replicas fixes it.', false, 'Every replica has to apply every write as well.', 'Your primary database cannot keep up with the writes.'],
     ['You may be down for about 43 minutes a month.', true, 'A month has 43,200 minutes, and 0.1% of that is 43.', 'You promise your customers 99.9% uptime.'],
-    ['One more index makes everything on this table faster.', false, 'Reads that use it get faster. Every write has to update it.', 'A table gets many reads and many writes.'],
+    ['One more index makes everything on this table faster.', false, 'Reads that use it get faster. Inserts and deletes update it, and so do changes to its columns.', 'A table gets many reads and many writes.'],
     ['About 1 request in 100 takes longer than 200 ms.', true, 'It describes the slow end, which an average hides.', 'Your dashboard says the p99 latency is 200 ms.'],
-    ['The customer is charged only once.', true, 'The server sees the same key and returns the first result.', 'A payment request times out. The client sends it again with the same idempotency key.'],
+    ['The customer is charged only once.', true, 'The server sees the same key and returns the first result.', 'Your payment server stores idempotency keys. A request times out, and the client sends it again with the same key.'],
     ['Now there is no single point of failure.', false, 'The load balancer is one. Run at least two.', 'You put one load balancer in front of ten servers.']
   ];
   function hotseat(view, done) {
@@ -989,9 +1038,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const word = ok ? 'Right.' : v === null ? 'Out of time.' : 'No.';
         $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
         say(`${word} It is ${truth ? 'true' : 'false'}. ${why}`); react($('fb').querySelector('.note'), ok, v === null ? 'shocked' : 'facepalm'); $('nx').focus({ preventScroll: true });
-        $('nx').onclick = () => { if (++i < list.length) claim(); else { lines.unshift({ ok: right >= 9, t: `${right} of 12 right, with a best streak of ${best}.` }); done(Math.round(right / 12 * 100), lines, best >= 8); } };
+        $('nx').onclick = () => { if (++i < list.length) claim(); else { lines.unshift({ ok: right >= 9, t: `${right} of 12 right, with a best streak of ${best}.` }); done(Math.max(0, Math.round((right - 3) / 9 * 100)), lines, best >= 8); } };
       };
-      think($('ask'));
+      think($('ask'), true);
       $('duo').querySelectorAll('button').forEach((b) => { b.onclick = () => pick(b.dataset.v === '1'); });
       const timer = countdown($('clock'), STAGES[6].each, () => pick(null));
     })();
@@ -999,25 +1048,25 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
   /* ================= the seven stages ================= */
   const STAGES = [
-    { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
+    { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design. A question that does not help costs 10 points.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
     { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
-    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the path of one click.' },
+    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the whole design, then send one click through it.' },
     { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
-    { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each page.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
-    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Pick a side, then the reason behind it. Half the points are for each. You can change your mind until you pick a reason.', say: 'I do not agree with your design. Convince me.' },
-    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 25, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'You see 12 short situations, one at a time. Under each one is a claim about it. Decide if the claim is true or false. You have 25 seconds for each, and running out counts as a wrong answer. Read every word: "every", "only" and "always" can hide a trap.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
+    { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each alert. Fast fixes earn up to 6 extra points, or 4 with the timer off.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
+    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Pick a side, then the reason behind it. Half the points are for each, and a wrong reason also halves the points for your side. You can change your mind until you pick a reason.', say: 'I do not agree with your design. Convince me.' },
+    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 25, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'You see 12 short situations, one at a time. Under each one is a claim about it. Decide if the claim is true or false. You have 25 seconds for each, and running out counts as a wrong answer. Guessing does not pay: the first 3 right answers score nothing. Read every word: "every", "only" and "always" can hide a trap.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
   ];
   let cur = -1;
 
   function scene(c, title, words, pose) {
     ticking++; clearInterval(soft && soft.id); soft = null; useAnswer = null; $('use').hidden = true; $('kit').hidden = cur < 0; pop('facts', false); pop('calc', false);
     $('board').style.setProperty('--c', c); $('title').textContent = title; $('bubble').textContent = words;
-    $('talk').classList.remove('away'); stand($('spot'), pose);
+    $('talk').classList.remove('away'); $('board').classList.remove('running'); stand($('spot'), pose);
     $('title').focus({ preventScroll: true });
     const top = $('board').getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.25) $('board').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   }
   function hud() {
-    const t = total(), pct = t / 7;
+    const t = total(), pct = t / 7; $('hud').classList.toggle('zero', !t && cur < 0);
     $('rank').textContent = RANKS.find((r) => t >= r[0])[1]; $('pts').textContent = `${t} / 700`;
     $('xp').style.width = pct + '%'; $('xp').style.setProperty('--full', (pct ? 10000 / pct : 100) + '%');
     $('t-timer').setAttribute('aria-pressed', String(save.timer)); $('t-timer').textContent = save.timer ? 'Timer on' : 'Timer off';
@@ -1032,40 +1081,40 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     rest();
     cur = i; hud(); const s = STAGES[i];
     scene(`var(--c${i + 1})`, `Stage ${i + 1}: ${s.name}`, s.say, i ? 'explaining' : 'thinking');
-    const v = $('view'); v.innerHTML = `<p class="rule">${s.rule}${s.secs && save.timer ? ` You have ${s.secs / 60} minutes, and going over costs 10 points.` : ''}</p>`;
-    if (s.each) face(save.timer ? mmss(s.each) : null, false, s.run === incident ? 'Each page' : 'Each claim'); else if (s.run === estimate) face(save.timer ? mmss(s.secs) : null); else stageClock(s.secs);
+    const v = $('view'); v.innerHTML = `<p class="rule intro">${s.rule}${s.secs && save.timer ? ` You have ${s.secs / 60} minutes, and going over costs 10 points.` : ''}</p>`;
+    if (s.each) face(save.timer ? mmss(s.each) : null, false, s.run === incident ? 'Each alert' : 'Each claim'); else if (s.run === estimate) face(save.timer ? mmss(s.secs) : null); else stageClock(s.secs);
     const area = el('<div class="view"></div>');
     if (s.run === incident || s.run === hotseat) { /* timed stages wait for a press */
-      const b = el(`<div class="row"><button class="go" type="button">${s.run === incident ? 'Open the first page' : 'I am ready'}</button></div>`);
-      b.firstElementChild.onclick = () => { b.remove(); v.append(area); s.run(area, (...a) => finish(i, ...a)); };
+      const b = el(`<div class="row"><button class="go" type="button">${s.run === incident ? 'Open the first alert' : 'I am ready'}</button></div>`);
+      b.firstElementChild.onclick = () => { b.remove(); $('board').classList.add('running'); v.append(area); s.run(area, (...a) => finish(i, ...a)); };
       v.append(b);
     } else { v.append(area); s.run(area, (...a) => finish(i, ...a)); }
   }
   const WORDS = { S: 'I have nothing to add, and that is rare.', A: 'Strong. I would be happy to work with you on this.', B: 'Good. A few gaps, and you can close them.', C: 'You pass, just. Read the notes before you go on.', D: 'Not yet. Read the notes and take another go.' };
   function finish(i, score, lines, badge) {
     rest();
-    if (soft && soft.over && save.timer) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
+    if (soft && soft.over) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
     const s = STAGES[i], g = gradeOf(score), ok = score >= PASS, old = save.best[s.id];
     if (save.first[s.id] === undefined) save.first[s.id] = old ?? score;
-    const mine = save.first[s.id], his = save.duel && save.duel.s[i];
     save.best[s.id] = Math.max(score, old || 0); if (badge) save.badges[s.id] = true; store(); hud();
+    const mine = save.first[s.id], his = save.duel && save.duel.s[i];
     const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
     scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'like' : 'sad');
     $('kit').hidden = true;
     $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
       <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
-      ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${save.duel ? `<p class="duel-line"><b>First try:</b> you ${mine}, ${esc(save.duel.name)} ${his}. ${mine > his ? 'You win this stage.' : mine < his ? `${esc(save.duel.name)} wins this stage.` : 'This stage is a tie.'}</p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
+      ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${save.duel ? `<p class="duel-line"><b>First try:</b> you ${mine}, ${who(save.duel.name)} ${his}. ${mine > his ? 'You win this stage.' : mine < his ? `${who(save.duel.name)} wins this stage.` : 'This stage is a tie.'}</p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
       <div class="row">${ok || passed(i) ? `<button class="go" type="button" id="on">${all && last ? 'Get the decision' : last ? 'See the report card' : `Go to stage ${i + 2}: ${STAGES[i + 1].name}`}</button>` : ''}<button class="${ok || passed(i) ? 'alt' : 'go'}" type="button" id="again">Play again</button></div>
       <p class="rule">Study this: <a href="${s.study[0]}" style="color:var(--accent)">${s.study[1]}</a></p></div></div>`;
     $('again').onclick = () => play(i); if ($('on')) $('on').onclick = () => last ? report() : play(i + 1);
     say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti();
   }
   function versus() {
-    const d = save.duel, me = firsts(), a = mean(me), b = mean(d.s), wins = me.filter((n, i) => n > d.s[i]).length, name = esc(d.name);
-    const n = el(`<div class="vs"><h3>${a > b ? `You beat ${name}, ${a} to ${b}` : a < b ? `${name} beats you, ${b} to ${a}` : `A tie with ${name}, ${a} each`}</h3><p>First tries only. You won ${wins} of 7 stages.</p>
+    const d = save.duel, me = firsts(), a = mean(me), b = mean(d.s), wins = me.filter((n, i) => n > d.s[i]).length, name = who(d.name);
+    const n = el(`<div class="vs"><h3>${a > b ? `You beat ${name}, ${a} to ${b}` : a < b ? `${name} beats you, ${b} to ${a}` : `A tie with ${name}, ${a} each`}</h3><p>First tries only, and the average decides. You won ${wins} of 7 stages.</p>
       ${STAGES.map((s, i) => `<div class="vs-row" style="--c:var(--c${i + 1})"><b>${s.name}</b><span class="vs-bars"><span class="vs-bar"><i style="width:${me[i]}%"></i></span><span class="vs-bar his"><i style="width:${d.s[i]}%"></i></span></span><span class="num">you ${me[i]}<br>${name} ${d.s[i]}</span></div>`).join('')}
       <div class="row"><button class="alt" type="button">End this challenge</button></div></div>`);
-    n.querySelector('button').onclick = () => { save.duel = null; store(); n.remove(); };
+    n.querySelector('button').onclick = () => { save.duel = null; store(); if (cur < 0 && $('start')) location.reload(); else n.remove(); };
     return n;
   }
   function report() {
@@ -1077,7 +1126,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
       <div id="vs"></div>
       <div class="row"><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>
-      <div class="share"><h3>Challenge a friend</h3><p>Your link carries your first try scores: ${mean(firsts())} of 100 on average. Whoever opens it plays against them, stage by stage. Only first tries count, for both of you.</p>
+      <div class="share"><h3>Challenge a friend</h3><p>Your link carries your first try scores: ${mean(firsts())} of 100 on average. Whoever opens it plays against them, stage by stage. Only first tries count, for both of you. This runs on trust: a first try counts when you finish the stage.</p>
       <label for="who">Your name, if you want it on the challenge</label><input id="who" type="text" maxlength="24" autocomplete="nickname">
       <label for="post">Your message</label><textarea id="post" rows="7"></textarea>
       <div class="row"><a class="go" id="li" target="_blank" rel="noopener">Share on LinkedIn</a><button class="alt" type="button" id="copy">Copy the message</button><button class="alt" type="button" id="only">Copy only the link</button><button class="alt" type="button" id="more" hidden>Send with another app</button></div>
@@ -1088,33 +1137,44 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     $('post').value = `I just played a system design interview as a game. The verdict: ${v}, ${avg} of 100.\n\nBest stage: ${top.name} (${gradeOf(save.best[top.id])}).\n${weak === top ? '' : `The one that got me: ${weak.name} (${gradeOf(save.best[weak.id])}).\n`}\nI challenge you to beat my first tries:\n${link}`;
     const aim = () => { $('li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link); }; aim();
     $('who').oninput = () => { const next = duelLink(firsts(), cleanName($('who').value)); $('post').value = $('post').value.replace(link, () => next); link = next; aim(); };
-    const copy = async (text, msg) => {
+    const copy = async (text, msg, url) => {
       try { await navigator.clipboard.writeText(text); $('done').textContent = msg; }
-      catch (e) { $('post').select(); $('done').textContent = 'Could not copy. The message is selected, so copy it yourself.'; }
+      catch (e) { if (url) { $('done').textContent = 'Could not copy. Here is the link: ' + text; return; } $('post').select(); $('done').textContent = 'Could not copy. The message is selected, so copy it yourself.'; }
     };
-    $('copy').onclick = () => copy($('post').value, 'Message copied.'); $('only').onclick = () => copy(link, 'Link copied.'); $('li').onclick = () => { copy($('post').value, 'Message copied. Paste it into your LinkedIn post.'); };
+    $('copy').onclick = () => copy($('post').value, 'Message copied.'); $('only').onclick = () => copy(link, 'Link copied.', true); $('li').onclick = () => { copy($('post').value, 'Message copied. Paste it into your LinkedIn post.'); };
     if (navigator.share) { $('more').hidden = false; $('more').onclick = () => navigator.share({ text: $('post').value }).catch((e) => { if (e.name !== 'AbortError') copy($('post').value, 'Message copied. Paste it where you like.'); }); }
     let sure = false;
-    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades? First tries stay.'; return; } save.best = {}; save.badges = {}; save.asked = []; store(); play(0); };
+    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades? First tries stay.'; return; } save.first = { ...save.best, ...save.first }; save.best = {}; save.badges = {}; save.asked = []; store(true); play(0); };
     if (avg >= 65) { tone('win'); confetti(); }
   }
 
-  $('t-timer').onclick = () => { save.timer = !save.timer; store(); hud(); if (!save.timer) { clearInterval(soft && soft.id); soft = null; face(null); } else if (cur >= 0 && $('clk').hidden && STAGES[cur].secs && !$('kit').hidden && !$('agree')) stageClock(STAGES[cur].secs); };
+  $('t-timer').onclick = () => {
+    save.timer = !save.timer; store(); hud(); if (cur < 0 || $('kit').hidden) return;
+    if (soft) soft.step(); else if (!save.timer) face(null); else if (!$('clock')) face(mmss(STAGES[cur].secs || STAGES[cur].each));
+  };
+  /* a double click or a held Enter must not answer the question that appears next */
+  $('board').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.matches('.step, .part, .slot')) return;
+    if (e.detail > 1 || (e.pointerType === 'touch' && performance.now() - redrawn < 300)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  $('board').addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest('button')) e.preventDefault(); }, true);
   $('t-sound').onclick = () => { save.sound = !save.sound; store(); hud(); tone('good'); };
   $('b-facts').onclick = () => pop('facts', $('facts').hidden); $('b-calc').onclick = () => pop('calc', $('calc').hidden);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['facts', 'calc'].forEach((p) => { if (!$(p).hidden) pop(p, false); }); });
   buildCalc();
   const invite = duelFrom(location.search + location.hash);
-  if (invite) { save.duel = invite; store(); }
+  const own = invite && firsts().join() === invite.s.join();
+  if (invite) { if (!own) save.duel = invite; store(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
   const nextUp = STAGES.findIndex((s, i) => !passed(i));
   hud();
   if (total() > 0) $('start').textContent = nextUp < 0 ? 'See my report card' : `Continue with stage ${nextUp + 1}: ${STAGES[nextUp].name}`;
-  if (save.duel) {
+  if (own) { $('title').textContent = 'This is your own link'; $('bubble').textContent = 'These are your scores. Send the link to a friend and see if they can beat them.'; }
+  else if (save.duel) {
     const d = save.duel, played = STAGES.filter((x) => save.first[x.id] !== undefined || save.best[x.id] !== undefined).length;
-    $('title').textContent = `${d.name} challenges you`;
-    $('bubble').textContent = `${d.name} got ${mean(d.s)} of 100 in this interview. Same questions, same clock. Can you do better?`;
-    const box = el(`<div class="ask"><h3>How the duel works</h3><p>${played === 7 ? 'You have played all seven stages already, so your first tries count.' : `Your first try in each stage counts against ${esc(d.name)}. You can still replay a stage to pass it or to raise your grade.${played ? ` You have played ${played} of 7 stages already, and those first tries count.` : ''}`}</p></div>`);
-    $('view').prepend(box);
+    $('title').textContent = `${plain(d.name)} challenges you`;
+    $('bubble').textContent = `${plain(d.name)} got ${mean(d.s)} of 100 in this interview. Same questions, same clock. Can you do better?`;
+    const box = el(`<div class="ask"><h3>How the duel works</h3><p>${played === 7 ? 'You have played all seven stages already, so your first tries count.' : `Your first try in each stage counts against ${who(d.name)}. You can still replay a stage to pass it or to raise your grade.${played ? ` You have played ${played} of 7 stages already, and those first tries count.` : ''}`}</p></div>`);
+    if (played === 7 && nextUp >= 0) box.append(versus()); $('view').prepend(box);
     $('start').textContent = nextUp < 0 ? 'See who wins' : total() ? $('start').textContent : 'Accept the challenge';
     const no = el('<button class="alt" type="button">Play without it</button>');
     no.onclick = () => { save.duel = null; store(); (nextUp < 0 ? report : () => play(nextUp))(); };
