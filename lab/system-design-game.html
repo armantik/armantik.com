@@ -197,8 +197,21 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 
 /* stage 3 */
 .sketch { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(14px, 6vw, 70px); }
-.sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.sketch line { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 7 6; }
+.sketch > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#wires path { fill: none; stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 7 6; }
+#wires path.on { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: none; }
+#wires path.fresh { stroke-dasharray: 1; animation: draw .55s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+#dots { z-index: 3; }
+#dots circle { stroke: #16211F; stroke-width: 2.5; }
+.bit-mail { fill: #FFFFFF; stroke: #16211F; stroke-width: 2; stroke-linejoin: round; }
+.ico { flex: none; width: 58px; height: 58px; border-radius: 13px 11px 14px 10px; padding: 6px; fill: none; stroke: #16211F; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.part .ico { width: 38px; height: 38px; padding: 4px; border-radius: 9px; }
+.slot .ico { position: static; justify-self: center; height: 58px; }
+.slot b { font-weight: 700; } .what { font: 700 34px/1 var(--hand); }
+.slot.full .ico { animation: land .28s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes land { from { transform: scale(.6) rotate(-8deg); } }
+.peek { position: absolute; z-index: 4; width: 112px; height: 92px; margin-top: -88px; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
 .slot { position: relative; min-height: 86px; border: 3px dashed var(--line-strong); border-radius: 12px; background: var(--board); color: var(--ink); font: 700 16px/1.2 var(--body); padding: 8px 6px; display: grid; gap: 4px; place-content: center; text-align: center; cursor: pointer; min-width: 0; }
 .slot small { font: 400 14px/1.25 var(--body); color: var(--muted); }
 .slot.full { border-style: solid; border-color: var(--ink); background: var(--tint); }
@@ -210,7 +223,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .bench .sketch { margin-top: 18px; }
 .slot.want { border-style: solid; border-color: var(--ink); background: var(--tint); box-shadow: 0 0 0 3px var(--c); }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; }
-.part { font: 600 15px/1.2 var(--body); min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; }
+.part { font: 600 15px/1.2 var(--body); min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
 .part[aria-pressed="true"] { background: var(--c); color: var(--on-c); border-color: var(--on-c); }
 .part:disabled { color: var(--muted); border-color: var(--line); border-style: dashed; cursor: default; }
 
@@ -323,6 +336,14 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 #fb > .row { margin-top: 18px; }
 .card.good[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
 .card.bad[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px var(--bad); }
+@media (max-width: 700px) {
+  .slot .ico { width: 42px; height: 42px; padding: 4px; }
+  .slot.full small { display: none; }
+  .slot.full[data-s="stats"].good small { display: block; }
+  .part { padding: 6px 12px 6px 7px; }
+  .part .ico { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { #wires path.fresh, .slot.full .ico { animation: none; } }
 </style>
 <div class="wrap">
   <header class="top">
@@ -366,7 +387,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     <ol>
       <li><b>Clarify.</b> You get five questions. Spend them on what changes the design.</li>
       <li><b>Estimate.</b> Assume what nobody told you, and turn monthly numbers into requests per second and terabytes.</li>
-      <li><b>Sketch.</b> Put each component where it belongs, then send a request through your drawing.</li>
+      <li><b>Sketch.</b> Put each component where it belongs, then watch the clicks run through your drawing.</li>
       <li><b>Scale.</b> Five waves of traffic and a small budget. Buy what the next wave needs, and think about what can break.</li>
       <li><b>Incident.</b> Read the graphs, find the cause and pick the fix before the clock runs out.</li>
       <li><b>Defend.</b> Take a position, then give the reason that really supports it.</li>
@@ -726,16 +747,32 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     db: 'One key, one value, no joins. A click looks up a code and gets a URL.'
   };
   const EDGES = [['client', 'lb'], ['lb', 'app'], ['ids', 'app'], ['app', 'cache'], ['app', 'db'], ['app', 'queue'], ['queue', 'stats']];
-  const TRIP = ['client', 'lb', 'app', 'cache', 'app', 'db', 'app', 'queue', 'stats'];
+  /* marker drawings, 48 by 48, always dark ink on a light tile so they read in both themes: [tile color, drawing] */
+  const ICON = {
+    'Browser': ['#E9EEEC', '<rect x="5" y="8" width="38" height="29" rx="4"/><path d="M5 17H43M11 12.5H11.2M17 12.5H17.2M24 22L34 31L29 31.5L31.5 37L28.5 38L26.500 32.500L23.500 35Z"/>'],
+    'Load balancer': ['#FFE08A', '<path d="M5 24H18C27 24 26 11 41 11M18 24H41M18 24C27 24 26 37 41 37M35.500 6.500L41.500 11L35.500 15.500M35.500 19.500L41.500 24L35.500 28.500M35.500 32.500L41.500 37L35.500 41.500"/>'],
+    'Web servers': ['#CDE6FF', '<rect x="7" y="6" width="34" height="10" rx="2.500"/><rect x="7" y="19" width="34" height="10" rx="2.500"/><rect x="7" y="32" width="34" height="10" rx="2.500"/><path d="M13 11H13.200M13 24H13.200M13 37H13.200M21 11H35M21 24H35M21 37H35"/>'],
+    'Cache': ['#FFD9A8', '<path fill="#FFCD1C" d="M27 4L11 27H22L19 44L37 19H26Z"/>'],
+    'Key value store': ['#DCCFFF', '<path d="M9 12V36C9 45 39 45 39 36V12M9 24C9 32 39 32 39 24"/><ellipse cx="24" cy="12" rx="15" ry="6"/>'],
+    'ID coordinator': ['#D5F0C9', '<path d="M5 13H43V20C39 20 39 28 43 28V35H5V28C9 28 9 20 5 20ZM31 14V34" /><path d="M13 20L11 28.500M18 20L16 28.500M9.500 22.500H20M9 26H19.500M24 20.500V28.500"/>'],
+    'Queue': ['#CFF3F0', '<path d="M3 13H16V23H3ZM3 13L9.500 19L16 13M18 13H31V23H18ZM18 13L24.500 19L31 13M33 13H46V23H33ZM33 13L39.500 19L46 13M6 34H41M35.500 29L41.500 34L35.500 39"/>'],
+    'Analytics store': ['#FFD3E6', '<path d="M5 42H43"/><rect x="9" y="28" width="7" height="14"/><rect x="20" y="17" width="7" height="25"/><rect x="31" y="7" width="7" height="35"/>'],
+    'Graph database': ['#FFD5CC', '<path d="M12 12L35 9M12 12L21 36M35 9L21 36M21 36L40 32"/><g fill="#fff"><circle cx="12" cy="12" r="5"/><circle cx="35" cy="9" r="5"/><circle cx="21" cy="36" r="5"/><circle cx="40" cy="32" r="5"/></g>'],
+    'WebSocket server': ['#E3DDD0', '<path d="M7 16H40M33 9L40.500 16L33 23M41 32H8M15 25L7.500 32L15 39"/>'],
+    'Search index': ['#D3E3F5', '<circle cx="20" cy="20" r="13"/><path d="M29.500 29.500L43 43M14 17H26M14 23H22"/>']
+  };
+  const icon = (n) => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" style="background:${ICON[n][0]}">${ICON[n][1]}</svg>`;
+  /* the order in which a click meets the parts; the first wrong one is where it breaks */
+  const MEETS = ['lb', 'app', 'cache', 'db', 'queue', 'stats', 'ids'];
   function sketch(view, done) {
     const put = {}, locked = {}; let held = null, want = null, tries = 0, first = 0, busy = false, score = 0;
     view.innerHTML = `<p class="rule" id="tip">Tap a box and then the component that belongs there, or the other way round. You can drag too. Three components do not belong in this design.</p>
-      <div class="bench"><div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">Browser<small>clicks a short link</small></div></div></div>
-      <div id="fb"></div><div class="row"><button class="go" type="button" id="send" disabled>Send a request</button></div>`;
+      <div class="bench"><div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><svg aria-hidden="true" id="dots"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">${icon('Browser')}<b>Browser</b><small>people click short links</small></div></div></div>
+      <div id="fb"></div><div class="row"><button class="go" type="button" id="send" disabled>Send clicks</button></div>`;
     const names = shuffle(SLOTS.map((s) => s.name).concat(EXTRA));
     const nodeOf = (id) => $('sk').querySelector(`[data-s="${id}"]`);
     names.forEach((n) => {
-      const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${n}</button>`);
+      const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${icon(n)}<span>${n}</span></button>`);
       b.onclick = () => { if (want) { put[want] = n; nodeOf(want).classList.remove('bad'); nodeOf(want).focus({ preventScroll: true }); want = held = null; } else held = held === n ? null : n; tone('tap'); draw(); };
       b.ondragstart = (e) => { held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
       b.dataset.n = n; $('tray').append(b);
@@ -758,7 +795,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       $('tray').querySelectorAll('.part').forEach((b) => { b.disabled = busy || used.includes(b.dataset.n); b.setAttribute('aria-pressed', String(held === b.dataset.n)); });
       SLOTS.forEach((s) => {
         const b = nodeOf(s.id);
-        b.innerHTML = `${put[s.id] || '<span aria-hidden="true">?</span><span class="sr">Empty box.</span>'} <small>${s.hint}</small>`; b.draggable = !!put[s.id] && !busy && !locked[s.id];
+        b.innerHTML = `${put[s.id] ? `${icon(put[s.id])}<b>${put[s.id]}</b>` : '<span class="what" aria-hidden="true">?</span><span class="sr">Empty box.</span>'} <small>${s.hint}</small>`; b.draggable = !!put[s.id] && !busy && !locked[s.id];
         b.classList.toggle('full', !!put[s.id]);
         b.classList.toggle('want', want === s.id); b.setAttribute('aria-pressed', String(want === s.id));
       });
@@ -766,41 +803,85 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       wires();
     }
     const mid = (id) => { const a = $('sk').getBoundingClientRect(), r = nodeOf(id).getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2]; };
+    const lit = {}; /* lines already drawn: the marker draws a line once, when both of its ends are there */
     function wires() {
-      $('wires').innerHTML = EDGES.map(([a, b]) => { const p = mid(a), q = mid(b); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('');
+      const there = (id) => id === 'client' || !!put[id];
+      $('wires').innerHTML = EDGES.map(([a, b], n) => {
+        const p = mid(a), q = mid(b), on = there(a) && there(b), dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1, k = n % 2 ? 7 : -7;
+        const d = `M${p[0]} ${p[1]}Q${p[0] + dx / 2 - dy / len * k} ${p[1] + dy / 2 + dx / len * k} ${q[0]} ${q[1]}`, fresh = on && !lit[n]; lit[n] = on;
+        return `<path d="${d}" class="${on ? 'on' : ''}${fresh ? ' fresh' : ''}" ${on ? 'pathLength="1"' : ''}/>`;
+      }).join('');
     }
     const onSize = () => { if (!$('wires')) { removeEventListener('resize', onSize); return; } wires(); };
     addEventListener('resize', onSize);
-    async function trip() {
-      const dot = el('<i style="position:absolute;z-index:3;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--c);border:3px solid var(--ink);pointer-events:none"></i>');
-      $('sk').append(dot);
-      for (let i = 0; i < TRIP.length; i++) {
-        const [x, y] = mid(TRIP[i]), from = mid(TRIP[Math.max(0, i - 1)]);
-        dot.style.left = x + 'px'; dot.style.top = y + 'px';
-        if (!RM && i) await dot.animate([{ left: from[0] + 'px', top: from[1] + 'px' }, { left: x + 'px', top: y + 'px' }], { duration: 330, easing: 'ease-in-out' }).finished;
-        if (!dot.isConnected) return false;
-        judge(TRIP[i]);
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    /* clicks run through the drawing; `broken` is the first wrong part, and everything that reaches it falls there */
+    function flow(broken) {
+      const HOP = 400, box = $('dots'), P = {}, bits = []; ['client', ...MEETS].forEach((id) => { P[id] = mid(id); });
+      const stage = broken ? MEETS.indexOf(broken) : 9;
+      for (let n = 0; n < 14; n++) {
+        const miss = n % 5 === 3, t = n * 120;
+        bits.push({ t, path: miss ? ['client', 'lb', 'app', 'cache', 'app', 'db'] : ['client', 'lb', 'app', 'cache'], c: 1 + n % 7 });
+        if (stage > 3) bits.push({ t: t + HOP * 2.4, path: ['app', 'queue', 'stats'], mail: true });
       }
-      dot.remove(); judge('ids'); return true;
+      if (stage > 5) bits.push({ t: 14 * 120 + HOP * 4, path: ['ids', 'app'], c: 3, key: true });
+      box.innerHTML = bits.map((b) => b.mail ? '<path d="M-8 -6H8V6H-8ZM-8 -6L0 1L8 -6" class="bit-mail"/>' : `<circle r="${b.key ? 9 : 7}" style="fill:var(--c${b.c})"/>`).join('');
+      const els = [...box.children], seen = {}, t0 = performance.now(); let counted = 0;
+      const reach = (id, b) => {
+        const n = nodeOf(id); if (id === 'client' || !n) return;
+        if (!seen[id]) { seen[id] = true; if (id !== 'ids') judge(id); }
+        if (n.animate) n.animate([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 160 });
+        if (id === 'stats' && b.mail && right('stats')) { counted++; n.querySelector('small').textContent = `${counted} clicks counted`; }
+      };
+      return new Promise((ok) => {
+        (function frame(now) {
+          if (!box.isConnected) { ok(false); return; }
+          let live = false;
+          bits.forEach((b, k) => {
+            const a = (now - t0 - b.t) / HOP, e = els[k]; if (a < 0) { live = true; e.style.opacity = 0; return; }
+            const cut = broken ? b.path.indexOf(broken) : -1, end = cut >= 0 ? cut : b.path.length - 1, seg = Math.min(Math.floor(a), end);
+            if (b.at === undefined) { b.at = 0; if (b.path[0] === 'ids') reach('ids', b); }
+            while (b.at < seg) { b.at++; reach(b.path[b.at], b); }
+            let x, y, o = 1, turn = 0; const past = a - end;
+            if (past < 0) { const u = a - seg, p = P[b.path[seg]], q = P[b.path[seg + 1]]; x = p[0] + (q[0] - p[0]) * u; y = p[1] + (q[1] - p[1]) * u; live = true; }
+            else { [x, y] = P[b.path[end]]; if (cut >= 0) { x += Math.sin(k * 2.3) * 46 * Math.min(1, past); y += past * past * 62 - past * 26; turn = past * 160; o = Math.max(0, 1.900 - past); } else o = Math.max(0, 1 - past * 3); if (o > 0) live = true; }
+            e.style.opacity = Math.min(1, o); e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)})`);
+          });
+          if (live) requestAnimationFrame(frame); else { box.innerHTML = ''; ok(true); }
+        })(t0);
+      });
+    }
+    async function trip() {
+      const broken = MEETS.find((id) => !right(id));
+      if (!RM) {
+        show($('sk')); if (!await flow(broken)) return false;
+        if (broken) { /* he looks at the part that broke, then goes to the note */
+          const n = nodeOf(broken), b = n.getBoundingClientRect(), a = $('sk').getBoundingClientRect(), spot = el('<div class="peek"></div>');
+          judge(broken); tone('bad'); spot.style.left = Math.max(0, Math.min(a.width - 112, b.left - a.left + b.width / 2 - 56)) + 'px'; spot.style.top = b.top - a.top + 'px'; $('sk').append(spot); stand(spot, 'shocked'); spot.classList.remove('has-me');
+          if (n.animate) n.animate([-6, 6, -5, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420 });
+          await wait(1500); if (!spot.isConnected) return false; rest(); spot.remove();
+        }
+      }
+      MEETS.forEach(judge); return true;
     }
     const right = (id) => put[id] === SLOTS.find((s) => s.id === id).name;
     function judge(id) { if (id !== 'client') { const ok = right(id); nodeOf(id).classList.toggle('good', ok); nodeOf(id).classList.toggle('bad', !ok); } }
     $('send').onclick = async () => {
-      busy = true; held = want = null; tries++; draw();
+      busy = true; held = want = null; tries++; rest(); $('fb').innerHTML = ''; $('tray').hidden = true; draw();
       if (!await trip()) return;
-      busy = false;
+      busy = false; $('tray').hidden = false;
       const good = SLOTS.filter((s) => right(s.id)), bad = SLOTS.filter((s) => !right(s.id));
       if (tries === 1) { first = good.length; score = first * 12 + (first === 7 ? 16 : 0); } else score += (good.length - first) * 7;
       tone(bad.length ? 'bad' : 'good');
       if (tries === 1 && bad.length) {
         good.forEach((s) => { locked[s.id] = true; });
-        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b> The green boxes stay. Read these, fix the red ones and send one more request.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
+        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of 7 are right.</b> The green boxes stay. Read these, fix the red ones and send clicks once more.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
         react($('fb').firstElementChild, false); bad.forEach((s) => delete put[s.id]); say(`${good.length} of 7 are right. Fix the red boxes and send again.`);
         draw(); bad.forEach((s) => nodeOf(s.id).classList.add('bad')); return;
       }
       busy = true; freeze(); draw();
-      $('tray').hidden = true; wires();
-      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The request got lost.' : 'Redirected, and the click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'The person was already on the long URL while the event sat in the queue.'}</p>`;
+      $('tray').hidden = true; wires(); if (!bad.length) nodeOf('stats').querySelector('small').textContent = '14 clicks counted';
+      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The clicks got lost.' : 'Everybody was redirected, and every click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'People were already on the long URL while the events sat in the queue.'}</p>`;
       react($('fb').firstElementChild, !bad.length);
       const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
       b.onclick = () => done(score, SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` })), first === 7);
@@ -1055,7 +1136,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const STAGES = [
     { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design. A question that does not help costs 10 points.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
     { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Some numbers you have from the interviewer, the rest you have to assume. Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
-    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send a request through. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the whole design, then send one click through it.' },
+    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the seven boxes, then send clicks through your drawing. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the whole design, then send some clicks through it.' },
     { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
     { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each alert. Fast fixes earn up to 6 extra points, or 4 with the timer off.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
     { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Pick a side, then the reason behind it. Half the points are for each, and a wrong reason also halves the points for your side. You can change your mind until you pick a reason.', say: 'I do not agree with your design. Convince me.' },
