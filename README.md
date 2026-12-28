@@ -26,3 +26,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - `copy/pr-116/`: the drawn character in the About section of the home page
 - `videos/pr-117/`: the Rate Limiter card on the Videos page, old and rebuilt video
 - `videos/pr-118/`: the HashMap post and its card on the Videos page, old and new video, plus one public frame of the video
+- `lab/pr-115/` 10 and 11: Sketch with ten components and arrows the player can change
