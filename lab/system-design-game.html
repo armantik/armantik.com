@@ -432,7 +432,7 @@ button { touch-action: manipulation; }
     <h2>How the grades work</h2>
     <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Five stages have a clock, and going over it costs 10 points. In Incident and Hot seat each question has its own clock, and running out scores zero. You can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
     <h2>Challenge a friend</h2>
-    <p>When you finish, you get a link with your first try in each stage. Whoever opens it plays against your scores. The scores travel in the link, and no server keeps them. It runs on trust, so play fair.</p>
+    <p>When you finish, you get a link with your grade in each stage. Whoever opens it plays against your scores. The scores travel in the link, and no server keeps them. It runs on trust, so play fair.</p>
     <p>To study first, read the <a href="system-design/url-shortener/index.html">URL shortener case study</a> or the <a href="system-design-casebook.html">System Design Casebook</a>.</p>
   </section>
 </div>
@@ -469,7 +469,7 @@ button { touch-action: manipulation; }
   const BOOK = 'system-design-casebook.html';
   const CASE = 'system-design/url-shortener/index.html';
 
-  /* ---------- duel: seven first try scores and an optional name, carried by the link itself. No server keeps them.
+  /* ---------- duel: the best score of each of the seven stages and an optional name, carried by the link itself. No server keeps them.
      On the site: ?vs=88-74-95-90-72-90-83#Arman  (a browser does not send the part after # to the site; LinkedIn gets the whole link when somebody shares it there) ---------- */
   const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const cleanName = (t) => [...String(t || '').split('&')[0].replace(/[^\p{L}\p{M}\p{N} .'\u200c-]/gu, ' ').replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, 24).join('');
@@ -487,20 +487,21 @@ button { touch-action: manipulation; }
   const duelLink = (scores, name) => `${GAME}?vs=${scores.join('-')}${name ? '#' + encodeURIComponent(name) : ''}`;
 
   /* ---------- saved progress: best score per stage, badges, the two switches ---------- */
-  let save = { best: {}, first: {}, badges: {}, asked: [], duel: null, timer: true, sound: false };
+  const sentOf = (s) => (Array.isArray(s.sent) ? s.sent : []).filter((x) => /^\d{1,3}(,\d{1,3}){6}$/.test(x)).slice(-9); /* scores that already went into a link, to recognize your own link later */
+  let save = { best: {}, sent: [], badges: {}, asked: [], duel: null, timer: true, sound: false };
   const nums = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, n]) => Number.isInteger(n) && n >= 0 && n <= 100));
   const flags = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v === true));
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    save = { best: nums(s.best), first: nums(s.first), duel: goodDuel(s.duel), badges: flags(s.badges), asked: Array.isArray(s.asked) ? s.asked.filter(Number.isInteger) : [], timer: s.timer !== false, sound: s.sound === true };
+    save = { best: nums(s.best), sent: sentOf(s), duel: goodDuel(s.duel), badges: flags(s.badges), asked: Array.isArray(s.asked) ? s.asked.filter(Number.isInteger) : [], timer: s.timer !== false, sound: s.sound === true };
   } catch (e) { /* no storage: play without saving */ }
-  /* another tab may have saved since: keep the better grade, the earlier first try and every badge */
+  /* another tab may have saved since: keep the better grade, every shared score and every badge */
   function store(fresh) {
     try {
       if (!fresh) {
         const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}, best = nums(o.best);
         for (const k in best) save.best[k] = Math.max(best[k], save.best[k] || 0);
-        Object.assign(save.first, nums(o.first)); if (!save.asked.length && Array.isArray(o.asked)) save.asked = o.asked.filter(Number.isInteger); Object.assign(save.badges, flags(o.badges));
+        save.sent = [...new Set([...sentOf(o), ...save.sent])].slice(-9); if (!save.asked.length && Array.isArray(o.asked)) save.asked = o.asked.filter(Number.isInteger); Object.assign(save.badges, flags(o.badges));
       }
       localStorage.setItem(KEY, JSON.stringify(save));
     } catch (e) { /* same */ }
@@ -509,7 +510,7 @@ button { touch-action: manipulation; }
   const gradeOf = (n) => n >= 95 ? 'S' : n >= 85 ? 'A' : n >= 70 ? 'B' : n >= 55 ? 'C' : 'D';
   const PASS = 55;
   const RANKS = [[630, 'Principal'], [500, 'Staff'], [360, 'Senior'], [220, 'Mid level'], [100, 'Junior'], [0, 'Candidate']];
-  const firsts = () => STAGES.map((s) => save.first[s.id] ?? save.best[s.id]); /* older saves have no first tries */
+  const grades = () => STAGES.map((s) => save.best[s.id] || 0);
   const mean = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
   const total = () => STAGES.reduce((a, s) => a + (save.best[s.id] || 0), 0);
   const passed = (i) => (save.best[STAGES[i].id] || 0) >= PASS;
@@ -1251,23 +1252,22 @@ button { touch-action: manipulation; }
     rest();
     if (soft && soft.over) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
     const s = STAGES[i], g = gradeOf(score), ok = score >= PASS, old = save.best[s.id];
-    if (save.first[s.id] === undefined) save.first[s.id] = old ?? score;
     save.best[s.id] = Math.max(score, old || 0); if (badge) save.badges[s.id] = true; store(); hud();
-    const mine = save.first[s.id], his = save.duel && save.duel.s[i];
+    const mine = save.best[s.id], his = save.duel && save.duel.s[i];
     const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
     scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'like' : 'sad');
     $('kit').hidden = true;
     $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
       <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
-      ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${save.duel ? `<p class="duel-line"><b>First try:</b> you ${mine}, ${who(save.duel.name)} ${his}. ${mine > his ? 'You win this stage.' : mine < his ? `${who(save.duel.name)} wins this stage.` : 'This stage is a tie.'}</p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
+      ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${save.duel ? `<p class="duel-line"><b>Your best so far:</b> you ${mine}, ${who(save.duel.name)} ${his}. ${mine > his ? 'You win this stage.' : mine < his ? `${who(save.duel.name)} wins this stage.` : 'This stage is a tie.'}</p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
       <div class="row">${ok || passed(i) ? `<button class="go" type="button" id="on">${all && last ? 'Get the decision' : last ? 'See the report card' : `Go to stage ${i + 2}: ${STAGES[i + 1].name}`}</button>` : ''}<button class="${ok || passed(i) ? 'alt' : 'go'}" type="button" id="again">Play again</button></div>
       <p class="rule">Study this: <a href="${s.study[0]}" style="color:var(--accent)">${s.study[1]}</a></p></div></div>`;
     $('again').onclick = () => play(i); if ($('on')) $('on').onclick = () => last ? report() : play(i + 1);
     say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti();
   }
   function versus() {
-    const d = save.duel, me = firsts(), a = mean(me), b = mean(d.s), wins = me.filter((n, i) => n > d.s[i]).length, name = who(d.name);
-    const n = el(`<div class="vs"><h3>${a > b ? `You beat ${name}, ${a} to ${b}` : a < b ? `${name} beats you, ${b} to ${a}` : `A tie with ${name}, ${a} each`}</h3><p>First tries only, and the average decides. You won ${wins} of 7 stages.</p>
+    const d = save.duel, me = grades(), a = mean(me), b = mean(d.s), wins = me.filter((n, i) => n > d.s[i]).length, name = who(d.name);
+    const n = el(`<div class="vs"><h3>${a > b ? `You beat ${name}, ${a} to ${b}` : a < b ? `${name} beats you, ${b} to ${a}` : `A tie with ${name}, ${a} each`}</h3><p>Your best grade in each stage counts, and the average decides. You won ${wins} of 7 stages.</p>
       ${STAGES.map((s, i) => `<div class="vs-row" style="--c:var(--c${i + 1})"><b>${s.name}</b><span class="vs-bars"><span class="vs-bar"><i style="width:${me[i]}%"></i></span><span class="vs-bar his"><i style="width:${d.s[i]}%"></i></span></span><span class="num">you ${me[i]}<br>${name} ${d.s[i]}</span></div>`).join('')}
       <div class="row"><button class="alt" type="button">End this challenge</button></div></div>`);
     n.querySelector('button').onclick = () => { save.duel = null; store(); if (cur < 0 && $('start')) location.reload(); else n.remove(); };
@@ -1275,25 +1275,24 @@ button { touch-action: manipulation; }
   }
   function report() {
     cur = -1; hud();
-    const verdict = (n) => n >= 90 ? 'Strong hire' : n >= 78 ? 'Hire' : n >= 65 ? 'Lean hire' : 'Not yet', avg = Math.round(total() / 7), v = verdict(avg), one = firsts(), avg1 = mean(one);
+    const verdict = (n) => n >= 90 ? 'Strong hire' : n >= 78 ? 'Hire' : n >= 65 ? 'Lean hire' : 'Not yet', avg = Math.round(total() / 7), v = verdict(avg), one = grades();
     const weak = STAGES.reduce((a, s) => save.best[s.id] < save.best[a.id] ? s : a), nb = Object.keys(save.badges).length;
     scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'sad');
-    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100${avg1 === avg ? '' : ` with your best tries, ${avg1} with your first tries`}, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
+    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
       <div id="vs"></div>
       <div class="row"><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>
-      <div class="share"><h3>Challenge a friend</h3><p>Your message and your link use your first try scores: ${avg1} of 100 on average. Whoever opens it plays against them, stage by stage. Only first tries count, for both of you. This runs on trust: a first try counts when you finish the stage.</p>
+      <div class="share"><h3>Challenge a friend</h3><p>Your message and your link use the grades on this report card: ${avg} of 100 on average. Whoever opens it plays against them, stage by stage. If you replay a stage and do better, share again to send the new grade.</p>
       <label for="who">Your name, if you want it on the challenge</label><input id="who" type="text" maxlength="24" autocomplete="nickname">
       <label for="post">Your message</label><textarea id="post" rows="7"></textarea>
       <div class="row"><a class="go" id="li" target="_blank" rel="noopener">Share on LinkedIn</a><button class="alt" type="button" id="copy">Copy the message</button><button class="alt" type="button" id="only">Copy only the link</button><button class="alt" type="button" id="more" hidden>Send with another app</button></div>
       <p class="rule">LinkedIn does not take a ready text, so the button copies it and you paste it there. <span id="done" role="status"></span></p></div>`;
     if (save.duel) $('vs').replaceWith(versus());
-    /* the message talks about first tries only, so it shows the same number as the link */
     const hi = one.indexOf(Math.max(...one)), lo = one.indexOf(Math.min(...one));
-    let link = duelLink(firsts(), '');
-    $('post').value = `I just played a system design interview as a game. The verdict on my first tries: ${verdict(avg1)}, ${avg1} of 100.\n\nBest stage: ${STAGES[hi].name} (${gradeOf(one[hi])}).\n${one[hi] === one[lo] ? '' : `The one that got me: ${STAGES[lo].name} (${gradeOf(one[lo])}).\n`}\nI challenge you to beat me:\n${link}`;
+    let link = duelLink(one, ''); save.sent = [...new Set([...save.sent, one.join()])].slice(-9); store();
+    $('post').value = `I just played a system design interview as a game. The verdict: ${v}, ${avg} of 100.\n\nBest stage: ${STAGES[hi].name} (${gradeOf(one[hi])}).\n${one[hi] === one[lo] ? '' : `The one that got me: ${STAGES[lo].name} (${gradeOf(one[lo])}).\n`}\nI challenge you to beat me:\n${link}`;
     const aim = () => { $('li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link); }; aim();
-    $('who').oninput = () => { const next = duelLink(firsts(), cleanName($('who').value)); $('post').value = $('post').value.replace(link, () => next); link = next; aim(); };
+    $('who').oninput = () => { const next = duelLink(one, cleanName($('who').value)); $('post').value = $('post').value.replace(link, () => next); link = next; aim(); };
     const copy = async (text, msg, url) => {
       try { await navigator.clipboard.writeText(text); $('done').textContent = msg; }
       catch (e) { if (url) { $('done').textContent = 'Could not copy. Here is the link: ' + text; return; } $('post').select(); $('done').textContent = 'Could not copy. The message is selected, so copy it yourself.'; }
@@ -1301,7 +1300,7 @@ button { touch-action: manipulation; }
     $('copy').onclick = () => copy($('post').value, 'Message copied.'); $('only').onclick = () => copy(link, 'Link copied.', true); $('li').onclick = () => { copy($('post').value, 'Message copied. Paste it into your LinkedIn post.'); };
     if (navigator.share) { $('more').hidden = false; $('more').onclick = () => navigator.share({ text: $('post').value }).catch((e) => { if (e.name !== 'AbortError') copy($('post').value, 'Message copied. Paste it where you like.'); }); }
     let sure = false;
-    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades? First tries stay.'; return; } save.first = { ...save.best, ...save.first }; save.best = {}; save.badges = {}; save.asked = []; store(true); play(0); };
+    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades and play again?'; return; } save.best = {}; save.badges = {}; save.asked = []; store(true); play(0); };
     if (avg >= 65) { tone('win'); confetti(); }
   }
 
@@ -1320,17 +1319,17 @@ button { touch-action: manipulation; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['facts', 'calc'].forEach((p) => { if (!$(p).hidden) pop(p, false); }); });
   buildCalc();
   const invite = duelFrom(location.search + location.hash);
-  const own = invite && firsts().join() === invite.s.join();
+  const own = invite && (grades().join() === invite.s.join() || save.sent.includes(invite.s.join()));
   if (invite) { if (!own) save.duel = invite; store(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
   const nextUp = STAGES.findIndex((s, i) => !passed(i));
   hud();
   if (total() > 0) $('start').textContent = nextUp < 0 ? 'See my report card' : `Continue with stage ${nextUp + 1}: ${STAGES[nextUp].name}`;
   if (own) { $('title').textContent = 'This is your own link'; $('bubble').textContent = 'These are your scores. Send the link to a friend and see if they can beat them.'; }
   else if (save.duel) {
-    const d = save.duel, played = STAGES.filter((x) => save.first[x.id] !== undefined || save.best[x.id] !== undefined).length;
+    const d = save.duel, played = STAGES.filter((x) => save.best[x.id] !== undefined).length;
     $('title').textContent = `${plain(d.name)} challenges you`;
     $('bubble').textContent = `${plain(d.name)} got ${mean(d.s)} of 100 in this interview. Same questions, same clock. Can you do better?`;
-    const box = el(`<div class="ask"><h3>How the duel works</h3><p>${played === 7 ? 'You have played all seven stages already, so your first tries count.' : `Your first try in each stage counts against ${who(d.name)}. You can still replay a stage to pass it or to raise your grade.${played ? ` You have played ${played} of 7 stages already, and those first tries count.` : ''}`}</p></div>`);
+    const box = el(`<div class="ask"><h3>How the duel works</h3><p>${played === 7 ? 'You have played all seven stages already, so your grades count. Replay a stage to raise one.' : `Your best grade in each stage counts against ${who(d.name)}, so you can replay a stage to win it back.${played ? ` You have played ${played} of 7 stages already, and those grades count.` : ''}`}</p></div>`);
     if (played === 7 && nextUp >= 0) box.append(versus()); $('view').prepend(box);
     $('start').textContent = nextUp < 0 ? 'See who wins' : total() ? $('start').textContent : 'Accept the challenge';
     const no = el('<button class="alt" type="button">Play without it</button>');
