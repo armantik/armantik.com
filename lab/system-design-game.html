@@ -173,6 +173,8 @@ h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em
 .board button:focus-visible, .board a:focus-visible, .board input:focus-visible, .stop:focus-visible, .tog:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* answer cards, shared by several stages */
+.asked { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 16px; background: var(--board); border-top: 2px solid var(--line); }
+.cards:has(+ .asked) .card { scroll-margin-bottom: 110px; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card { text-align: left; font: 500 16px/1.4 var(--body); color: var(--ink); background: var(--board); border: 2px solid var(--line-strong); border-radius: 12px; padding: 14px 16px; cursor: pointer; min-height: 56px; display: grid; gap: 6px; align-content: start; }
 button.card:not(:disabled):hover { border-color: var(--ink); background: var(--tint); }
@@ -687,9 +689,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         lines.push({ ok, t: ok ? k.q : `${k.q} ${k.late ? 'You could work this out later.' : k.q.includes('Postgres') ? 'Too early. First learn what you store and how it is read.' : 'The answer does not change the design.'}` });
         if (!left) {
           freeze(); view.querySelectorAll('.card:not(:disabled)').forEach((c) => { c.disabled = true; c.hidden = true; });
-          const row = el('<div class="row wide"><button class="go" type="button" id="next">Finish asking</button></div>'); b.after(row);
+          const row = el('<div class="row asked"><button class="go" type="button" id="next">Finish asking</button></div>'); view.append(row); /* below every question, and always on screen */
           $('next').onclick = () => { rest(); save.asked = asking; done(Math.max(0, score), lines, score === 100); };
-          $('next').focus({ preventScroll: true }); show(row);
+          $('next').focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
         } else if (had) { let n = b; while ((n = n.nextElementSibling) && n.disabled); (n || view.querySelector('.card:not(:disabled)')).focus({ preventScroll: true }); }
       };
       $('cards').append(b);
@@ -1334,22 +1336,23 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   }
   function report() {
     cur = -1; hud();
-    const avg = Math.round(total() / 7), v = avg >= 90 ? 'Strong hire' : avg >= 78 ? 'Hire' : avg >= 65 ? 'Lean hire' : 'Not yet';
+    const verdict = (n) => n >= 90 ? 'Strong hire' : n >= 78 ? 'Hire' : n >= 65 ? 'Lean hire' : 'Not yet', avg = Math.round(total() / 7), v = verdict(avg), one = firsts(), avg1 = mean(one);
     const weak = STAGES.reduce((a, s) => save.best[s.id] < save.best[a.id] ? s : a), nb = Object.keys(save.badges).length;
     scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'sad');
-    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
+    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100${avg1 === avg ? '' : ` with your best tries, ${avg1} with your first tries`}, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
       <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
       <div id="vs"></div>
       <div class="row"><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>
-      <div class="share"><h3>Challenge a friend</h3><p>Your link carries your first try scores: ${mean(firsts())} of 100 on average. Whoever opens it plays against them, stage by stage. Only first tries count, for both of you. This runs on trust: a first try counts when you finish the stage.</p>
+      <div class="share"><h3>Challenge a friend</h3><p>Your message and your link use your first try scores: ${avg1} of 100 on average. Whoever opens it plays against them, stage by stage. Only first tries count, for both of you. This runs on trust: a first try counts when you finish the stage.</p>
       <label for="who">Your name, if you want it on the challenge</label><input id="who" type="text" maxlength="24" autocomplete="nickname">
       <label for="post">Your message</label><textarea id="post" rows="7"></textarea>
       <div class="row"><a class="go" id="li" target="_blank" rel="noopener">Share on LinkedIn</a><button class="alt" type="button" id="copy">Copy the message</button><button class="alt" type="button" id="only">Copy only the link</button><button class="alt" type="button" id="more" hidden>Send with another app</button></div>
       <p class="rule">LinkedIn does not take a ready text, so the button copies it and you paste it there. <span id="done" role="status"></span></p></div>`;
     if (save.duel) $('vs').replaceWith(versus());
-    const top = STAGES.reduce((a, x) => save.best[x.id] > save.best[a.id] ? x : a);
+    /* the message talks about first tries only, so it shows the same number as the link */
+    const hi = one.indexOf(Math.max(...one)), lo = one.indexOf(Math.min(...one));
     let link = duelLink(firsts(), '');
-    $('post').value = `I just played a system design interview as a game. The verdict: ${v}, ${avg} of 100.\n\nBest stage: ${top.name} (${gradeOf(save.best[top.id])}).\n${weak === top ? '' : `The one that got me: ${weak.name} (${gradeOf(save.best[weak.id])}).\n`}\nI challenge you to beat my first tries:\n${link}`;
+    $('post').value = `I just played a system design interview as a game. The verdict on my first tries: ${verdict(avg1)}, ${avg1} of 100.\n\nBest stage: ${STAGES[hi].name} (${gradeOf(one[hi])}).\n${one[hi] === one[lo] ? '' : `The one that got me: ${STAGES[lo].name} (${gradeOf(one[lo])}).\n`}\nI challenge you to beat me:\n${link}`;
     const aim = () => { $('li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link); }; aim();
     $('who').oninput = () => { const next = duelLink(firsts(), cleanName($('who').value)); $('post').value = $('post').value.replace(link, () => next); link = next; aim(); };
     const copy = async (text, msg, url) => {
