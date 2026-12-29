@@ -204,6 +204,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 #wires path.wait { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 7 6; }
 #wires circle { stroke: #16211F; stroke-width: 2; }
 .tray[hidden] { display: none; }
+.tray-h { display: none; }
+button { touch-action: manipulation; }
 .known { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .known div { border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
 .known dt { font: 400 14px/1.2 var(--body); color: var(--muted); }
@@ -314,8 +316,12 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .kit { gap: 8px; }
   .tool { padding: 8px 11px; font-size: 14.5px; }
   .pop { max-height: 62vh; }
-  .pop.calc { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: none; border-radius: 14px 14px 0 0; padding-bottom: 12px; }
-  .calc .pop-h { padding: 2px 0; }
+  .pop.calc { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: none; border-radius: 14px 14px 0 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .calc .pop-h { padding: 0; }
+  #cx { padding: 7px 10px; }
+  #cr { min-height: 28px; line-height: 28px; margin: 2px 0; }
+  #cr.small { line-height: 28px; }
+  .keys { gap: 5px; }
   .view .sheet { grid-template-columns: minmax(0, 1fr); }
   body { padding: 20px 14px 40px; }
   .stop { width: 44px; height: 44px; font-size: 17px; border-width: 3px; }
@@ -326,9 +332,9 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .cards, .result { grid-template-columns: minmax(0, 1fr); }
   .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stamp { width: 140px; height: 140px; font-size: 74px; justify-self: center; }
-  .slot { font-size: 14px; }
+  .slot { font-size: 13px; }
   .slot small { font-size: 12.5px; }
-  .sketch { gap: 34px 26px; }
+  .sketch { gap: 28px 22px; }
   .view > .row > span.push { margin-left: 0; flex-basis: 100%; order: -1; }
   .view > .row > span.coins.push { flex-basis: auto; }
 }
@@ -339,8 +345,21 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   .known div { padding: 5px 4px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
   .known dt { font-size: 12.5px; }
   .known dd { font-size: 18px; }
-  .tray { position: sticky; top: 62px; z-index: 6; flex-wrap: nowrap; overflow-x: auto; background: var(--board); padding: 10px 0; border-bottom: 2px solid var(--line); }
-  .part { flex: none; }
+  .bubble { font-size: 16px; padding: 10px 12px; }
+  .view > .rule { font-size: 15.5px; line-height: 1.45; }
+  /* the components wait in a sheet at the bottom, which opens for the box that was tapped */
+  .tray { display: none; }
+  .tray.open { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; background: var(--board); border: 2px solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0; padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .22); }
+  .tray.open[hidden] { display: none; }
+  .tray-h { position: sticky; top: 0; z-index: 1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--board); padding: 6px 0 4px; font: 700 15.5px/1.3 var(--body); }
+  .shop { gap: 8px; }
+  .item { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 12px; }
+  .item > .row:first-child { grid-column: 1; }
+  .item > p { grid-column: 1; font-size: 14.5px; line-height: 1.35; }
+  .item > .row:last-child { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
+  .sim { height: 176px; }
+  .buy { position: sticky; bottom: 0; z-index: 5; background: var(--board); border-top: 2px solid var(--line); padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .board.running .once { display: none; }
 }
 @media (max-width: 700px), (max-height: 560px) { .board.running .talk, .board.running .intro { display: none; } }
 @media (max-width: 700px) and (max-height: 560px) {
@@ -350,12 +369,16 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .card.good[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
 .card.bad[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px var(--bad); }
 @media (max-width: 700px) {
-  .slot .ico { width: 42px; height: 42px; padding: 4px; }
+  .slot .ico { width: 36px; height: 36px; padding: 3px; }
   .slot.full small { display: none; }
   .slot.full[data-s="stats"].good small { display: block; }
-  .part { padding: 6px 12px 6px 7px; }
-  .part .ico { width: 34px; height: 34px; }
+  .slot { min-height: 80px; padding: 5px 4px; gap: 2px; line-height: 1.15; }
+  .slot .what { font-size: 24px; }
+  .slot.fixed small { display: none; }
+  .part { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; font-size: 12.5px; line-height: 1.15; text-align: center; min-width: 0; }
+  .part .ico { width: 30px; height: 30px; padding: 3px; }
 }
+@media (max-width: 385px) { .slot { font-size: 12px; } .sketch { gap: 28px 18px; } }
 @media (prefers-reduced-motion: reduce) { #wires path.fresh, .slot.full .ico { animation: none; } }
 </style>
 <div class="wrap">
@@ -599,7 +622,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   const drawFacts = () => { $('facts').innerHTML = `<div class="pop-h"><span>Shared assumptions</span><button class="x" type="button" aria-label="Close assumptions">×</button></div>${sheet()}`; $('facts').querySelector('.x').onclick = () => pop('facts', false); };
   function pop(id, on) {
     const b = $('b-' + id); $(id).hidden = !on; b.setAttribute('aria-expanded', String(on));
-    if (on) { if (id === 'facts') { drawFacts(); pop('calc', false); $('facts').querySelector('.x').focus({ preventScroll: true }); } else { pop('facts', false); $('cx').focus({ preventScroll: true }); } }
+    if (on) { if (id === 'facts') { drawFacts(); pop('calc', false); $('facts').querySelector('.x').focus({ preventScroll: true }); } else { pop('facts', false); $('cx').focus({ preventScroll: true }); if (innerWidth <= 700 && $('ask')) $('ask').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); } }
     else if ($(id).contains(document.activeElement)) b.focus({ preventScroll: true });
   }
 
@@ -714,7 +737,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     let i = 0, score = 0, perfect = true; const lines = [];
     told2 = [];
     function ask() {
-      const k = SUMS[i]; rest();
+      const k = SUMS[i]; rest(); if (i) $('board').classList.add('running');
       view.innerHTML = `<div id="known">${strip(i)}</div><div class="row"><b>Number ${i + 1} of ${SUMS.length}</b></div>
         <div class="est"><div class="ask" id="ask"><h3><label for="sl">${k.q}</label></h3><p class="rule">Given: ${k.given}</p><output for="sl" id="out"></output></div>
         <input type="range" id="sl" min="0" max="${k.lin ? k.hi - k.lo : 600}" step="1" value="${k.lin ? 0 : 60}"><div class="ends"><span>${k.f(k.lo)}</span><span>${k.f(k.hi)}</span></div></div>
@@ -797,11 +820,16 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
     view.innerHTML = `${strip(5)}<p class="rule" id="tip">Tap a box and then the component that belongs there, or drag it. Four components do not belong in this design. The arrows draw themselves.</p>
       <div class="bench"><div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><svg aria-hidden="true" id="dots"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">${icon('Browser')}<b>Browser</b><small>people click short links</small></div></div></div>
       <div id="fb"></div><div class="row"><button class="go" type="button" id="send" disabled>Send clicks</button><button class="alt" type="button" id="pause" hidden>Pause the traffic</button></div>`;
+    const phone = () => matchMedia('(max-width: 700px)').matches;
+    /* on a phone: bring the box above the sheet that covers the bottom of the screen */
+    const lift = () => { if (!want || !phone()) return; const b = nodeOf(want).getBoundingClientRect(), low = $('tray').getBoundingClientRect().top - 12, top = 74; if (b.top < top || b.bottom > low) scrollBy({ top: b.bottom > low ? Math.min(b.bottom - low, b.top - top) : b.top - top, behavior: RM ? 'auto' : 'smooth' }); };
     const names = shuffle(SLOTS.map((s) => s.name).concat(EXTRA));
     const nodeOf = (id) => $('sk').querySelector(`[data-s="${id}"]`);
+    $('tray').append(el('<div class="tray-h"><span id="for"></span><button class="x" type="button" aria-label="Close the components">×</button></div>'));
+    $('tray').querySelector('.x').onclick = () => { const w = want; want = held = null; draw(); if (w) nodeOf(w).focus({ preventScroll: true }); };
     names.forEach((n) => {
       const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${icon(n)}<span>${n}</span></button>`);
-      b.onclick = () => { if (want) { const w = want; put[w] = n; nodeOf(w).classList.remove('bad'); want = held = null; nodeOf(w).focus({ preventScroll: true }); } else held = held === n ? null : n; tone('tap'); draw(); };
+      b.onclick = () => { if (want) { const w = want; put[w] = n; nodeOf(w).classList.remove('bad'); held = null; want = phone() ? (SLOTS.find((s) => !put[s.id]) || { id: null }).id : null; nodeOf(want || w).focus({ preventScroll: true }); } else held = held === n ? null : n; tone('tap'); draw(); };
       b.ondragstart = (e) => { held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
       b.dataset.n = n; $('tray').append(b);
     });
@@ -810,7 +838,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       const place = () => {
         if (busy || locked[s.id]) return;
         if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = want = null; tone('tap'); }
-        else if (put[s.id]) { held = put[s.id]; delete put[s.id]; want = null; }
+        else if (put[s.id]) { if (phone()) { want = s.id; held = null; } else { held = put[s.id]; want = null; } delete put[s.id]; }
         else want = want === s.id ? null : s.id;
         b.classList.remove('bad'); draw();
       };
@@ -829,7 +857,8 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         b.classList.toggle('full', !!put[s.id]); b.classList.toggle('want', want === s.id); b.setAttribute('aria-pressed', String(want === s.id));
       });
       $('send').disabled = busy || used.length < all;
-      wires();
+      $('tray').classList.toggle('open', !!want && !busy); if (want) $('for').textContent = `Which one? "${SLOTS.find((s) => s.id === want).hint}"`;
+      wires(); lift();
     }
     const box = (id) => { const a = $('sk').getBoundingClientRect(), r = nodeOf(id).getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, r.width / 2 + 4, r.height / 2 + 4]; };
     const mid = (id) => box(id).slice(0, 2);
@@ -990,11 +1019,11 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
       })(t0);
     }
     function shop() {
-      const w = WAVES[i]; rest();
+      const w = WAVES[i]; rest(); if (i) $('board').classList.add('running');
       view.innerHTML = `<div class="row"><h3>Wave ${i + 1} of 5: ${w.name}</h3><span class="coins push" id="coins"></span></div>
         <p class="ask" id="ask">${w.t}</p><canvas class="sim" id="sim" role="img" aria-label="Clicks flowing through your servers, cache and database"></canvas><div id="fb"></div>
-        <p class="rule">In this game a database reads 2,000 links a second. A real one can do far more. Coins you do not spend carry over, and spending little raises your grade.</p>
-        <div class="shop" id="shop"></div><div class="row"><button class="go" type="button" id="run">Open the gates</button><span class="coins" id="coins2"></span></div>`;
+        <p class="rule once">In this game a database reads 2,000 links a second. A real one can do far more. Coins you do not spend carry over, and spending little raises your grade.</p>
+        <div class="shop" id="shop"></div><div class="row buy"><button class="go" type="button" id="run">Open the gates</button><span class="coins" id="coins2"></span></div>`;
       $('shop').append(...GOODS.map((gd) => {
         const n = el(`<div class="item" data-g="${gd.id}"><div class="row"><h3>${gd.name}</h3><span class="push">${gd.cost} ${gd.cost > 1 ? 'coins' : 'coin'}</span></div><p>${gd.d}</p>
           <div class="row"><button class="step" type="button" aria-label="Return one ${gd.name}">−</button><b class="num"></b><button class="step" type="button" aria-label="Buy one ${gd.name}">+</button></div></div>`);
@@ -1022,7 +1051,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
         const ev = w.event && !none ? w.event + (w.down === 'cache' && own.cache > 1 ? ' The second one took over. ' : ' ') : '', txt = `${ev}Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
         $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; react($('fb').firstElementChild, ok, 'shocked'); say(`${pct}% served. ${txt}`);
         lines.push({ ok, t: `${w.name}: ${pct}% served. ${ev}${why}` });
-        const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade'; $('shop').hidden = true; $('fb').append(b.parentElement); show($('fb'));
+        const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade'; $('shop').hidden = true; b.parentElement.classList.remove('buy'); $('fb').append(b.parentElement); show($('fb'));
         b.onclick = () => {
           busy = false; bought = {};
           if (++i < 5) { coins += WAVES[i].coins; shop(); return; }
@@ -1105,7 +1134,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
   function defend(view, done) {
     let i = 0, score = 0, reasons = 0; const lines = [];
     (function duel() {
-      const k = DUELS[i]; rest();
+      const k = DUELS[i]; rest(); if (i) $('board').classList.add('running');
       view.innerHTML = `<div class="ask" id="ask"><p>Question ${i + 1} of 5</p><h3>${k.q}</h3></div><div class="cards" id="pos"></div><div class="view" id="why"></div><div id="fb"></div>`;
       think($('ask'));
       shuffle(k.o).forEach((o) => {
