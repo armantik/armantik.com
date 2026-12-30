@@ -190,6 +190,7 @@ button.card:not(:disabled):hover { border-color: var(--ink); background: var(--t
 .pips i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line-strong); }
 .pips i.on { background: var(--c); border-color: var(--c); }
 .note { border-left: 6px solid var(--c); padding: 6px 0 6px 14px; }
+.note.bad, .note.bad.has-me { border-color: var(--bad); background: var(--bad-soft); }
 
 /* stage 2 */
 .est { display: grid; gap: 14px; }
@@ -239,7 +240,8 @@ button { touch-action: manipulation; }
 .part:disabled { color: var(--muted); border-color: var(--line); border-style: dashed; cursor: default; }
 
 /* stage 4 */
-.sim { display: block; width: 100%; height: 230px; border-radius: 12px; background: var(--tint); }
+.sim { display: block; width: 100%; height: 230px; border-radius: 12px; background: var(--tint); transition: background-color .3s; }
+.sim.bad { background: var(--bad-soft); } /* a wave that loses clicks never looks green, whatever the stage color is */
 .shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .item { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
 .item .row { gap: 10px; }
@@ -556,7 +558,7 @@ button { touch-action: manipulation; }
   const show = (n, top) => { const b = n.getBoundingClientRect(); if (top) { n.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); return; } if (b.top < 70 || b.bottom > innerHeight - 10) n.scrollIntoView({ block: b.top < 70 ? 'start' : 'nearest', behavior: RM ? 'auto' : 'smooth' }); };
   const aim = (n) => { n.tabIndex = -1; n.focus({ preventScroll: true }); };
   const think = (host, top) => { stand(host, 'thinking'); $('talk').classList.add('away'); aim(host.querySelector('h3') || host); show(host, top); };
-  const react = (host, ok, bad) => { stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) { redrawn = performance.now(); if (document.activeElement === document.body) aim(host); show($('fb')); } else show(host); };
+  const react = (host, ok, bad) => { if (host.matches('.note')) host.classList.toggle('bad', !ok); stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) { redrawn = performance.now(); if (document.activeElement === document.body) aim(host); show($('fb')); } else show(host); };
   function confetti() {
     if (RM || !document.body.animate) return;
     const box = $('board').getBoundingClientRect();
@@ -1010,7 +1012,7 @@ button { touch-action: manipulation; }
           const s = a * 3.3, seg = Math.min(end, s), j = Math.min(2, Math.floor(seg)), f = seg - j;
           let x = seg >= end ? X[end] : X[j] + (X[j + 1] - X[j]) * f, y = cy + Math.sin(k * 2.4) * 34 * Math.sin(Math.PI * f) + Math.sin(k * 5.1) * 12;
           const past = Math.max(0, s - end);
-          if (past > 0 && lost) { y += past * past * 70 + past * 20; if (y > H - 36) continue; g.strokeStyle = bad; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); continue; }
+          if (past > 0 && lost) { if (r.served < 0.99) cv.classList.add('bad'); y += past * past * 70 + past * 20; if (y > H - 36) continue; g.strokeStyle = bad; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); continue; }
           if (past > 0) { g.globalAlpha = Math.max(0, 1 - past * 2); g.strokeStyle = good; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6 + past * 26, 0, 7); g.stroke(); g.globalAlpha = 1; continue; }
           g.fillStyle = hue[k % 6]; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill();
         }
@@ -1047,7 +1049,7 @@ button { touch-action: manipulation; }
       const w = WAVES[i], r = runWave(own, w); busy = true; draw(); $('run').disabled = true;
       if (i === 4) freeze(); $('coins2').hidden = true; show($('sim'));
       drawSim(r, w, () => {
-        const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; pts += 16 * r.served ** 3; all.push(r.served); tone(ok ? 'good' : 'bad');
+        const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; $('sim').classList.toggle('bad', !ok); pts += 16 * r.served ** 3; all.push(r.served); tone(ok ? 'good' : 'bad');
         const none = w.down === 'cache' && !own.cache, why = none && r.dbOk < 1 ? 'You had no cache, so every click hit the database.' : r.appOk < 1 && r.appOk <= r.dbOk ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
         const ev = w.event && !none ? w.event + (w.down === 'cache' && own.cache > 1 ? ' The second one took over. ' : ' ') : '', txt = `${ev}Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
         $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; react($('fb').firstElementChild, ok, 'shocked'); say(`${pct}% served. ${txt}`);
