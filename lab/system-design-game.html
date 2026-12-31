@@ -434,7 +434,7 @@ button { touch-action: manipulation; }
     <h2>How the grades work</h2>
     <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Five stages have a clock, and going over it costs 10 points. In Incident and Hot seat each question has its own clock, and running out scores zero. You can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
     <h2>Challenge a friend</h2>
-    <p>When you finish, you get a link with your grade in each stage. Whoever opens it plays against your scores. The scores travel in the link, and no server keeps them. It runs on trust, so play fair.</p>
+    <p>When you finish, you get a link with your grade in each stage. Whoever opens it plays against your scores. The scores travel in the link, so GitHub, which hosts this site, receives them when somebody opens it. This site has no database of them. It runs on trust, so play fair.</p>
     <p>To study first, read the <a href="system-design/url-shortener/index.html">URL shortener case study</a> or the <a href="system-design-casebook.html">System Design Casebook</a>.</p>
   </section>
 </div>
@@ -612,9 +612,9 @@ button { touch-action: manipulation; }
     [3, 'A redirect takes under 100 ms, and staying up comes first'], [4, 'Every click is counted, and a minute late is fine'], [5, 'Not today: accounts, billing, link previews']
   ];
   /* your own assumptions stay hidden in stage 2: each one is shown after the calculation that needs it (`as` in SUMS) */
-  const MINE = ['A month is 30 days, about 2.6 million seconds', 'Peak traffic is about twice the average', 'One link takes about 500 bytes', 'Codes use letters and digits: 62 characters'];
+  const MINE = ['A month is 30 days, about 2.6 million seconds', 'Peak traffic is about twice the average', 'One link takes about 500 bytes'];
   let told2 = []; /* the ones shown so far in this round */
-  const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters'];
+  const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters, from 62 letters and digits'];
   let asking = []; /* the round of stage 1 that is being played now */
   function sheet() {
     const live = cur === 0, has = (k) => (live ? asking : save.asked).includes(k), told = FACTS.filter(([k]) => !live || has(k));
@@ -728,10 +728,10 @@ button { touch-action: manipulation; }
   const TB = (n) => n >= 1000 ? +(n / 1000).toPrecision(2) + ' PB' : n >= 1 ? +n.toPrecision(2) + ' TB' : +(n * 1000).toPrecision(2) + ' GB';
   const SUMS = [
     { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second', as: 0 },
-    { q: 'How many redirects per second?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second', as: 1 },
+    { q: 'How many redirects per second, on average?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second', as: 1 },
     { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e5, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
     { q: 'How much storage is that?', unit: 1e12, given: '12 billion links. You decide how much space one link needs', loose: 1.3, as: 2, lo: 0.01, hi: 1e5, ans: 6, f: TB, why: 'A long URL, a short code, an owner and two dates fit in about 500 bytes. 12 billion × 500 bytes is 6 TB. One large machine can hold that.', s: 'Storage' },
-    { q: 'How long must the short code be?', given: '12 billion links. You decide which characters a code may use', as: 3, lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: 'With 62 choices per character, 62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
+    { q: 'How long must the short code be?', given: '12 billion links, and room to grow. A code may use a to z, A to Z and 0 to 9', lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: 'With 62 choices per character, 62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
   ];
   /* the numbers found so far: a question mark until the player has done that sum */
   const KNOWN = [['New links/s', '40'], ['Clicks/s', '4,000'], ['Links', '12B'], ['Storage', '6 TB'], ['Code length', '7']];
@@ -833,14 +833,15 @@ button { touch-action: manipulation; }
     names.forEach((n) => {
       const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${icon(n)}<span>${n}</span></button>`);
       b.onclick = () => { if (want) { const w = want; put[w] = n; nodeOf(w).classList.remove('bad'); held = null; want = phone() ? (SLOTS.find((s) => !put[s.id]) || { id: null }).id : null; nodeOf(want || w).focus({ preventScroll: true }); } else held = held === n ? null : n; tone('tap'); draw(); };
-      b.ondragstart = (e) => { held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
+      b.ondragstart = (e) => { if (busy || b.disabled) { e.preventDefault(); return; } held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
       b.dataset.n = n; $('tray').append(b);
     });
     SLOTS.forEach((s) => {
       const b = el(`<button class="slot" type="button" data-s="${s.id}" style="grid-area:${s.at}"></button>`);
       const place = () => {
         if (busy || locked[s.id]) return;
-        if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = want = null; tone('tap'); }
+        if (held && Object.keys(put).some((k) => locked[k] && put[k] === held)) held = null; /* a green box keeps its component */
+        else if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = want = null; tone('tap'); }
         else if (put[s.id]) { if (phone()) { want = s.id; held = null; } else { held = put[s.id]; want = null; } delete put[s.id]; }
         else want = want === s.id ? null : s.id;
         b.classList.remove('bad'); draw();
@@ -941,6 +942,7 @@ button { touch-action: manipulation; }
     function judge(id) { if (id !== 'client') { const ok = right(id); nodeOf(id).classList.toggle('good', ok); nodeOf(id).classList.toggle('bad', !ok); } }
     $('send').onclick = async () => {
       busy = true; held = want = null; tries++; rest(); $('fb').innerHTML = ''; draw();
+      if (tries === 2 || SLOTS.every((s) => right(s.id))) freeze(); /* the last answer is in, so the clicks run for free */
       if (!await trip()) return;
       busy = false;
       const good = SLOTS.filter((s) => right(s.id)), bad = SLOTS.filter((s) => !right(s.id));
@@ -957,7 +959,8 @@ button { touch-action: manipulation; }
       $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The clicks got lost.' : 'Everybody was redirected, and every click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'People were already on the long URL while the events sat in the queue.'}</p>`;
       react($('fb').firstElementChild, !bad.length);
       const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
-      b.onclick = () => done(score, SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` })), first === all);
+      const cost = first === all ? [] : [{ ok: false, t: `You got ${first} of ${all} right on the first try. A box you fix later earns 5 points, not 8, and only a perfect first try earns the 20 point bonus.` }];
+      b.onclick = () => done(score, cost.concat(SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` }))), first === all);
     };
     draw();
   }
@@ -1078,8 +1081,8 @@ button { touch-action: manipulation; }
       o: [['Copy hot links to every app server', 14], ['Split the keys over three more nodes', 4], ['Lower the time to live of every key', 0], ['Move the links to a bigger database', 0]],
       w: 'A hot key. One key lives on one node, so more nodes do not split it. A small copy in each app server does.' },
     { h: '04:10 Traffic tripled, but users did not', t: 'The database was slow for five seconds. It should be fine by now.', m: [['Real users', 'flat', '4,000/s'], ['Requests in', 'up', '12,000/s'], ['Database CPU', 'up', '98%'], ['Errors', 'up', '64%']],
-      o: [['Add random waits and a retry limit', 14], ['Raise the number of retries from 3 to 10', 0], ['Double the client timeout', 0], ['Drop all traffic until morning', 4]],
-      w: 'A retry storm. Clients that all retry at once keep a recovering system down. Longer, random waits and a retry limit let it breathe.' },
+      o: [['Add growing, random waits and a cap on total retries', 14], ['Raise the number of retries from 3 to 10', 0], ['Double the client timeout', 0], ['Drop all traffic until morning', 4]],
+      w: 'A retry storm. Clients that all retry at once keep a recovering system down. Longer, random waits and a cap on total retries give it time to recover.' },
     { h: '05:02 "I made a link and it says not found"', t: 'It works again after a few seconds. Only brand new links are affected.', m: [['New links', 'flat', '41/s'], ['Replica lag', 'climb', '8 s'], ['404 rate', 'climb', '3%'], ['Primary CPU', 'low', '22%']],
       o: [['Put new links in the cache at once', 14], ['Tell users to refresh the page', 0], ['Send every single read to the primary', 5], ['Add another read replica', 0]],
       w: 'Replica lag. The new link is on the primary, but the read went to a replica that is 8 seconds behind. With the link in the cache, its first clicks never ask the replica. Sending all reads to the primary works too, but gives up your replicas.' },
@@ -1099,9 +1102,9 @@ button { touch-action: manipulation; }
         const speed = o && o[1] === 14 ? (left === null ? 4 : Math.min(6, Math.ceil(left * 9))) : 0, p = (o ? o[1] : 0) + speed, ok = !!o && o[1] === 14;
         score += p; if (ok) right++; tone(ok ? 'good' : 'bad');
         view.querySelectorAll('.card').forEach((c) => { c.disabled = true; c.classList.add(c.dataset.p === '14' ? 'good' : c === b ? 'bad' : 'dim'); });
-        const word = ok ? `Fixed, +${p}.` : o ? `Not the cause, +${p}.` : 'Out of time, +0.';
+        const word = ok ? `Fixed, +${p}.` : o ? (p ? `Not the best fix, +${p}.` : 'That does not fix it, +0.') : 'Out of time, +0.';
         $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next alert' : 'See my grade'}</button></div></div>`;
-        react($('fb').querySelector('.note'), ok, o ? 'facepalm' : 'shocked'); say(`${word} ${k.w}`); lines.push({ ok, t: k.w.split('. ')[0].replace(/\.$/, '') + '.' });
+        react($('fb').querySelector('.note'), ok, o ? 'facepalm' : 'shocked'); say(`${word} ${k.w}`); lines.push({ ok, t: `<b>${k.h}</b><br>The fix: ${k.o.find((x) => x[1] === 14)[0]}. ${k.w}` });
         $('nx').focus({ preventScroll: true });
         $('nx').onclick = () => { if (++i < 5) page(); else done(score, lines, right === 5); };
       };
