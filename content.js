@@ -99,6 +99,13 @@ window.SITE = {
       ]
     },
     {
+      title: "System Design Interview Game",
+      href: "lab/system-design-game.html",
+      group: "system-design",
+      summary: "Play the whole interview: ask, estimate, sketch, survive the traffic, fix it at 3 am and defend it. Every stage gets a grade.",
+      tags: ["7 graded stages", "game"]
+    },
+    {
       title: "Rate Limiter",
       href: "lab/rate-limiter.html",
       group: "system-design",

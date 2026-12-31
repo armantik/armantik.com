@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>System Design Interview Game: 7 Graded Stages</title>
+<meta name="description" content="Play a full system design interview in your browser: seven graded stages, from questions and estimates to a live traffic simulator and a 3 am incident.">
+<meta property="og:title" content="System Design Interview Game: 7 Graded Stages">
+<meta property="og:description" content="Play a full system design interview in your browser: seven graded stages, from questions and estimates to a live traffic simulator and a 3 am incident.">
+<meta property="og:url" content="https://armantik.com/lab/system-design-game.html">
+<link rel="canonical" href="https://armantik.com/lab/system-design-game.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="armantik.com">
+<meta property="og:image" content="https://armantik.com/assets/system-design-game-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The system design interview game: seven graded stages, and Arman in a yellow cap thinking">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://armantik.com/assets/system-design-game-og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "@id": "https://armantik.com/lab/system-design-game.html#guide", "name": "System Design Interview Game: 7 Graded Stages", "description": "Play a full system design interview in your browser: seven graded stages, from questions and estimates to a live traffic simulator and a 3 am incident.", "url": "https://armantik.com/lab/system-design-game.html", "author": {"@type": "Person", "@id": "https://armantik.com/#person", "name": "Arman Ajabkhani", "url": "https://armantik.com/"}, "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Game", "about": ["System design interview", "Scalability", "Caching", "Capacity estimation", "Tradeoffs"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "armantik.com", "item": "https://armantik.com/"}, {"@type": "ListItem", "position": 2, "name": "Learning Lab", "item": "https://armantik.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "System Design Interview Game: 7 Graded Stages", "item": "https://armantik.com/lab/system-design-game.html"}]}]}</script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<script src="../assets/analytics.js" defer></script>
+<link rel="stylesheet" href="../assets/help-foot.css">
+<style>
+/* armantik.com bar: links this guide back to the site */
+.aa-labbar { --aa-ink: #16211F; --aa-muted: #4A5855; --aa-line: #DCE3E0; --aa-accent: #0F5C55;
+  max-width: 1160px; margin: 0 auto 14px; padding: 0 0 10px; border-bottom: 1px solid var(--aa-line);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px;
+  font: 500 13px/1.4 "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aa-labbar { --aa-ink: #E3EAE7; --aa-muted: #A3B1AD; --aa-line: #2B3633; --aa-accent: #5BB8AA; } }
+:root[data-theme="dark"] .aa-labbar { --aa-ink: #E3EAE7; --aa-muted: #A3B1AD; --aa-line: #2B3633; --aa-accent: #5BB8AA; }
+.aa-labbar a { color: var(--aa-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.aa-labbar a:hover { color: var(--aa-accent); }
+.aa-labbar .aa-home { color: var(--aa-ink); font-weight: 600; }
+.aa-labbar.aa-pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: 12px; }
+.aa-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.aa-labbar .aa-crumb { color: var(--aa-muted); }
+.aa-labbar button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--aa-line); border-radius: 999px;
+  background: transparent; color: var(--aa-muted); font: inherit; cursor: pointer; }
+.aa-labbar button:hover { color: var(--aa-accent); border-color: var(--aa-accent); }
+.aa-prob { max-width: 1160px; margin: -4px auto 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  font: 500 13px/1.5 "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; color: var(--aa-muted, #4A5855); }
+.aa-prob { --aa-muted: #4A5855; --aa-accent: #0F5C55; --aa-line: #DCE3E0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aa-prob { --aa-muted: #A3B1AD; --aa-accent: #5BB8AA; --aa-line: #2B3633; } }
+:root[data-theme="dark"] .aa-prob { --aa-muted: #A3B1AD; --aa-accent: #5BB8AA; --aa-line: #2B3633; }
+.aa-prob b { font-weight: 600; color: var(--aa-accent); text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
+.aa-prob a { color: var(--aa-accent); }
+.aa-prob span.aa-own { color: var(--aa-muted); }
+</style>
+</head>
+<body>
+<nav class="aa-labbar" aria-label="armantik.com"><a class="aa-home" href="../index.html"><svg data-logo="logo" viewBox="0 0 475.9 100" width="76" height="16" role="img" aria-label="Arman Ajabkhani" style="--logo-tick:var(--aa-accent)"><path fill="currentColor" d="M0 98.6 24.9 0H46.6L71.6 98.6H54.3L48.9 74.7H22.7L17.3 98.6ZM25.8 60.9H45.8L39.9 34.5Q38.4 27.8 37.3 22.5Q36.2 17.2 35.8 14.7Q35.4 17.2 34.4 22.5Q33.4 27.8 31.8 34.3ZM89.1 98.6V24.3H105V38.5H109.2L104.2 47.2Q104.2 35.1 109.6 29.1Q115 23 125.5 23Q137.6 23 144.5 30.4Q151.4 37.8 151.4 50.9V56.4H133.6V52.2Q133.6 45 129.9 41.1Q126.2 37.2 119.7 37.2Q113.1 37.2 109.5 41.1Q105.9 45 105.9 52.2V98.6ZM164.5 98.6V24.3H178.2V34.3H181.1L178.8 36.8Q178.8 30.5 182.3 26.8Q185.8 23 191.4 23Q197.3 23 200.6 27.8Q203.9 32.7 203.9 40.9L200.9 34.3H205.5L203.8 36.8Q203.8 30.5 207.3 26.8Q210.8 23 216.6 23Q223.5 23 227.6 28.1Q231.6 33.2 231.6 42V98.6H216.8V42.7Q216.8 39.1 215.1 37Q213.5 34.9 210.4 34.9Q207.4 34.9 205.7 36.9Q204.1 38.9 204.1 42.7V98.6H191.9V42.7Q191.9 38.9 190.3 36.9Q188.6 34.9 185.5 34.9Q182.4 34.9 180.9 36.9Q179.3 38.9 179.3 42.7V98.6ZM270.8 100Q259.3 100 252.7 93.9Q246.1 87.8 246.1 77.6Q246.1 66.6 253.4 60.7Q260.7 54.7 274.1 54.7H292.6V48.4Q292.6 43 289.1 39.9Q285.5 36.9 279.5 36.9Q273.9 36.9 270.3 39.3Q266.6 41.8 265.9 45.9H249.5Q250.7 35.4 258.9 29.2Q267.2 23 280 23Q293.6 23 301.6 29.8Q309.5 36.6 309.5 48.2V98.6H293.1V85.7H290.4L293.1 82Q293.1 90.3 287 95.1Q280.9 100 270.8 100ZM276.4 87.3Q283.5 87.3 288 83.6Q292.6 80 292.6 74.2V65.1H274.3Q269.2 65.1 266.1 68.1Q263 71.1 263 75.9Q263 81.2 266.6 84.3Q270.1 87.3 276.4 87.3ZM330 98.6V24.3H346.5V38.5H351.1L346.5 42.4Q346.5 33.2 351.8 28.1Q357.2 23 366.5 23Q377.4 23 384 30.3Q390.5 37.6 390.5 49.9V98.6H373.6V51.6Q373.6 44.9 370.1 41.2Q366.6 37.6 360.3 37.6Q354.1 37.6 350.5 41.4Q346.9 45.1 346.9 52.2V98.6Z"/><path style="fill:var(--logo-tick,#0F5C55)" d="M426.0 49.3 436.3 89.7 458.9 0.0 475.9 0.0 451.0 98.6 438.5 98.6 434.0 98.6 421.5 98.6 409.0 49.3Z"/></svg></a><span class="aa-right"><a class="aa-crumb" href="index.html#system-design">Lab / System design</a><a href="index.html">← All Lab guides</a><button type="button" data-theme-toggle aria-label="Switch theme">Theme</button></span></nav>
+<link rel="stylesheet" href="../assets/fonts/lab.css">
+<style>
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/kalam-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/fonts/kalam-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+/* System design interview game. One marker color per stage: --c is the bright fill (always with dark --on-c text on it),
+   --tint is a light wash of it over the board. Everything else is the site's own ink and paper. */
+:root {
+  --bg: #FAFBF9; --board: #FFFFFF; --ink: #16211F; --muted: #4A5855; --line: #DCE3E0; --line-strong: #9CABA6;
+  --accent: #0F5C55; --good: #1a774d; --good-soft: #ddf2e6; --bad: #b5301f; --bad-soft: #fbe6e2; --on-c: #16211F; --tint-a: 20%;
+  --body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --hand: "Kalam", "Comic Sans MS", cursive;
+  --c1: #FF7D6B; --c2: #FFA94D; --c3: #FFCD1C; --c4: #58CF84; --c5: #5CB3FF; --c6: #B394FF; --c7: #FF86BE;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1614; --board: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD; --line: #2B3835; --line-strong: #4A5B56;
+  --accent: #5BB8AA; --good: #52c98f; --good-soft: #15362a; --bad: #ff8d7b; --bad-soft: #3d1f1a; --tint-a: 15%; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F1614; --board: #151E1B; --ink: #E3EAE7; --muted: #A3B1AD; --line: #2B3835; --line-strong: #4A5B56;
+  --accent: #5BB8AA; --good: #52c98f; --good-soft: #15362a; --bad: #ff8d7b; --bad-soft: #3d1f1a; --tint-a: 15%; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); padding: 28px 20px 48px; }
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 20px; }
+.top { display: grid; gap: 6px; }
+h1 { font: 700 clamp(30px, 5.4vw, 48px)/1.05 var(--body); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 62ch; font-size: 17px; }
+
+/* the route: seven stations on one line */
+.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.route li { position: relative; display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.route li::before { content: ""; position: absolute; top: 21px; left: -50%; width: 100%; height: 8px; background: var(--line); }
+.route li:first-child::before { display: none; }
+.route li.open::before { background: linear-gradient(90deg, var(--prev), var(--c)); }
+.stop { position: relative; z-index: 1; width: 50px; height: 50px; border-radius: 50%; border: 4px solid var(--line); background: var(--bg); color: var(--muted);
+  font: 800 19px/1 var(--body); padding: 0; cursor: pointer; }
+.open .stop { background: var(--c); border-color: var(--c); color: var(--on-c); }
+.stop:disabled { cursor: not-allowed; }
+.now .stop { outline: 3px solid var(--ink); outline-offset: 3px; }
+.stop-name { font-size: 13.5px; line-height: 1.2; color: var(--muted); text-align: center; }
+.now .stop-name { color: var(--ink); font-weight: 700; }
+
+.hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 15px; }
+.rank { font-weight: 700; }
+.xp { flex: 1 1 160px; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5), var(--c6), var(--c7)); background-size: var(--full, 100%) 100%; transition: width .6s; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tog { font: 500 14px var(--body); min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer; }
+.tog[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* the tools above the board: clock, assumptions, calculator */
+.kit { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0 10px; background: var(--bg); }
+.clk { margin-right: auto; display: inline-flex; align-items: center; gap: 10px; }
+.clk b { font-size: 27px; line-height: 1; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 8px 12px; min-width: 96px; text-align: center; }
+.clk.low b { background: var(--bad); }
+.tool { font: 700 15px/1.2 var(--body); min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; }
+.tool[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.pop { position: absolute; top: 62px; right: 0; width: min(480px, 100%); max-height: min(72vh, 620px); overflow: auto; background: var(--board); border: 2px solid var(--ink); border-radius: 14px; padding: 0 16px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }
+.pop.calc { width: 316px; }
+.pop-h { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; background: var(--board); padding: 10px 0; font-weight: 700; touch-action: none; }
+.calc .pop-h { cursor: grab; }
+.x { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font: 400 24px/1 var(--body); cursor: pointer; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.board .sheet .sh, .sheet .sh { font: 700 16px/1.3 var(--body); margin: 0 0 8px; }
+.sheet ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
+.sheet .new { color: var(--muted); }
+.view .sheet > div { background: var(--tint); border-radius: 12px; padding: 14px 16px; }
+.view .sheet ul { font-size: 16px; }
+#cx { width: 100%; font: 500 18px var(--mono); padding: 10px; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); }
+#cr { display: block; min-height: 34px; margin: 6px 0; text-align: right; font: 700 22px/34px var(--mono); }
+#cr.small { font: 500 15px/34px var(--body); color: var(--muted); }
+.result a, .board p > a { display: inline-block; padding: 9px 0; }
+.keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.keys button { min-height: 44px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 17px var(--body); cursor: pointer; }
+.keys sup { font-size: 12px; line-height: 0; }
+.keys .op { background: var(--c5); color: var(--on-c); border-color: var(--c5); }
+.keys .un { background: var(--c3); color: var(--on-c); border-color: var(--c3); }
+.keys .w2 { grid-column: span 2; } .keys .w3 { grid-column: span 3; }
+.kit button:focus-visible, .kit input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the board */
+.board { scroll-margin-top: 74px; background: var(--board); border: 2px solid var(--line-strong); border-top: 10px solid var(--c); border-radius: 14px; padding: clamp(16px, 3vw, 30px); display: grid; gap: 20px; min-width: 0; --tint: color-mix(in srgb, var(--c) var(--tint-a), var(--board)); }
+.board h2 { margin: 0; font: 700 clamp(25px, 4vw, 34px)/1.2 var(--hand); outline: none; }
+.board h3 { margin: 0; font: 700 18px/1.3 var(--body); }
+.board p { margin: 0; }
+.talk { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 22px; align-items: end; border-bottom: 2px solid var(--line-strong); }
+#spot { display: flex; align-items: flex-end; justify-content: center; height: 132px; }
+#me { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.talk.away { grid-template-columns: minmax(0, 1fr); }
+.talk.away #spot { display: none; }
+/* where he goes to think or react: he stands on the bottom edge, at the right */
+.has-me { position: relative; min-height: 134px; padding-right: 196px !important; }
+.has-me #me { position: absolute; right: 4px; bottom: 0; width: 180px; height: 128px; object-fit: contain; object-position: right bottom; }
+.ask, .card, #fb, .claim, .sim, #why, .wide { scroll-margin: 80px 0 16px; }
+.board [tabindex="-1"]:focus { outline: none; }
+#title, #bubble, .ask, .duel-line, .vs { overflow-wrap: anywhere; min-width: 0; }
+.wide { grid-column: 1 / -1; }
+[hidden] { display: none !important; }
+.ask { background: var(--tint); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; align-content: center; font-size: 17px; }
+.ask h3 { font-size: 20px; }
+.note.has-me { background: var(--tint); border-radius: 0 14px 14px 0; padding-top: 14px; padding-bottom: 14px; }
+.say { display: grid; gap: 8px; align-self: center; padding-bottom: 18px; }
+.bubble { position: relative; background: var(--tint); border-radius: 16px 16px 4px 16px; padding: 14px 18px; font: 400 18px/1.45 var(--hand); }
+.rule { color: var(--muted); max-width: 70ch; }
+.view { display: grid; gap: 18px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.push { margin-left: auto; }
+
+.go { font: 700 17px/1.2 var(--body); min-height: 50px; padding: 12px 24px; border: 0; border-radius: 12px; background: var(--c); color: var(--on-c); cursor: pointer; box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 62%, #16211F); }
+.go:hover { filter: brightness(1.05); }
+.go:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 62%, #16211F); }
+.go:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.alt { font: 600 16px/1.2 var(--body); min-height: 46px; padding: 10px 18px; border: 2px solid var(--line-strong); border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.alt:hover { border-color: var(--ink); }
+.board button:focus-visible, .board a:focus-visible, .board input:focus-visible, .stop:focus-visible, .tog:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* answer cards, shared by several stages */
+.asked { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 16px; background: var(--board); border-top: 2px solid var(--line); }
+.cards:has(+ .asked) .card { scroll-margin-bottom: 110px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { text-align: left; font: 500 16px/1.4 var(--body); color: var(--ink); background: var(--board); border: 2px solid var(--line-strong); border-radius: 12px; padding: 14px 16px; cursor: pointer; min-height: 56px; display: grid; gap: 6px; align-content: start; }
+button.card:not(:disabled):hover { border-color: var(--ink); background: var(--tint); }
+.card:disabled { cursor: default; color: var(--ink); }
+.card small { font-size: 15px; color: var(--muted); font-weight: 400; }
+.card.good { border-color: var(--good); background: var(--good-soft); }
+.card.bad { border-color: var(--bad); background: var(--bad-soft); }
+.card.good small, .card.bad small { color: var(--ink); }
+.card.dim { color: var(--muted); border-color: var(--line); }
+.mark { font-weight: 700; }
+.good > .mark, .t-good { color: var(--good); } .bad > .mark, .t-bad { color: var(--bad); }
+.pips { display: flex; gap: 7px; }
+.pips i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line-strong); }
+.pips i.on { background: var(--c); border-color: var(--c); }
+.note { border-left: 6px solid var(--c); padding: 6px 0 6px 14px; }
+.note.bad, .note.bad.has-me { border-color: var(--bad); background: var(--bad-soft); }
+
+/* stage 2 */
+.est { display: grid; gap: 14px; }
+.est output { font: 700 clamp(30px, 6vw, 46px)/1.1 var(--hand); }
+.est input { width: 100%; accent-color: var(--c); height: 44px; margin: 0; }
+.ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+
+/* stage 3 */
+.sketch { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(14px, 6vw, 70px); }
+.sketch > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#wires path { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+#wires path.wait { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 7 6; }
+#wires circle { stroke: #16211F; stroke-width: 2; }
+.tray[hidden] { display: none; }
+.tray-h { display: none; }
+button { touch-action: manipulation; }
+.known { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.known div { border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+.known dt { font: 400 14px/1.2 var(--body); color: var(--muted); }
+.known dd { margin: 2px 0 0; font: 700 22px/1.1 var(--hand); }
+.known div.new { border-color: var(--good); background: var(--good-soft); }
+#wires path.fresh { stroke-dasharray: 1; animation: draw .55s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+#dots { z-index: 3; }
+#dots circle { stroke: #16211F; stroke-width: 2.5; }
+.bit-mail { fill: #FFFFFF; stroke: #16211F; stroke-width: 2; stroke-linejoin: round; }
+.ico { flex: none; width: 58px; height: 58px; border-radius: 13px 11px 14px 10px; padding: 6px; fill: none; stroke: #16211F; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.part .ico { width: 38px; height: 38px; padding: 4px; border-radius: 9px; }
+.slot .ico { position: static; justify-self: center; height: 58px; }
+.slot b { font-weight: 700; } .what { font: 700 34px/1 var(--hand); }
+.slot.full .ico { animation: land .28s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes land { from { transform: scale(.6) rotate(-8deg); } }
+.peek { position: absolute; z-index: 4; width: 112px; height: 92px; margin-top: -88px; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
+.slot { position: relative; min-height: 86px; border: 3px dashed var(--line-strong); border-radius: 12px; background: var(--board); color: var(--ink); font: 700 16px/1.2 var(--body); padding: 8px 6px; display: grid; gap: 4px; place-content: center; text-align: center; cursor: pointer; min-width: 0; }
+.slot small { font: 400 14px/1.25 var(--body); color: var(--muted); }
+.slot.full { border-style: solid; border-color: var(--ink); background: var(--tint); }
+.slot.full small { color: var(--ink); }
+.slot.good { border-color: var(--good); background: var(--good-soft); }
+.slot.bad { border-color: var(--bad); background: var(--bad-soft); }
+.slot.fixed { cursor: default; border: 3px solid var(--ink); }
+.bench { display: block; min-width: 0; }
+.bench .sketch { margin-top: 18px; }
+.slot.want { border-style: solid; border-color: var(--ink); background: var(--tint); box-shadow: 0 0 0 3px var(--c); }
+.tray { display: flex; flex-wrap: wrap; gap: 10px; }
+.part { font: 600 15px/1.2 var(--body); min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--ink); background: var(--board); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
+.part[aria-pressed="true"] { background: var(--c); color: var(--on-c); border-color: var(--on-c); }
+.part:disabled { color: var(--muted); border-color: var(--line); border-style: dashed; cursor: default; }
+
+/* stage 4 */
+.sim { display: block; width: 100%; height: 230px; border-radius: 12px; background: var(--tint); transition: background-color .3s; }
+.sim.bad { background: var(--bad-soft); } /* a wave that loses clicks never looks green, whatever the stage color is */
+.shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.item { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+.item .row { gap: 10px; }
+.item p { font-size: 15px; color: var(--muted); }
+.step { width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--ink); background: transparent; color: var(--ink); font: 700 20px/1 var(--body); cursor: pointer; }
+.step:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+.coins { display: inline-block; background: var(--c3); color: #16211F; border-radius: 16px; padding: 3px 13px; font-weight: 700; }
+
+/* stage 5 */
+.dash { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric { background: var(--tint); border-radius: 12px; padding: 10px 12px; min-width: 0; font-size: 14px; }
+.metric b { display: block; font: 700 20px/1.3 var(--mono); }
+.metric svg { display: block; width: 100%; height: 44px; margin-top: 4px; }
+.metric polyline { fill: none; stroke: var(--c); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.clock { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.clock i { display: block; height: 100%; background: var(--c); width: 100%; }
+
+/* stage 7 */
+.claim { background: var(--tint); border-radius: 14px; padding: 26px 22px; min-height: 130px; display: grid; place-content: center; text-align: center; font: 700 clamp(21px, 3.4vw, 28px)/1.35 var(--hand); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.duo .go { min-height: 66px; font-size: 20px; }
+
+.claim { gap: 10px; }
+.claim .ctx { font: 400 17px/1.45 var(--body); }
+.card[aria-pressed="true"] { border-color: var(--ink); background: var(--tint); box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* results */
+.share { background: var(--tint); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.share label { font-weight: 700; margin-bottom: -6px; }
+.share input { width: 100%; max-width: 340px; min-height: 46px; font: 400 16px var(--body); color: var(--ink); background: var(--board); border: 2px solid var(--line-strong); border-radius: 10px; padding: 8px 14px; }
+.duel-line { background: var(--tint); border-radius: 10px; padding: 10px 14px; }
+.vs { border: 2px solid var(--ink); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.board .vs h3 { font: 700 clamp(22px, 4vw, 30px)/1.2 var(--hand); }
+.vs-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(90px, auto); gap: 12px; align-items: center; font-size: 15px; }
+.vs-row .num { font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; max-width: 190px; }
+.vs-bars { display: grid; gap: 4px; }
+.vs-bar { height: 13px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.vs-bar i { display: block; height: 100%; background: var(--c); border-radius: 7px; }
+.vs-bar.his i { background: var(--ink); }
+.share textarea { width: 100%; font: 400 16px/1.5 var(--body); color: var(--ink); background: var(--board); border: 2px solid var(--line-strong); border-radius: 10px; padding: 12px 14px; resize: vertical; field-sizing: content; }
+.share .go { background: #0A66C2; color: #FFFFFF; box-shadow: 0 5px 0 #07468a; text-decoration: none; display: inline-flex; align-items: center; }
+.result { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 26px; align-items: start; }
+.stamp { position: relative; width: 180px; height: 180px; border-radius: 50%; background: var(--c); color: var(--on-c); display: grid; place-content: center; text-align: center; font: 700 96px/1 var(--hand); transform: rotate(-8deg); }
+.stamp small { font: 700 17px/1 var(--body); margin-top: -8px; }
+.stamp.in { animation: stamp .35s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes stamp { from { transform: rotate(14deg) scale(1.9); opacity: 0; } }
+.lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.lines li { padding-left: 26px; position: relative; }
+.lines li::before { position: absolute; left: 0; font-weight: 700; content: "✓"; color: var(--good); }
+.lines li.no::before { content: "✗"; color: var(--bad); }
+.badge { display: inline-block; background: var(--ink); color: var(--bg); border-radius: 18px; padding: 5px 16px; font-weight: 700; }
+.report { width: 100%; border-collapse: collapse; }
+.report th, .report td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.report .g { display: inline-grid; place-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: var(--on-c); font: 700 20px/1 var(--hand); padding-top: 4px; }
+.verdict { font: 700 clamp(40px, 8vw, 72px)/1.05 var(--hand); }
+.bit { position: fixed; z-index: 9; width: 11px; height: 16px; top: 0; left: 0; pointer-events: none; }
+
+/* the text under the game */
+.about { display: grid; gap: 12px; margin-top: 20px; }
+.about h2 { margin: 12px 0 0; font: 700 25px/1.2 var(--body); letter-spacing: -.01em; }
+.about p { margin: 0; max-width: 70ch; }
+.about a { color: var(--accent); text-underline-offset: 3px; }
+.about ol { margin: 0; padding-left: 24px; display: grid; gap: 7px; max-width: 72ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .clk-t { display: none; }
+  #spot { height: 84px; }
+  .has-me { min-height: 104px; padding-right: 112px !important; }
+  .has-me #me { width: 104px; height: 92px; right: 2px; }
+  .ask { padding: 12px 14px; font-size: 16px; }
+  .ask h3 { font-size: 18px; }
+  .clk b { font-size: 21px; min-width: 76px; padding: 10px 8px; }
+  .kit { gap: 8px; }
+  .tool { padding: 8px 11px; font-size: 14.5px; }
+  .pop { max-height: 62vh; }
+  .pop.calc { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: none; border-radius: 14px 14px 0 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .calc .pop-h { padding: 0; }
+  #cx { padding: 7px 10px; }
+  #cr { min-height: 28px; line-height: 28px; margin: 2px 0; }
+  #cr.small { line-height: 28px; }
+  .keys { gap: 5px; }
+  .view .sheet { grid-template-columns: minmax(0, 1fr); }
+  body { padding: 20px 14px 40px; }
+  .stop { width: 44px; height: 44px; font-size: 17px; border-width: 3px; }
+  .route li::before { top: 19px; height: 6px; }
+  .stop-name { display: none; }
+  .talk { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
+  .bubble { font-size: 17px; padding: 12px 14px; }
+  .cards, .result { grid-template-columns: minmax(0, 1fr); }
+  .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stamp { width: 140px; height: 140px; font-size: 74px; justify-self: center; }
+  .slot { font-size: 13px; }
+  .slot small { font-size: 12.5px; }
+  .sketch { gap: 28px 22px; }
+  .view > .row > span.push { margin-left: 0; flex-basis: 100%; order: -1; }
+  .view > .row > span.coins.push { flex-basis: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .stamp.in { animation: none; } .xp i { transition: none; } }
+@media (max-width: 700px) {
+  .lede, .hud.zero { display: none; }
+  .known { gap: 5px; }
+  .known div { padding: 5px 4px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .known dt { font-size: 12.5px; }
+  .known dd { font-size: 18px; }
+  .bubble { font-size: 16px; padding: 10px 12px; }
+  .view > .rule { font-size: 15.5px; line-height: 1.45; }
+  /* the components wait in a sheet at the bottom, which opens for the box that was tapped */
+  .tray { display: none; }
+  .tray.open { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; background: var(--board); border: 2px solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0; padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .22); }
+  .tray.open[hidden] { display: none; }
+  .tray-h { position: sticky; top: 0; z-index: 1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--board); padding: 6px 0 4px; font: 700 15.5px/1.3 var(--body); }
+  .shop { gap: 8px; }
+  .item { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 12px; }
+  .item > .row:first-child { grid-column: 1; }
+  .item > p { grid-column: 1; font-size: 14.5px; line-height: 1.35; }
+  .item > .row:last-child { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
+  .sim { height: 176px; }
+  .buy { position: sticky; bottom: 0; z-index: 5; background: var(--board); border-top: 2px solid var(--line); padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .board.running .once { display: none; }
+}
+@media (max-width: 700px), (max-height: 560px) { .board.running .talk, .board.running .intro { display: none; } }
+@media (max-width: 700px) and (max-height: 560px) {
+  .pop.calc { position: absolute; top: 62px; bottom: auto; left: auto; right: 0; width: 316px; max-height: calc(100vh - 74px); border-radius: 14px; }
+}
+#fb > .row { margin-top: 18px; }
+.card.good[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
+.card.bad[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px var(--bad); }
+@media (max-width: 700px) {
+  .slot .ico { width: 36px; height: 36px; padding: 3px; }
+  .slot.full small { display: none; }
+  .slot.full[data-s="stats"].good small { display: block; }
+  .slot { min-height: 80px; padding: 5px 4px; gap: 2px; line-height: 1.15; }
+  .slot .what { font-size: 24px; }
+  .slot.fixed small { display: none; }
+  .part { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; font-size: 12.5px; line-height: 1.15; text-align: center; min-width: 0; }
+  .part .ico { width: 30px; height: 30px; padding: 3px; }
+}
+@media (max-width: 385px) { .slot { font-size: 12px; } .sketch { gap: 28px 18px; } }
+@media (prefers-reduced-motion: reduce) { #wires path.fresh, .slot.full .ico { animation: none; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <h1>The system design interview game</h1>
+    <p class="lede">One question, seven stages, a grade after each one. Score at least a C to open the next stage, and finish with a hiring decision.</p>
+  </header>
+  <ol class="route" id="route" aria-label="Stages"></ol>
+  <div class="hud" id="hud">
+    <span>Level: <span class="rank" id="rank">Candidate</span></span>
+    <span class="xp" aria-hidden="true"><i id="xp"></i></span>
+    <span class="num" id="pts">0 / 700</span>
+    <button class="tog" type="button" id="t-timer" aria-pressed="true">Timer on</button>
+    <button class="tog" type="button" id="t-sound" aria-pressed="false">Sound off</button>
+  </div>
+  <div class="play">
+  <div class="kit" id="kit" hidden>
+    <span class="clk" id="clk"><span class="clk-t" id="clk-l">Time left</span> <b class="num" id="clk-n" role="timer" aria-labelledby="clk-l"></b></span>
+    <button class="tool" type="button" id="b-facts" aria-expanded="false" aria-controls="facts">Assumptions</button>
+    <button class="tool" type="button" id="b-calc" aria-expanded="false" aria-controls="calc">Calculator</button>
+    <div class="pop" id="facts" role="dialog" aria-label="Shared assumptions" hidden></div>
+    <div class="pop calc" id="calc" role="dialog" aria-label="Calculator" hidden></div>
+  </div>
+  <section class="board" id="board" aria-label="Game" style="--c:var(--c3)">
+    <div class="talk" id="talk">
+      <div class="say">
+        <h2 id="title" tabindex="-1">Ready when you are</h2>
+        <p class="bubble" id="bubble">Hi, I'm your interviewer today. Design a URL shortener: a long link goes in, a short one comes out, and clicking the short one takes you to the long one.</p>
+      </div>
+      <div id="spot"><img id="me" src="../assets/character/waving.webp" width="960" height="561" alt="Drawing of Arman in a yellow cap, playing the interviewer"></div>
+    </div>
+    <div class="view" id="view">
+      <p class="rule">You will ask questions, do the math, draw the design, keep it alive under traffic, fix it at 3 am and defend your choices. It takes about 15 minutes, and your best grades are saved in this browser.</p>
+      <div class="row"><button class="go" type="button" id="start">Start the interview</button></div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+  </div>
+
+  <section class="about">
+    <h2>What each stage tests</h2>
+    <ol>
+      <li><b>Clarify.</b> You get five questions. Spend them on what changes the design.</li>
+      <li><b>Estimate.</b> Assume what nobody told you, and turn monthly numbers into requests per second and terabytes.</li>
+      <li><b>Sketch.</b> Put each component where it belongs, then watch the clicks run through your drawing.</li>
+      <li><b>Scale.</b> Five waves of traffic and a small budget. Buy what the next wave needs, and think about what can break.</li>
+      <li><b>Incident.</b> Read the graphs, find the cause and pick the fix before the clock runs out.</li>
+      <li><b>Defend.</b> Take a position, then give the reason that really supports it.</li>
+      <li><b>Hot seat.</b> Twelve short situations, each with a claim. True or false, 25 seconds each.</li>
+    </ol>
+    <h2>How the grades work</h2>
+    <p>Every stage is worth 100 points: S from 95, A from 85, B from 70, C from 55. Below that is a D, and you play the stage again. Five stages have a clock, and going over it costs 10 points. In Incident and Hot seat each question has its own clock, and running out scores zero. You can switch the timer off at the top. The final decision uses the average of your seven best scores: Strong hire from 90, Hire from 78, Lean hire from 65. This is a game, so a real interviewer will weigh things differently.</p>
+    <h2>Challenge a friend</h2>
+    <p>When you finish, you get a link with your grade in each stage. Whoever opens it plays against your scores. The scores travel in the link, so GitHub, which hosts this site, receives them when somebody opens it. This site has no database of them. It runs on trust, so play fair.</p>
+    <p>To study first, read the <a href="system-design/url-shortener/index.html">URL shortener case study</a> or the <a href="system-design-casebook.html">System Design Casebook</a>.</p>
+  </section>
+</div>
+<aside class="aa-helpfoot" id="help-foot" aria-labelledby="help-foot-h">
+  <div class="aa-hf-main">
+    <p class="aa-hf-label">/help</p>
+    <h2 class="aa-hf-h" id="help-foot-h">How can I help?</h2>
+    <ul class="aa-hf-list">
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Hard to understand?</b> Tell me which part, and I'll explain it another way.</span></li>
+      <li><svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg><span><b>Interview soon?</b> We can practice it together before the real one.</span></li>
+    </ul>
+  </div>
+  <div class="aa-hf-side">
+    <p class="aa-hf-write">Write to me</p>
+    <div class="aa-hf-contact">
+      <span class="email-img" role="img" aria-label="Email address (use Copy email or Email me)"></span>
+      <a class="ico-link" data-link="ask" href="https://docs.google.com/forms/d/e/1FAIpQLSc_x_prXVaSssiuNMqdATwNN5P5FHgB2FE7v49tN9TM30wnEQ/viewform" target="_blank" rel="noopener" aria-label="Ask me: a short form"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M43.8 6.3 C43.8 6.3, 43.8 6.3, 43.8 6.3 M22.9 28.8 C30.0 28.5, 37.3 20.4, 41.3 13.1 M27.0 32.5 C30.6 26.1, 33.8 22.6, 42.0 13.5 M27.6 34.5 C30.2 31.3, 36.4 26.0, 41.5 17.9 M29.4 32.8 C31.3 30.8, 35.5 24.2, 40.9 19.9 M27.8 35.6 C32.1 34.5, 31.2 33.9, 38.3 28.3 M29.0 37.2 C32.0 32.6, 35.4 31.3, 39.0 26.2 M32.0 37.4 C32.8 36.2, 34.6 35.4, 36.6 33.2 M32.3 38.3 C32.7 36.8, 33.6 35.4, 36.9 32.8 M33.2 41.1 C34.1 40.7, 34.3 39.8, 34.8 39.4 M33.4 41.1 C33.7 40.7, 34.1 40.2, 34.9 39.6" stroke-width="1.7"/><path d="M1.5 21.6 C11.0 19.5, 18.1 17.1, 42.6 5.6 M4.4 21.6 C16.5 15.9, 30.3 11.0, 44.2 7.0 M43.9 7.1 C39.5 20.9, 36.4 30.1, 31.9 41.4 M44.5 5.7 C40.0 15.5, 39.4 25.9, 34.7 41.4 M35.7 42.7 C31.5 38.4, 24.8 31.5, 24.8 28.1 M34.5 42.8 C31.1 37.7, 27.4 34.9, 24.6 30.5 M26.1 28.6 C19.6 30.2, 15.5 26.9, 4.2 21.0 M24.3 30.8 C19.6 26.9, 13.2 24.9, 3.3 22.7" stroke-width="2.9"/><path d="M45.1 4.3 C40.8 10.0, 35.5 17.1, 24.1 27.5 M44.8 7.2 C37.9 15.5, 30.7 23.8, 24.8 30.7" stroke-width="2.9"/><path d="M23.8 31.0 C22.6 31.0, 23.9 34.8, 22.8 40.3 M23.4 30.2 C23.2 34.3, 22.2 37.6, 21.4 40.2 M21.5 40.7 C25.0 38.1, 26.2 35.9, 28.5 35.9 M21.5 40.1 C23.1 38.7, 24.3 37.5, 27.7 35.1" stroke-width="2.9"/><path d="M3.2 34.3 C5.7 34.0, 6.4 33.2, 11.2 29.3 M3.7 33.7 C6.9 32.8, 10.8 30.4, 11.7 30.0" stroke-width="2.9"/><path d="M8.9 41.7 C10.7 41.5, 11.2 41.1, 15.8 37.7 M7.8 42.5 C10.3 41.2, 11.4 40.2, 15.9 36.9" stroke-width="2.9"/></svg><span class="ico-cap">ask me</span></a>
+      <button class="copy-ico" type="button" data-copy-email aria-label="Copy email"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.0 5.1 C15.0 5.1, 15.0 5.1, 15.0 5.1 M15.5 8.4 C16.3 8.7, 17.0 5.7, 19.4 5.0 M15.6 9.3 C17.2 7.7, 18.5 5.5, 19.2 4.5 M15.7 14.4 C17.4 13.8, 19.2 11.0, 22.8 3.8 M14.4 13.5 C18.5 11.4, 20.8 7.3, 23.0 5.7 M14.3 21.0 C15.9 16.3, 21.5 11.6, 28.6 6.8 M14.9 19.6 C19.5 12.2, 24.3 6.8, 25.9 4.6 M14.3 22.8 C20.3 15.0, 27.3 8.1, 32.1 5.2 M14.1 22.8 C19.8 16.9, 27.9 11.4, 29.9 5.1 M12.2 29.5 C24.8 20.8, 30.1 9.4, 33.3 2.2 M15.1 26.6 C22.3 20.4, 30.6 10.7, 34.9 5.2 M16.0 34.3 C21.6 25.1, 31.9 17.2, 40.6 3.9 M15.8 32.7 C19.3 25.9, 26.8 17.7, 40.3 5.5 M16.2 37.3 C25.4 27.9, 25.8 24.6, 42.9 9.4 M17.7 35.9 C21.6 29.6, 28.1 21.1, 41.8 6.8 M19.1 33.2 C23.3 27.1, 30.3 20.8, 43.3 8.9 M20.8 34.5 C24.9 27.9, 31.0 23.6, 42.2 9.9 M26.8 32.3 C33.8 26.1, 39.9 19.0, 42.7 13.1 M24.8 35.5 C28.6 29.4, 32.7 25.1, 40.4 17.4 M27.1 35.9 C30.7 29.8, 33.4 28.6, 44.3 20.6 M29.3 34.5 C34.2 31.1, 37.6 25.0, 40.9 20.0 M30.8 36.7 C34.8 31.6, 35.1 32.4, 41.6 25.7 M32.7 35.9 C34.7 31.8, 39.3 27.3, 40.7 24.9 M35.3 34.6 C37.1 33.2, 40.4 32.1, 41.9 28.5 M35.8 35.4 C36.8 34.0, 38.9 33.1, 41.4 28.9 M40.4 35.2 C40.5 34.9, 40.9 34.8, 41.1 34.5 M40.4 35.2 C40.7 34.9, 41.0 34.6, 41.1 34.5" stroke-width="1.7"/><path d="M14.0 7.4 C19.9 4.6, 24.7 6.8, 42.0 3.1 M14.0 5.5 C24.7 5.1, 33.3 3.9, 41.4 6.2 M43.1 6.1 C40.8 17.8, 42.8 28.8, 42.3 37.2 M41.9 4.2 C41.5 16.2, 40.1 28.1, 41.2 35.5 M41.3 33.0 C30.6 34.6, 25.4 34.0, 16.2 33.4 M40.0 34.9 C31.7 35.6, 22.3 35.4, 14.6 35.6 M13.9 36.7 C15.5 23.8, 16.9 13.1, 15.7 6.6 M15.9 35.7 C13.9 25.7, 15.2 16.7, 15.8 5.0" stroke-width="2.9"/><path d="M14.3 13.3 C14.3 12.7, 12.9 13.8, 8.3 13.3 M14.8 12.9 C12.6 13.0, 10.7 13.2, 9.3 13.3 M9 13 C9.2 14.6, 8.4 12.7, 4.8 16.6 M9.0 14.5 C6.5 11.2, 7.9 14.3, 7.7 15.6 M7.6 14.8 C6.5 21.7, 6.2 31.9, 9.0 41.7 M7.8 16.1 C7.3 22.4, 7.2 29.2, 6.1 40.8 M7 41 C9.1 40.7, 6.9 40.7, 7.1 44.9 M6.0 39.9 C4.8 42.6, 6.7 42.6, 8.3 42.7 M7.9 40.6 C15.8 43.2, 22.9 42.9, 32.4 41.8 M9.1 43.0 C15.3 43.1, 24.0 42.0, 32.2 43.6 M31 43 C34.4 45.3, 32.7 44.2, 32.1 41.2 M29.9 40.7 C32.0 44.6, 34.1 44.0, 32.1 40.3 M32.9 41.5 C32.7 39.4, 32.2 37.3, 33.2 35.3 M33.2 40.7 C32.9 39.1, 32.9 37.1, 32.6 35.0" stroke-width="2.9"/></svg><span class="copy-cap">copy email</span></button>
+      <a class="ico-link" data-email-link href="#help-foot" aria-label="Email me"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M7.1 12.8 C7.1 12.8, 7.1 12.8, 7.1 12.8 M9.6 14.7 C10.0 14.2, 10.4 13.9, 11.0 13.1 M9.5 14.8 C9.7 14.5, 10.2 13.9, 10.6 13.3 M12.3 16.3 C12.3 15.2, 14.2 14.3, 14.4 12.4 M11.9 16.6 C12.9 15.1, 14.2 14.6, 14.7 13.0 M13.9 18.0 C15.6 17.3, 18.3 15.5, 18.8 13.0 M13.5 19.0 C15.0 16.6, 17.0 14.8, 19.0 13.2 M17.2 18.9 C18.8 18.4, 21.4 13.9, 21.8 14.4 M16.9 20.0 C19.4 18.0, 21.7 14.8, 23.2 13.4 M20.9 22.7 C22.3 20.4, 24.6 17.1, 28.6 13.4 M18.7 21.1 C20.3 20.5, 23.4 17.4, 27.3 12.8 M21.9 24.1 C22.1 19.7, 25.8 15.6, 29.8 11.7 M20.8 24.4 C23.8 20.9, 27.9 16.3, 30.7 12.6 M22.5 24.8 C27.6 21.1, 29.4 17.5, 35.7 12.6 M24.4 24.6 C25.7 23.7, 27.6 20.4, 34.6 12.8 M31.9 20.9 C34.5 17.8, 35.5 16.6, 40.1 13.3 M32.1 20.5 C33.8 17.8, 35.6 16.5, 39.2 12.3" stroke-width="1.7"/><path d="M3.5 12.5 C11.2 9.1, 21.9 9.3, 42.8 12.5 M5.9 10.7 C14.9 10.7, 22.3 10.9, 40.8 9.8 M43.7 11.4 C41.0 18.7, 41.8 23.0, 39.5 37.9 M41.1 11.1 C40.9 20.5, 42.7 31.9, 42.9 38.2 M40.2 39.0 C33.4 36.6, 23.3 35.3, 7.0 39.0 M43.2 38.1 C33.2 36.6, 22.0 36.0, 6.7 37.5 M6.4 35.1 C6.4 28.2, 4.0 19.2, 3.7 12.7 M7.1 38.0 C6.4 25.9, 5.3 15.7, 6.3 10.7" stroke-width="2.9"/><path d="M8.1 13.2 C10.3 17.1, 11.9 16.3, 26.3 25.5 M7.3 11.8 C11.1 15.3, 16.3 20.7, 23.4 27.0 M25.1 26.7 C26.4 23.4, 32.4 19.7, 42.7 15.3 M24.7 26.3 C29.0 22.4, 31.4 19.3, 41.2 13.4" stroke-width="2.9"/><path d="M6.7 35.0 C11.6 34.0, 12.1 29.6, 18.0 25.2 M7.7 36.3 C9.4 31.2, 13.1 28.7, 18.9 23.6" stroke-width="2.9"/><path d="M39.4 33.9 C38.1 33.1, 38.0 30.0, 29.3 23.4 M42.0 35.5 C37.8 32.9, 33.9 27.3, 29.4 23.3" stroke-width="2.9"/></svg><span class="ico-cap">email me</span></a>
+      <a class="ico-link" data-link="linkedin" href="https://www.linkedin.com/in/arman-ajabkhani/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="txt-mark" aria-hidden="true"><b>[</b>in<b>]</b></span><span class="ico-cap">linkedin</span></a>
+      <a class="ico-link" data-link="medium" href="https://armantik.medium.com/" target="_blank" rel="noopener" aria-label="Medium"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M14.8 10.2 C14.8 10.2, 14.8 10.2, 14.8 10.2 M15.6 13.6 C17.1 12.4, 16.9 12.2, 18.2 9.3 M15.2 14.7 C16.2 12.6, 17.6 11.5, 19.0 9.6 M16.5 17.7 C18.6 15.7, 22.0 14.0, 22.4 8.3 M16.4 16.6 C18.7 15.3, 21.1 12.9, 22.9 9.6 M20.2 17.9 C22.0 15.2, 22.5 14.9, 27.4 11.5 M19.8 18.3 C22.8 14.9, 24.8 12.9, 26.6 10.4 M24.2 17.6 C25.2 16.6, 27.2 15.1, 28.2 13.3 M24.9 17.7 C25.1 16.3, 26.1 15.2, 28.3 13.0" stroke-width="1.7"/><path d="M11.8 3.4 C16.3 5.0, 18.1 6.3, 29.7 5.5 M9.7 5.0 C15.6 4.8, 18.6 4.8, 29.8 3.8 M28.3 5.7 C31.8 5.2, 33.3 8.9, 39.9 14.0 M29.7 4.5 C33.5 7.6, 37.0 10.9, 40.2 14.8 M42.4 13.8 C41.6 21.4, 39.4 28.1, 40.2 44.6 M40.9 14.3 C40.2 21.2, 41.4 27.4, 40.5 44.8 M38.5 46.2 C30.1 43.1, 15.8 45.1, 8.1 41.9 M38.9 44.8 C30.3 45.2, 22.2 43.9, 9.0 44.7 M8.6 44.6 C8.0 30.0, 11.4 16.8, 11.4 5.1 M10.7 43.7 C10.5 30.8, 9.7 16.5, 9.8 3.1" stroke-width="2.9"/><path d="M30.2 3.1 C29.7 6.0, 31.0 6.8, 30.6 13.8 M30.0 4.0 C30.2 6.6, 30.5 8.7, 30.2 13.7 M31.0 12.8 C31.5 15.1, 33.8 14.4, 39.5 14.7 M30.6 14.5 C31.9 14.0, 34.7 14.4, 39.8 14.2" stroke-width="2.9"/><path d="M15.1 25.6 C20.9 22.9, 22.0 22.1, 31.9 26.2 M16.5 23.2 C20.6 24.0, 25.5 22.8, 34.8 23.3" stroke-width="2.9"/><path d="M13.8 31.5 C18.3 29.2, 23.7 29.6, 33.3 31.4 M16.9 31.6 C20.3 31.0, 25.3 31.4, 33.0 30.0" stroke-width="2.9"/><path d="M16.7 37.5 C18.8 38.9, 22.2 37.1, 28.4 37.1 M15.3 37.9 C20.2 37.9, 23.5 37.8, 27.7 38.6" stroke-width="2.9"/></svg><span class="ico-cap">medium</span></a>
+      <a class="ico-link" data-link="youtube" href="https://www.youtube.com/@Armantik-code" target="_blank" rel="noopener" aria-label="YouTube"><svg class="ico" viewBox="-4 -4 56 56" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="a" d="M20.0 16.0 C20.0 16.0, 20.0 16.0, 20.0 16.0 M20.0 16.0 C20.0 16.0, 20.0 16.0, 20.0 16.0 M20.2 20.0 C21.3 19.6, 21.5 18.9, 21.8 17.9 M20.4 20.2 C20.8 19.5, 21.4 19.3, 22.1 17.9 M19.0 24.3 C22.2 23.9, 23.2 22.2, 25.4 20.3 M20.4 25.2 C21.9 22.9, 24.5 20.8, 24.7 19.6 M19.6 29.7 C23.9 25.4, 25.6 22.6, 27.4 20.3 M20.0 29.2 C23.4 26.8, 25.2 23.1, 26.8 21.1 M24.3 30.5 C25.8 27.7, 28.5 26.5, 31.7 22.0 M23.3 30.1 C25.2 28.7, 27.2 26.3, 30.0 22.2" stroke-width="1.7"/><path d="M10.4 8.6 C17.9 7.6, 21.3 8.1, 38.1 10.0 M9.1 9.0 C19.2 7.5, 26.3 9.5, 39.1 8.3 M38 9 C43.1 7.7, 42.0 9.5, 44.0 13.3 M38.2 9.2 C42.3 11.2, 46.6 11.9, 41.6 17.0 M46.1 13.3 C42.0 22.6, 45.4 26.0, 42.0 33.5 M43.1 14.6 C43.4 19.1, 44.3 22.2, 43.0 32.3 M44 33 C42.5 36.0, 42.9 39.1, 36.8 36.7 M42.3 34.9 C43.7 34.8, 41.0 39.0, 38.3 40.5 M38.1 36.5 C30.4 38.9, 21.3 38.6, 11.4 40.6 M37.1 38.9 C30.2 38.9, 22.0 40.2, 10.8 37.8 M10 39 C7.0 40.3, 3.5 34.4, 6.3 35.3 M10.5 37.1 C9.0 36.2, 4.7 37.4, 5.4 30.3 M2.9 31.6 C2.9 27.8, 3.0 21.9, 2.0 13.8 M3.7 33.1 C3.6 27.9, 4.3 22.4, 3.0 14.9 M4 15 C2.8 11.4, 7.2 9.1, 10.3 8.9 M1.9 14.4 C5.1 13.6, 4.0 9.7, 10.0 6.7 M10 9 C10 9, 10 9, 10 9 M10 9 C10 9, 10 9, 10 9" stroke-width="2.9"/><path d="M19.3 14.8 C22.1 16.0, 26.3 19.0, 33.1 23.3 M19.7 15.3 C24.1 19.2, 26.8 20.8, 31.3 23.3 M30.6 22.8 C29.6 26.0, 24.3 27.8, 20.7 33.5 M31.8 24.7 C28.6 25.3, 25.7 28.1, 20.0 31.9 M21.6 30.9 C19.8 28.3, 19.5 24.2, 19.8 17.9 M19.6 31.9 C20.4 24.9, 20.4 18.7, 19.2 15.8" stroke-width="2.9"/></svg><span class="ico-cap">youtube</span></a>
+    </div>
+    <p class="aa-hf-cta"><a data-show="help" href="../help/interview-prep/index.html">Interview prep<svg data-logo="tick" viewBox="0 0 67.8 100" width="9" height="14" aria-hidden="true"><path style="fill:var(--logo-tick,#0F5C55)" d="M17.2 50.0 27.6 91.0 50.5 0.0 67.8 0.0 42.6 100.0 29.9 100.0 25.3 100.0 12.7 100.0 0.0 50.0Z"/></svg></a><a data-show="help" href="../help/index.html">All the ways I help</a></p>
+  </div>
+</aside>
+<p class="aa-copy">© <span data-year>2026</span> Arman Ajabkhani · <a href="../index.html">armantik.com</a> · <a href="../privacy/index.html">Privacy</a></p>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'sdg-save-v1';
+  const BOOK = 'system-design-casebook.html';
+  const CASE = 'system-design/url-shortener/index.html';
+
+  /* ---------- duel: the best score of each of the seven stages and an optional name, carried by the link itself. No server keeps them.
+     On the site: ?vs=88-74-95-90-72-90-83#Arman  (a browser does not send the part after # to the site; LinkedIn gets the whole link when somebody shares it there) ---------- */
+  const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const cleanName = (t) => [...String(t || '').split('&')[0].replace(/[^\p{L}\p{M}\p{N} .'\u200c-]/gu, ' ').replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, 24).join('');
+  const who = (n) => `<bdi>${esc(n)}</bdi>`, plain = (n) => `\u2068${n}\u2069`; /* keep a right to left name from moving the numbers next to it */
+  function goodDuel(d) {
+    if (!d || !Array.isArray(d.s) || d.s.length !== 7 || !d.s.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)) return null;
+    return { name: cleanName(d.name) || 'A friend', s: d.s };
+  }
+  function duelFrom(url) {
+    const m = url.match(/[?&#]vs[=-](\d{1,3}(?:-\d{1,3}){6})(?:-([^#&]*))?(?:&[^#]*)?(?:#(.*))?$/); if (!m) return null;
+    let name = m[2] || m[3] || ''; try { name = decodeURIComponent(name); } catch (e) { name = ''; }
+    return goodDuel({ name, s: m[1].split('-').map(Number) });
+  }
+  const GAME = 'https://armantik.com/lab/system-design-game.html';
+  const duelLink = (scores, name) => `${GAME}?vs=${scores.join('-')}${name ? '#' + encodeURIComponent(name) : ''}`;
+
+  /* ---------- saved progress: best score per stage, badges, the two switches ---------- */
+  const sentOf = (s) => (Array.isArray(s.sent) ? s.sent : []).filter((x) => /^\d{1,3}(,\d{1,3}){6}$/.test(x)).slice(-9); /* scores that already went into a link, to recognize your own link later */
+  let save = { best: {}, sent: [], badges: {}, asked: [], duel: null, timer: true, sound: false };
+  const nums = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, n]) => Number.isInteger(n) && n >= 0 && n <= 100));
+  const flags = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v === true));
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    save = { best: nums(s.best), sent: sentOf(s), duel: goodDuel(s.duel), badges: flags(s.badges), asked: Array.isArray(s.asked) ? s.asked.filter(Number.isInteger) : [], timer: s.timer !== false, sound: s.sound === true };
+  } catch (e) { /* no storage: play without saving */ }
+  /* another tab may have saved since: keep the better grade, every shared score and every badge */
+  function store(fresh) {
+    try {
+      if (!fresh) {
+        const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}, best = nums(o.best);
+        for (const k in best) save.best[k] = Math.max(best[k], save.best[k] || 0);
+        save.sent = [...new Set([...sentOf(o), ...save.sent])].slice(-9); if (!save.asked.length && Array.isArray(o.asked)) save.asked = o.asked.filter(Number.isInteger); Object.assign(save.badges, flags(o.badges));
+      }
+      localStorage.setItem(KEY, JSON.stringify(save));
+    } catch (e) { /* same */ }
+  }
+
+  const gradeOf = (n) => n >= 95 ? 'S' : n >= 85 ? 'A' : n >= 70 ? 'B' : n >= 55 ? 'C' : 'D';
+  const PASS = 55;
+  const RANKS = [[630, 'Principal'], [500, 'Staff'], [360, 'Senior'], [220, 'Mid level'], [100, 'Junior'], [0, 'Candidate']];
+  const grades = () => STAGES.map((s) => save.best[s.id] || 0);
+  const mean = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+  const total = () => STAGES.reduce((a, s) => a + (save.best[s.id] || 0), 0);
+  const passed = (i) => (save.best[STAGES[i].id] || 0) >= PASS;
+  const isOpen = (i) => i === 0 || passed(i - 1);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const nf = (n) => Math.round(n).toLocaleString('en-US');
+  const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const say = (t) => { $('live').textContent = t; };
+
+  /* ---------- sound: a few short tones, off until asked for ---------- */
+  let ac = null;
+  function tone(kind) {
+    if (!save.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = { good: [660, 880], bad: [220, 160], win: [523, 659, 784, 1047], tap: [440] }[kind];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.09;
+        o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.17);
+      });
+    } catch (e) { /* no audio here */ }
+  }
+  /* ---------- Arman, one drawing on the page: he stands by the question thinking, then moves to the answer and reacts ---------- */
+  const POSE = {
+    waving: ['../assets/character/waving.webp', 'Arman in a yellow cap, waving'], explaining: ['../assets/character/explaining.webp', 'Arman explaining'],
+    thinking: ['../assets/character/thinking.webp', 'Arman thinking, hand on his chin'], like: ['../assets/character/thumbs-up.webp', 'Arman gives a thumbs up'],
+    facepalm: ['../assets/character/facepalm.webp', 'Arman covers his face with a hand'], shocked: ['../assets/character/shocked.webp', 'Arman is shocked, hands on his cheeks'],
+    sad: ['../assets/character/stressed.webp', 'Arman looks unhappy, fingers on his forehead']
+  };
+  Object.values(POSE).forEach((p) => { new Image().src = p[0]; });
+  const me = $('me'); /* kept here, so a redraw that removes him from the page cannot lose him */
+  function stand(host, pose) {
+    const home = host === $('spot');
+    document.querySelectorAll('.has-me').forEach((h) => { if (h !== host) h.classList.remove('has-me'); });
+    if (!home) host.classList.add('has-me');
+    me.src = POSE[pose][0]; me.alt = 'Drawing: ' + POSE[pose][1]; host.append(me);
+    if (!RM && me.animate) me.animate([{ transform: 'translateY(22%) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.3,.5,1)' });
+  }
+  /* before a board is redrawn he steps back to his place at the top, so he is never thrown away with it */
+  let redrawn = 0;
+  const rest = () => { $('spot').append(me); redrawn = performance.now(); };
+  const show = (n, top) => { const b = n.getBoundingClientRect(); if (top) { n.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); return; } if (b.top < 70 || b.bottom > innerHeight - 10) n.scrollIntoView({ block: b.top < 70 ? 'start' : 'nearest', behavior: RM ? 'auto' : 'smooth' }); };
+  const aim = (n) => { n.tabIndex = -1; n.focus({ preventScroll: true }); };
+  const think = (host, top) => { stand(host, 'thinking'); $('talk').classList.add('away'); aim(host.querySelector('h3') || host); show(host, top); };
+  const react = (host, ok, bad) => { if (host.matches('.note')) host.classList.toggle('bad', !ok); stand(host, ok ? 'like' : bad || 'facepalm'); if (host.closest('#fb')) { redrawn = performance.now(); if (document.activeElement === document.body) aim(host); show($('fb')); } else show(host); };
+  function confetti() {
+    if (RM || !document.body.animate) return;
+    const box = $('board').getBoundingClientRect();
+    for (let i = 0; i < 46; i++) {
+      const b = document.createElement('i'); b.className = 'bit'; b.style.background = `var(--c${1 + i % 7})`; document.body.appendChild(b);
+      const x = box.left + box.width * Math.random(), y = Math.max(0, box.top), d = (Math.random() - 0.5) * 160;
+      b.animate([{ transform: `translate(${x}px,${y}px) rotate(0)`, opacity: 1 }, { transform: `translate(${Math.min(innerWidth - 20, Math.max(0, x + d))}px,${y + 380 + Math.random() * 160}px) rotate(${400 + d * 3}deg)`, opacity: 0 }],
+        { duration: 1300 + Math.random() * 900, easing: 'cubic-bezier(.2,.6,.6,1)' }).onfinish = () => b.remove();
+    }
+  }
+
+  /* ---------- countdown shared by stages 5 and 7; stops when its board is gone ---------- */
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function face(text, low, label) {
+    $('clk').hidden = text === null; if (text === null) return;
+    if ($('clk-n').textContent !== text) $('clk-n').textContent = text;
+    $('clk-l').textContent = label || 'Time left'; $('clk').classList.toggle('low', !!low);
+  }
+  /* the soft clock of stages 1 to 4 and 6: going over costs points, nothing is cut off */
+  let soft = null;
+  function stageClock(seconds) {
+    clearInterval(soft && soft.id);
+    const t0 = performance.now(), c = { over: false, frozen: false };
+    c.step = () => {
+      if (c.frozen) return;
+      if (!save.timer) { face(null); return; } /* hidden, but the time still counts if it is switched on again */
+      const left = Math.ceil(seconds - (performance.now() - t0) / 1000);
+      if (left < 0 && !c.over) { c.over = true; tone('bad'); say('Time is up. You can finish, but it costs 10 points.'); }
+      face(left < 0 ? '+' + mmss(-left) : mmss(left), left <= 20, left < 0 ? 'Over time' : 'Time left');
+    };
+    c.id = setInterval(c.step, 250); soft = c; c.step();
+  }
+  const freeze = () => { if (soft && !soft.frozen) { soft.step(); soft.frozen = true; clearInterval(soft.id); } }; /* the last answer is in: reading is free */
+  let ticking = 0;
+  function countdown(bar, seconds, onEnd) {
+    const mine = ++ticking; let spent = 0, last = performance.now();
+    const left = () => Math.max(0, 1 - spent / (seconds * 1000));
+    (function step() {
+      if (mine !== ticking || !bar.isConnected) return;
+      const now = performance.now(); if (save.timer) spent += now - last; last = now; bar.hidden = !save.timer;
+      if (save.timer) { const sec = Math.ceil(left() * seconds); face(mmss(sec), sec <= 5); bar.firstElementChild.style.width = left() * 100 + '%'; } else face(null);
+      if (left() <= 0) { ticking++; onEnd(); return; }
+      requestAnimationFrame(step);
+    })();
+    return { left: () => spent || save.timer ? left() : null, stop: () => { if (mine === ticking) ticking++; } };
+  }
+
+  /* ---------- shared assumptions: what the interviewer told you, and what you told the interviewer ---------- */
+  const FACTS = [
+    [0, '100 million new links a month'], [0, 'About 100 clicks for each new link'], [1, 'Links are kept for 10 years'], [2, 'Choosing your own short name is optional'],
+    [3, 'A redirect takes under 100 ms, and staying up comes first'], [4, 'Every click is counted, and a minute late is fine'], [5, 'Not today: accounts, billing, link previews']
+  ];
+  /* your own assumptions stay hidden in stage 2: each one is shown after the calculation that needs it (`as` in SUMS) */
+  const MINE = ['A month is 30 days, about 2.6 million seconds', 'Peak traffic is about twice the average', 'One link takes about 500 bytes'];
+  let told2 = []; /* the ones shown so far in this round */
+  const SUMSUP = ['About 40 new links a second', 'About 4,000 redirects a second', '12 billion links after 10 years', 'About 6 TB of storage', 'Codes of 7 characters, from 62 letters and digits'];
+  let asking = []; /* the round of stage 1 that is being played now */
+  function sheet() {
+    const live = cur === 0, has = (k) => (live ? asking : save.asked).includes(k), told = FACTS.filter(([k]) => !live || has(k));
+    const missed = !live && FACTS.some(([k]) => !has(k)), mine = live ? [] : cur > 1 ? MINE.concat(SUMSUP) : told2;
+    return `<div class="sheet"><div><p class="sh">The interviewer told you</p>${told.length ? `<ul>${told.map(([k, t]) => `<li>${t}${live || has(k) ? '' : ' <span class="new">(you did not ask)</span>'}</li>`).join('')}</ul>` : '<p>Nothing yet. Ask, and the answers land here.</p>'}</div>
+      <div><p class="sh">You told the interviewer</p>${mine.length ? `<ul>${mine.map((t) => `<li>${t}</li>`).join('')}</ul>` : `<p>${live ? 'Your own assumptions come in stage 2.' : 'Nothing yet. Each one appears here after you lock in the calculation that needs it.'}</p>`}</div></div>${missed ? '<p class="new" style="font-size:15px;margin:12px 0 0">In a real interview, a fact you did not ask for stays hidden.</p>' : ''}`;
+  }
+  const drawFacts = () => { $('facts').innerHTML = `<div class="pop-h"><span>Shared assumptions</span><button class="x" type="button" aria-label="Close assumptions">×</button></div>${sheet()}`; $('facts').querySelector('.x').onclick = () => pop('facts', false); };
+  function pop(id, on) {
+    const b = $('b-' + id); $(id).hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (on) { if (id === 'facts') { drawFacts(); pop('calc', false); $('facts').querySelector('.x').focus({ preventScroll: true }); } else { pop('facts', false); $('cx').focus({ preventScroll: true }); if (innerWidth <= 700 && $('ask')) $('ask').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); } }
+    else if ($(id).contains(document.activeElement)) b.focus({ preventScroll: true });
+  }
+
+  /* ---------- calculator: its own small parser, understands K, M, B and T ---------- */
+  const UNIT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+  function calc(text) {
+    if (/,(?!\d{3}(?!\d))/.test(text.replace(/\s/g, ''))) return NaN; /* 1,000 is fine, 1,5 is not */
+    const s = text.toUpperCase().replace(/[\s,]/g, '').replace(/[×X]/g, '*').replace(/÷/g, '/').replace(/−/g, '-'), tk = s.match(/(\d+\.?\d*|\.\d+)[KMBT]?|[-+*/()^]/g) || [];
+    if (!s || tk.join('') !== s) return NaN;
+    let i = 0;
+    const atom = () => {
+      const t = tk[i++]; if (t === undefined) return NaN;
+      if (t === '-') return -pow();
+      if (t === '(') { const v = sum(); return tk[i++] === ')' ? v : NaN; }
+      return /^[\d.]/.test(t) ? parseFloat(t) * (UNIT[t.slice(-1)] || 1) : NaN;
+    };
+    const pow = () => { const v = atom(); if (tk[i] !== '^') return v; i++; return Math.pow(v, pow()); }; /* 2^3^2 is 2^9, and -2^2 is -4 */
+    const prod = () => { let v = pow(); while (tk[i] === '*' || tk[i] === '/') v = tk[i++] === '*' ? v * pow() : v / pow(); return v; };
+    const sum = () => { let v = prod(); while (tk[i] === '+' || tk[i] === '-') v = tk[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const v = sum(); return i === tk.length ? v : NaN;
+  }
+  const short = (n) => { const a = Math.abs(n), u = a >= 1e12 ? 'T' : a >= 1e9 ? 'B' : a >= 1e6 ? 'M' : ''; return u ? +(n / UNIT[u]).toPrecision(4) + u : (+n.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 }); };
+  const exact = (n) => { const a = Math.abs(n), u = a >= 1e12 ? 'T' : a >= 1e9 ? 'B' : a >= 1e6 ? 'M' : ''; return a >= 1e21 || (a && a < 1e-9) ? null : (+(n / (UNIT[u] || 1)).toPrecision(12)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 12 }) + u; };
+  let useAnswer = null; /* stage 2 sets this: puts a result on the slider */
+  const show0 = show;
+  function buildCalc() {
+    const K = ['7', '8', '9', '÷', 'K', '4', '5', '6', '×', 'M', '1', '2', '3', '−', 'B', '0', '.', '⌫', '+', 'T'], names = { K: 'thousand', M: 'million', B: 'billion', T: 'trillion', '⌫': 'Delete', '÷': 'divide', '×': 'times', '−': 'minus', '+': 'plus' };
+    $('calc').innerHTML = `<div class="pop-h" id="grip"><span>Calculator</span><button class="x" type="button" aria-label="Close calculator">×</button></div>
+      <label class="sr" for="cx">Sum</label><input id="cx" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="12K × 30"><output id="cr" for="cx"></output>
+      <div class="keys">${K.map((k) => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : 'KMBT'.includes(k) ? 'un' : ''}"${names[k] ? ` aria-label="${names[k]}"` : ''}>${k}</button>`).join('')}<button type="button" class="w2" data-k="C">Clear</button><button type="button" class="op" data-k="^" aria-label="xy, to the power of">x<sup>y</sup></button><button type="button" class="w2" data-k="=">=</button></div>
+      <button class="alt" type="button" id="use" style="width:100%;justify-content:center;margin-top:10px" hidden>Put it on the slider</button>`;
+    const show2 = show0, x = $('cx'), show = () => { const v = calc(x.value), ok = isFinite(v); $('cr').textContent = ok ? '= ' + (v && Math.abs(v) < 1e-6 ? +v.toPrecision(3) : short(v)) : x.value.trim() ? 'Not a full sum yet' : ''; $('cr').classList.toggle('small', !ok); $('use').disabled = !ok || v <= 0; };
+    const key = (k) => {
+      if (k === 'C') x.value = ''; else if (k === '⌫') x.value = x.value.slice(0, -1);
+      else if (k === '=') { const v = calc(x.value); const t = isFinite(v) ? exact(v) : null; if (t) x.value = t; }
+      else x.value += k;
+      show(); x.scrollLeft = x.scrollWidth;
+    };
+    $('calc').querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => key(b.dataset.k); });
+    x.oninput = show; x.onkeydown = (e) => { if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); key('='); } };
+    $('use').onclick = () => { const v = calc(x.value); if (!useAnswer || !isFinite(v) || v <= 0) return;
+      if (!useAnswer(v)) { $('cr').textContent = $('use').textContent.includes('bytes') ? 'Off the slider. Enter bytes.' : 'Off the slider.'; $('cr').classList.add('small'); return; }
+      if (innerWidth <= 700) { pop('calc', false); $('lock').focus({ preventScroll: true }); show2($('ask')); }
+    };
+    $('calc').querySelector('.x').onclick = () => pop('calc', false);
+    /* drag it by its title on wide screens */
+    const g = $('grip'), c = $('calc'); let from = null, off = [0, 0];
+    g.onpointerdown = (e) => { if (e.target.closest('button') || innerWidth <= 700) return; from = [e.clientX - off[0], e.clientY - off[1]]; g.setPointerCapture(e.pointerId); };
+    g.onpointermove = (e) => {
+      if (!from) return; const r = c.getBoundingClientRect(), dx = e.clientX - from[0] - off[0], dy = e.clientY - from[1] - off[1];
+      off = [off[0] + Math.max(-r.left, Math.min(innerWidth - r.right, dx)), off[1] + Math.max(-r.top, Math.min(innerHeight - 60 - r.top, dy))];
+      c.style.transform = `translate(${off[0]}px,${off[1]}px)`;
+    };
+    g.onpointerup = g.onpointercancel = () => { from = null; };
+    addEventListener('resize', () => { off = [0, 0]; c.style.transform = ''; });
+  }
+
+  /* ================= stage 1: clarify ================= */
+  const ASKS = [
+    { q: 'How many new links a month, and how many clicks for each link?', p: 20, a: '100 million new links a month, and about 100 clicks for every link created.' },
+    { q: 'Do links expire, or do we keep them forever?', p: 20, a: 'Keep them for 10 years. An owner may set an earlier date.' },
+    { q: 'Can people choose their own short name?', p: 20, a: 'Yes, as an option. So a name can already be taken, and you have to handle that.' },
+    { q: 'How fast must a redirect be, and what if we are down?', p: 20, a: 'Under 100 ms. If redirects stop, every link we ever made is broken, so stay up.' },
+    { q: 'Do we count clicks, and how fresh must the count be?', p: 20, a: 'Yes, count every click. A minute late is fine.' },
+    { q: 'What can we leave out today?', p: 20, a: 'Good question. No accounts, no billing, no link previews.' },
+    { q: 'How many characters should the short code have?', p: 0, late: true, a: 'You can work that out yourself from the number of links.' },
+    { q: 'Should I use Postgres or Cassandra?', p: -10, a: 'You tell me. We do not know what we are storing yet.' },
+    { q: 'Which programming language does the team like?', p: -10, a: 'Any. It does not change the design.' },
+    { q: 'What should the landing page look like?', p: -10, a: 'Nice, I hope. We are here for the backend.' }
+  ];
+  function clarify(view, done) {
+    let left = 5, score = 0; const lines = []; asking = [];
+    view.innerHTML = '<div class="row"><b>Questions left</b><span class="pips" id="pips"></span></div><div class="cards" id="cards"></div>';
+    const pips = () => { $('pips').innerHTML = [0, 1, 2, 3, 4].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join(''); };
+    pips();
+    shuffle(ASKS).forEach((k) => {
+      const b = el(`<button class="card" type="button"><span>${k.q}</span></button>`);
+      b.onclick = () => {
+        if (!left) return;
+        left--; score += k.p; const had = document.activeElement === b; b.disabled = true; pips();
+        if (k.p >= 20) { asking.push(ASKS.indexOf(k)); if (!$('facts').hidden) drawFacts(); }
+        const ok = k.p >= 20; tone(ok ? 'good' : 'bad');
+        b.classList.add(ok ? 'good' : 'bad');
+        b.append(el(`<small>${k.a}</small>`), el(`<span class="mark">${k.p < 0 ? '−' + -k.p : '+' + k.p}</span>`));
+        react(b, ok); say(`${k.a} ${k.p < 0 ? 'Minus' : 'Plus'} ${Math.abs(k.p)} points.`);
+        lines.push({ ok, t: ok ? k.q : `${k.q} ${k.late ? 'You could work this out later.' : k.q.includes('Postgres') ? 'Too early. First learn what you store and how it is read.' : 'The answer does not change the design.'}` });
+        if (!left) {
+          freeze(); view.querySelectorAll('.card:not(:disabled)').forEach((c) => { c.disabled = true; c.hidden = true; });
+          const row = el('<div class="row asked"><button class="go" type="button" id="next">Finish asking</button></div>'); view.append(row); /* below every question, and always on screen */
+          $('next').onclick = () => { rest(); save.asked = asking; done(Math.max(0, score), lines, score === 100); };
+          $('next').focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+        } else if (had) { let n = b; while ((n = n.nextElementSibling) && n.disabled); (n || view.querySelector('.card:not(:disabled)')).focus({ preventScroll: true }); }
+      };
+      $('cards').append(b);
+    });
+  }
+
+  /* ================= stage 2: estimate ================= */
+  const SI = (n) => n >= 1e12 ? +(n / 1e12).toPrecision(2) + ' trillion' : n >= 1e9 ? +(n / 1e9).toPrecision(2) + ' billion' : n >= 1e6 ? +(n / 1e6).toPrecision(2) + ' million' : nf(+n.toPrecision(2));
+  const TB = (n) => n >= 1000 ? +(n / 1000).toPrecision(2) + ' PB' : n >= 1 ? +n.toPrecision(2) + ' TB' : +(n * 1000).toPrecision(2) + ' GB';
+  const SUMS = [
+    { q: 'How many new links do we write per second?', given: '100 million new links a month', lo: 1, hi: 1e6, ans: 40, f: (n) => SI(n) + ' per second', why: 'A month is about 2.6 million seconds. 100 million ÷ 2.6 million is about 40 per second.', s: 'New links per second', as: 0 },
+    { q: 'How many redirects per second, on average?', given: '100 clicks for every new link', lo: 10, hi: 1e7, ans: 4000, f: (n) => SI(n) + ' per second', why: '40 writes per second × 100 clicks is 4,000 per second. Plan for about 8,000 at peak.', s: 'Redirects per second', as: 1 },
+    { q: 'How many links do we hold after 10 years?', given: '100 million new links a month, nothing deleted', lo: 1e5, hi: 1e13, ans: 12e9, f: (n) => SI(n) + ' links', why: '100 million × 12 months × 10 years is 12 billion.', s: 'Links after 10 years' },
+    { q: 'How much storage is that?', unit: 1e12, given: '12 billion links. You decide how much space one link needs', loose: 1.3, as: 2, lo: 0.01, hi: 1e5, ans: 6, f: TB, why: 'A long URL, a short code, an owner and two dates fit in about 500 bytes. 12 billion × 500 bytes is 6 TB. One large machine can hold that.', s: 'Storage' },
+    { q: 'How long must the short code be?', given: '12 billion links, and room to grow. A code may use a to z, A to Z and 0 to 9', lin: true, lo: 3, hi: 12, ans: 7, f: (n) => n + ' characters', why: 'With 62 choices per character, 62⁶ is about 57 billion, enough for 12 billion links. 62⁷ is 3.5 trillion, which leaves room to grow, so 7 is the common pick.', s: 'Code length' }
+  ];
+  /* the numbers found so far: a question mark until the player has done that sum */
+  const KNOWN = [['New links/s', '40'], ['Clicks/s', '4,000'], ['Links', '12B'], ['Storage', '6 TB'], ['Code length', '7']];
+  const strip = (n, fresh) => `<dl class="known">${KNOWN.map(([k, v], i) => `<div${fresh && i === n - 1 ? ' class="new"' : ''}><dt>${k}</dt><dd>${i < n ? v : '?'}</dd></div>`).join('')}</dl>`;
+  function estimate(view, done) {
+    let i = 0, score = 0, perfect = true; const lines = [];
+    told2 = [];
+    function ask() {
+      const k = SUMS[i]; rest(); if (i) $('board').classList.add('running');
+      view.innerHTML = `<div id="known">${strip(i)}</div><div class="row"><b>Number ${i + 1} of ${SUMS.length}</b></div>
+        <div class="est"><div class="ask" id="ask"><h3><label for="sl">${k.q}</label></h3><p class="rule">Given: ${k.given}</p><output for="sl" id="out"></output></div>
+        <input type="range" id="sl" min="0" max="${k.lin ? k.hi - k.lo : 600}" step="1" value="${k.lin ? 0 : 60}"><div class="ends"><span>${k.f(k.lo)}</span><span>${k.f(k.hi)}</span></div></div>
+        <div id="fb"></div><div class="row"><button class="go" type="button" id="lock">Lock it in</button></div>`;
+      think($('ask'));
+      const sl = $('sl'), val = () => k.lin ? k.lo + +sl.value : k.lo * Math.pow(k.hi / k.lo, sl.value / 600);
+      const show = () => { const t = k.f(val()); $('out').textContent = t; sl.setAttribute('aria-valuetext', t); };
+      sl.oninput = show; show();
+      useAnswer = (v) => { v /= k.unit || 1; if (k.lin) v = Math.ceil(v); if (v < k.lo * 0.999 || v > k.hi * 1.001) return false; sl.value = k.lin ? v - k.lo : 600 * Math.log(v / k.lo) / Math.log(k.hi / k.lo); show(); return true; };
+      $('use').hidden = false; $('use').textContent = k.unit ? 'Put these bytes on the slider' : 'Put it on the slider';
+      $('lock').onclick = () => {
+        const v = val(), off = Math.max(v / k.ans, k.ans / v);
+        const p = k.lin ? (v === 7 ? 20 : v === 6 || v === 8 ? 16 : v === 9 ? 8 : 0) : off <= 1.6 * (k.loose || 1) ? 20 : off <= 3.2 * (k.loose || 1) ? 14 : off <= 10.5 * (k.loose || 1) ? 6 : 0;
+        score += p; if (p < 20) perfect = false; tone(p >= 14 ? 'good' : 'bad');
+        lines.push({ ok: p >= 14, t: `${k.s}: you said ${k.f(v)}, the answer is about ${k.f(k.ans)}` });
+        const word = p === 20 ? 'Spot on' : p >= 14 ? 'Close enough' : p >= 6 ? 'Within ten times' : 'Too far off';
+        const as = k.as === undefined ? '' : MINE[k.as]; if (as) { told2.push(as); if (!$('facts').hidden) drawFacts(); }
+        const msg = `${word}, +${p}. ${k.why}${as ? ' Assumption: ' + as + '.' : ''}`;
+        $('fb').innerHTML = `<p class="note"><b class="${p >= 14 ? 't-good' : 't-bad'}">${word}, +${p}.</b> ${k.why}${as ? `<br><b>Assumption:</b> ${as}.` : ''}</p>`; react($('fb').firstElementChild, p >= 14); say(msg);
+        $('known').innerHTML = strip(i + 1, true);
+        sl.disabled = true; useAnswer = null; $('use').hidden = true; if (i === SUMS.length - 1) freeze();
+        const b = $('lock'); b.textContent = i < SUMS.length - 1 ? 'Next number' : 'See my grade'; $('fb').append(b.parentElement); show0($('fb'));
+        b.onclick = () => { if (++i < SUMS.length) ask(); else done(score, lines, perfect); };
+      };
+    }
+    ask();
+  }
+
+  /* ================= stage 3: sketch ================= */
+  const SLOTS = [
+    { id: 'lb', at: '2/2', name: 'Load balancer', hint: 'first stop for every request' },
+    { id: 'limit', at: '2/1', name: 'Rate limiter', hint: 'servers ask it before saving a new link' },
+    { id: 'ids', at: '3/1', name: 'ID coordinator', hint: 'servers ask it for 1,000 numbers at a time' },
+    { id: 'app', at: '3/2', name: 'Web servers', hint: 'run the code, keep no state' },
+    { id: 'cache', at: '3/3', name: 'Cache', hint: 'asked first on a click' },
+    { id: 'queue', at: '4/1', name: 'Queue', hint: 'click events wait here' },
+    { id: 'db', at: '4/3', name: 'Key value store', hint: 'keeps every link, read only on a miss' },
+    { id: 'worker', at: '5/1', name: 'Click counter', hint: 'adds up waiting events every minute' },
+    { id: 'stats', at: '5/2', name: 'Analytics store', hint: 'reports read the totals here' },
+    { id: 'clean', at: '5/3', name: 'Cleanup job', hint: 'deletes expired links at night' }
+  ];
+  const EXTRA = ['Graph database', 'WebSocket server', 'Search index', 'Session store'];
+  const WHY = {
+    lb: 'Something has to spread requests over many servers, and skip the ones that are down.',
+    limit: 'One sender with a script can create millions of links. This part says no after a set number.',
+    ids: 'Each server leases a block of IDs, so two servers never make the same code.',
+    app: 'They keep nothing between requests, so any of them can answer any click.',
+    cache: 'Hot links are read again and again. Memory answers most clicks before the store is asked.',
+    queue: 'The redirect drops an event here and moves on. It never waits for the counting.',
+    worker: 'It takes the events in groups and writes one total for each link, not one row for each click.',
+    stats: 'Reports read from here, so a heavy report cannot slow a redirect.',
+    db: 'One key, one value, no joins. A click looks up a code and gets a URL.',
+    clean: 'Expired links are removed in bulk when it is quiet, so no request has to wait for it.'
+  };
+  /* an arrow points where the request or the event goes next */
+  const EDGES = ['client>lb', 'lb>app', 'app>limit', 'app>ids', 'app>cache', 'app>db', 'app>queue', 'queue>worker', 'worker>stats', 'clean>db'];
+  /* marker drawings, 48 by 48, always dark ink on a light tile so they read in both themes: [tile color, drawing] */
+  const ICON = {
+    'Browser': ['#E9EEEC', '<rect x="5" y="8" width="38" height="29" rx="4"/><path d="M5 17H43M11 12.5H11.2M17 12.5H17.2M24 22L34 31L29 31.5L31.5 37L28.5 38L26.500 32.500L23.500 35Z"/>'],
+    'Load balancer': ['#FFE08A', '<path d="M5 24H18C27 24 26 11 41 11M18 24H41M18 24C27 24 26 37 41 37M35.500 6.500L41.500 11L35.500 15.500M35.500 19.500L41.500 24L35.500 28.500M35.500 32.500L41.500 37L35.500 41.500"/>'],
+    'Web servers': ['#CDE6FF', '<rect x="7" y="6" width="34" height="10" rx="2.500"/><rect x="7" y="19" width="34" height="10" rx="2.500"/><rect x="7" y="32" width="34" height="10" rx="2.500"/><path d="M13 11H13.200M13 24H13.200M13 37H13.200M21 11H35M21 24H35M21 37H35"/>'],
+    'Cache': ['#FFD9A8', '<path fill="#FFCD1C" d="M27 4L11 27H22L19 44L37 19H26Z"/>'],
+    'Key value store': ['#DCCFFF', '<path d="M9 12V36C9 45 39 45 39 36V12M9 24C9 32 39 32 39 24"/><ellipse cx="24" cy="12" rx="15" ry="6"/>'],
+    'ID coordinator': ['#D5F0C9', '<path d="M5 13H43V20C39 20 39 28 43 28V35H5V28C9 28 9 20 5 20ZM31 14V34" /><path d="M13 20L11 28.500M18 20L16 28.500M9.500 22.500H20M9 26H19.500M24 20.500V28.500"/>'],
+    'Queue': ['#CFF3F0', '<path d="M3 13H16V23H3ZM3 13L9.500 19L16 13M18 13H31V23H18ZM18 13L24.500 19L31 13M33 13H46V23H33ZM33 13L39.500 19L46 13M6 34H41M35.500 29L41.500 34L35.500 39"/>'],
+    'Analytics store': ['#FFD3E6', '<path d="M5 42H43"/><rect x="9" y="28" width="7" height="14"/><rect x="20" y="17" width="7" height="25"/><rect x="31" y="7" width="7" height="35"/>'],
+    'Rate limiter': ['#F9E0B0', '<path d="M6 35A18 18 0 0 1 42 35M24 35L34 22M24 17V21M11 24L14 26.500M6 41H42"/><circle cx="24" cy="35" r="2.500"/>'],
+    'Click counter': ['#D9E8B8', '<rect x="8" y="5" width="32" height="38" rx="4"/><path d="M14 12H34V19H14ZM15 27H15.200M24 27H24.200M33 27H33.200M15 35H15.200M24 35H24.200M33 35H33.200"/>'],
+    'Cleanup job': ['#E2DAF7', '<path d="M38 5L26 23M19 20L33 29L29 43H9C14 38 16 28 19 20ZM17 43L20 35M24 43L26 36"/>'],
+    'Session store': ['#D8E4E0', '<rect x="5" y="9" width="38" height="30" rx="4"/><circle cx="16" cy="20" r="4.500"/><path d="M9 33C10 26 22 26 23 33M29 19H37M29 27H37"/>'],
+    'Graph database': ['#FFD5CC', '<path d="M12 12L35 9M12 12L21 36M35 9L21 36M21 36L40 32"/><g fill="#fff"><circle cx="12" cy="12" r="5"/><circle cx="35" cy="9" r="5"/><circle cx="21" cy="36" r="5"/><circle cx="40" cy="32" r="5"/></g>'],
+    'WebSocket server': ['#E3DDD0', '<path d="M7 16H40M33 9L40.500 16L33 23M41 32H8M15 25L7.500 32L15 39"/>'],
+    'Search index': ['#D3E3F5', '<circle cx="20" cy="20" r="13"/><path d="M29.500 29.500L43 43M14 17H26M14 23H22"/>']
+  };
+  const icon = (n) => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" style="background:${ICON[n][0]}">${ICON[n][1]}</svg>`;
+  /* the order in which the clicks meet the parts; the first wrong one is where it breaks */
+  const MEETS = ['lb', 'app', 'cache', 'db', 'queue', 'worker', 'stats', 'limit', 'ids', 'clean'];
+  function sketch(view, done) {
+    const put = {}, locked = {}, all = SLOTS.length; let held = null, want = null, tries = 0, first = 0, busy = false, score = 0, still = false;
+    view.innerHTML = `${strip(5)}<p class="rule" id="tip">Tap a box and then the component that belongs there, or drag it. Four components do not belong in this design. The arrows draw themselves.</p>
+      <div class="bench"><div class="tray" id="tray"></div><div class="sketch" id="sk"><svg aria-hidden="true" id="wires"></svg><svg aria-hidden="true" id="dots"></svg><div class="slot fixed" data-s="client" style="grid-area:1/2">${icon('Browser')}<b>Browser</b><small>people click short links</small></div></div></div>
+      <div id="fb"></div><div class="row"><button class="go" type="button" id="send" disabled>Send clicks</button><button class="alt" type="button" id="pause" hidden>Pause the traffic</button></div>`;
+    const phone = () => matchMedia('(max-width: 700px)').matches;
+    /* on a phone: bring the box above the sheet that covers the bottom of the screen */
+    const lift = () => { if (!want || !phone()) return; const b = nodeOf(want).getBoundingClientRect(), low = $('tray').getBoundingClientRect().top - 12, top = 74; if (b.top < top || b.bottom > low) scrollBy({ top: b.bottom > low ? Math.min(b.bottom - low, b.top - top) : b.top - top, behavior: RM ? 'auto' : 'smooth' }); };
+    const names = shuffle(SLOTS.map((s) => s.name).concat(EXTRA));
+    const nodeOf = (id) => $('sk').querySelector(`[data-s="${id}"]`);
+    $('tray').append(el('<div class="tray-h"><span id="for"></span><button class="x" type="button" aria-label="Close the components">×</button></div>'));
+    $('tray').querySelector('.x').onclick = () => { const w = want; want = held = null; draw(); if (w) nodeOf(w).focus({ preventScroll: true }); };
+    names.forEach((n) => {
+      const b = el(`<button class="part" type="button" draggable="true" aria-pressed="false">${icon(n)}<span>${n}</span></button>`);
+      b.onclick = () => { if (want) { const w = want; put[w] = n; nodeOf(w).classList.remove('bad'); held = null; want = phone() ? (SLOTS.find((s) => !put[s.id]) || { id: null }).id : null; nodeOf(want || w).focus({ preventScroll: true }); } else held = held === n ? null : n; tone('tap'); draw(); };
+      b.ondragstart = (e) => { if (busy || b.disabled) { e.preventDefault(); return; } held = n; want = null; e.dataTransfer.setData('text/plain', n); setTimeout(draw, 0); };
+      b.dataset.n = n; $('tray').append(b);
+    });
+    SLOTS.forEach((s) => {
+      const b = el(`<button class="slot" type="button" data-s="${s.id}" style="grid-area:${s.at}"></button>`);
+      const place = () => {
+        if (busy || locked[s.id]) return;
+        if (held && Object.keys(put).some((k) => locked[k] && put[k] === held)) held = null; /* a green box keeps its component */
+        else if (held) { for (const k in put) if (put[k] === held) delete put[k]; put[s.id] = held; held = want = null; tone('tap'); }
+        else if (put[s.id]) { if (phone()) { want = s.id; held = null; } else { held = put[s.id]; want = null; } delete put[s.id]; }
+        else want = want === s.id ? null : s.id;
+        b.classList.remove('bad'); draw();
+      };
+      b.ondragstart = (e) => { if (busy || locked[s.id] || !put[s.id]) { e.preventDefault(); return; } held = put[s.id]; want = null; e.dataTransfer.setData('text/plain', held); setTimeout(draw, 0); };
+      b.onclick = place; b.ondragover = (e) => e.preventDefault(); b.ondrop = (e) => { e.preventDefault(); place(); };
+      $('sk').append(b);
+    });
+    $('pause').onclick = () => { still = !still; $('wires')[still ? 'pauseAnimations' : 'unpauseAnimations'](); $('pause').textContent = still ? 'Start the traffic' : 'Pause the traffic'; };
+    function draw() {
+      const used = Object.values(put);
+      $('tray').hidden = busy;
+      $('tray').querySelectorAll('.part').forEach((b) => { b.disabled = busy || used.includes(b.dataset.n); b.setAttribute('aria-pressed', String(held === b.dataset.n)); });
+      SLOTS.forEach((s) => {
+        const b = nodeOf(s.id);
+        b.innerHTML = `${put[s.id] ? `${icon(put[s.id])}<b>${put[s.id]}</b>` : '<span class="what" aria-hidden="true">?</span><span class="sr">Empty box.</span>'} <small>${s.hint}</small>`; b.draggable = !!put[s.id] && !busy && !locked[s.id];
+        b.classList.toggle('full', !!put[s.id]); b.classList.toggle('want', want === s.id); b.setAttribute('aria-pressed', String(want === s.id));
+      });
+      $('send').disabled = busy || used.length < all;
+      $('tray').classList.toggle('open', !!want && !busy); if (want) $('for').textContent = `Which one? "${SLOTS.find((s) => s.id === want).hint}"`;
+      wires(); lift();
+    }
+    const box = (id) => { const a = $('sk').getBoundingClientRect(), r = nodeOf(id).getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, r.width / 2 + 4, r.height / 2 + 4]; };
+    const mid = (id) => box(id).slice(0, 2);
+    const lit = new Set(); /* arrows already drawn: the marker draws an arrow once, when both of its boxes are full */
+    /* small dots show the traffic on every finished arrow. They run on wrong parts too, so they give nothing away. */
+    function wires() {
+      const there = (id) => id === 'client' || !!put[id]; let live = false;
+      $('wires').innerHTML = EDGES.map((key, n) => {
+        const ends = key.split('>'), on = ends.every(there);
+        const [a, b] = ends.map(box), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const edge = (r) => Math.min(ux ? r[2] / Math.abs(ux) : 1e9, uy ? r[3] / Math.abs(uy) : 1e9); /* from the middle of a box to its side */
+        const s = [a[0] + ux * edge(a), a[1] + uy * edge(a)], e = [b[0] - ux * edge(b), b[1] - uy * edge(b)], far = Math.hypot(e[0] - s[0], e[1] - s[1]), k = Math.min(9, far / 6) * (n % 2 ? 1 : -1);
+        const c = [(s[0] + e[0]) / 2 - uy * k, (s[1] + e[1]) / 2 + ux * k], w = Math.atan2(e[1] - c[1], e[0] - c[0]), tip = (t) => `${(e[0] - Math.cos(w + t) * 12).toFixed(1)} ${(e[1] - Math.sin(w + t) * 12).toFixed(1)}`;
+        const d = `M${s[0].toFixed(1)} ${s[1].toFixed(1)}Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`, fresh = on && !lit.has(key);
+        if (!on) { lit.delete(key); return `<path class="wait" d="${d}"/>`; }
+        lit.add(key); const dot = !busy && !RM; live = live || dot;
+        return `<path d="${d}"${fresh ? ' class="fresh" pathLength="1"' : ''}/><path d="M${tip(.55)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}L${tip(-.55)}"/>${dot ? `<circle r="5.5" style="fill:var(--c${1 + n % 7})"><animateMotion dur="1.3s" begin="${(n * .17).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>` : ''}`;
+      }).join('');
+      $('pause').hidden = !live;
+    }
+    const onSize = () => { if (view.isConnected) wires(); else removeEventListener('resize', onSize); };
+    addEventListener('resize', onSize);
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+    const right = (id) => put[id] === SLOTS.find((s) => s.id === id).name;
+    /* clicks run through the drawing; `broken` is the first wrong part, and everything that reaches it falls there */
+    function flow(broken) {
+      const HOP = 400, sky = $('dots'), P = {}, bits = []; ['client', ...MEETS].forEach((id) => { P[id] = mid(id); });
+      const stage = broken ? MEETS.indexOf(broken) : 99, from = (id) => stage >= MEETS.indexOf(id);
+      for (let n = 0; n < 14; n++) {
+        const miss = n % 5 === 3, t = n * 120;
+        bits.push({ t, path: miss ? ['client', 'lb', 'app', 'cache', 'app', 'db'] : ['client', 'lb', 'app', 'cache'], c: 1 + n % 7 });
+        if (from('queue')) bits.push({ t: t + HOP * 2.4, path: ['app', 'queue', 'worker', 'stats'], mail: true });
+      }
+      if (from('limit')) for (let n = 0; n < 3; n++) bits.push({ t: 14 * 120 + HOP * 3 + n * 200, path: ['app', 'limit', 'app', 'ids', 'app'], c: 3, key: true });
+      if (from('clean')) bits.push({ t: 14 * 120 + HOP * 7, path: ['clean', 'db'], c: 5, key: true });
+      sky.innerHTML = bits.map((b) => b.mail ? '<path d="M-8 -6H8V6H-8ZM-8 -6L0 1L8 -6" class="bit-mail"/>' : `<circle r="${b.key ? 9 : 7}" style="fill:var(--c${b.c})"/>`).join('');
+      bits.forEach((b) => { const at = b.path.indexOf(broken); b.cut = at >= 0; b.end = b.cut ? at : b.path.length - 1; });
+      const els = [...sky.children], seen = {}, t0 = performance.now(); let counted = 0;
+      const reach = (id, b) => {
+        const n = nodeOf(id); if (id === 'client' || !n) return;
+        if (!seen[id]) { seen[id] = true; judge(id); }
+        if (n.animate) n.animate([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 160 });
+        if (id === 'stats' && b.mail && right('stats')) { counted++; n.querySelector('small').textContent = `${counted} clicks counted`; }
+      };
+      return new Promise((ok) => {
+        (function frame(now) {
+          if (!sky.isConnected) { ok(false); return; }
+          let live = false;
+          bits.forEach((b, k) => {
+            const a = (now - t0 - b.t) / HOP, e = els[k]; if (a < 0) { live = true; e.style.opacity = 0; return; }
+            const seg = Math.min(Math.floor(a), b.end);
+            if (b.at === undefined) { b.at = 0; if (b.path[0] === 'clean') reach('clean', b); }
+            while (b.at < seg) { b.at++; reach(b.path[b.at], b); }
+            let x, y, o = 1, turn = 0; const past = a - b.end;
+            if (past < 0) { const u = a - seg, p = P[b.path[seg]], q = P[b.path[seg + 1]]; x = p[0] + (q[0] - p[0]) * u; y = p[1] + (q[1] - p[1]) * u; live = true; }
+            else { [x, y] = P[b.path[b.end]]; if (b.cut) { x += Math.sin(k * 2.3) * 46 * Math.min(1, past); y += past * past * 62 - past * 26; turn = past * 160; o = Math.max(0, 1.900 - past); } else o = Math.max(0, 1 - past * 3); if (o > 0) live = true; }
+            e.style.opacity = Math.min(1, o); e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)})`);
+          });
+          if (live) requestAnimationFrame(frame); else { sky.innerHTML = ''; ok(true); }
+        })(t0);
+      });
+    }
+    async function trip() {
+      const broken = MEETS.find((id) => !right(id));
+      if (!RM) {
+        show($('sk')); if (!await flow(broken)) return false;
+        if (broken) { /* he looks at the part that broke, then goes to the note */
+          const n = nodeOf(broken), b = n.getBoundingClientRect(), a = $('sk').getBoundingClientRect(), spot = el('<div class="peek"></div>');
+          judge(broken); tone('bad'); spot.style.left = Math.max(0, Math.min(a.width - 112, b.left - a.left + b.width / 2 - 56)) + 'px'; spot.style.top = b.top - a.top + 'px'; $('sk').append(spot); stand(spot, 'shocked'); spot.classList.remove('has-me');
+          if (n.animate) n.animate([-6, 6, -5, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420 });
+          await wait(1500); if (!spot.isConnected) return false; rest(); spot.remove();
+        }
+      }
+      MEETS.forEach(judge); return true;
+    }
+    function judge(id) { if (id !== 'client') { const ok = right(id); nodeOf(id).classList.toggle('good', ok); nodeOf(id).classList.toggle('bad', !ok); } }
+    $('send').onclick = async () => {
+      busy = true; held = want = null; tries++; rest(); $('fb').innerHTML = ''; draw();
+      if (tries === 2 || SLOTS.every((s) => right(s.id))) freeze(); /* the last answer is in, so the clicks run for free */
+      if (!await trip()) return;
+      busy = false;
+      const good = SLOTS.filter((s) => right(s.id)), bad = SLOTS.filter((s) => !right(s.id));
+      if (tries === 1) { first = good.length; score = first * 8 + (first === all ? 20 : 0); } else score += (good.length - first) * 5;
+      tone(bad.length ? 'bad' : 'good');
+      if (tries === 1 && bad.length) {
+        good.forEach((s) => { locked[s.id] = true; });
+        $('fb').innerHTML = `<div class="note view"><p><b>${good.length} of ${all} are right.</b> The green boxes stay. Read these, fix the red ones and send clicks once more.</p><ul class="lines">${bad.map((s) => `<li class="no"><b>The box that says "${s.hint}":</b> ${WHY[s.id]}</li>`).join('')}</ul></div>`;
+        react($('fb').firstElementChild, false); bad.forEach((s) => delete put[s.id]); say(`${good.length} of ${all} are right. Fix the red boxes and send again.`);
+        draw(); bad.forEach((s) => nodeOf(s.id).classList.add('bad')); return;
+      }
+      busy = true; freeze(); draw();
+      if (!bad.length) nodeOf('stats').querySelector('small').textContent = '14 clicks counted';
+      $('fb').innerHTML = `<p class="note"><b>${bad.length ? 'The clicks got lost.' : 'Everybody was redirected, and every click was counted.'}</b> ${bad.length ? 'Your grade shows what each box is for.' : 'People were already on the long URL while the events sat in the queue.'}</p>`;
+      react($('fb').firstElementChild, !bad.length);
+      const b = $('send'); b.disabled = false; b.textContent = 'See my grade'; b.focus({ preventScroll: true });
+      const cost = first === all ? [] : [{ ok: false, t: `You got ${first} of ${all} right on the first try. A box you fix later earns 5 points, not 8, and only a perfect first try earns the 20 point bonus.` }];
+      b.onclick = () => done(score, cost.concat(SLOTS.map((s) => ({ ok: right(s.id), t: `${s.name}: ${WHY[s.id]}` }))), first === all);
+    };
+    draw();
+  }
+
+  /* ================= stage 4: scale ================= */
+  const SRV = 4000, DBR = 2000, HIT = 0.95;
+  const WAVES = [
+    { rps: 1500, coins: 2, name: 'Launch day', t: 'Expect 1,500 clicks a second. You start with one server and one database.' },
+    { rps: 6000, coins: 5, name: 'A newsletter shares you', t: 'A big newsletter shares your links. Expect 6,000 clicks a second.' },
+    { rps: 20000, coins: 8, name: 'Front page news', t: 'Every reader clicks at once. Expect 20,000 clicks a second.' },
+    { rps: 40000, coins: 10, name: 'Sunday evening', down: 'srv', event: 'One server crashed in the middle of it.', t: 'Sunday evening. Expect 40,000 clicks a second. What could go wrong?' },
+    { rps: 40000, coins: 6, name: 'Sunday evening, again', down: 'cache', event: 'This time a cache node died.', t: 'The same 40,000 clicks a second. What else could go wrong?' }
+  ];
+  const GOODS = [
+    { id: 'srv', name: 'App server', cost: 1, max: 20, d: 'Handles 4,000 clicks a second.' },
+    { id: 'lb', name: 'Load balancer', cost: 1, max: 1, d: 'Comes as a pair. Without it, only one server gets traffic.' },
+    { id: 'cache', name: 'Cache node', cost: 4, max: 2, d: 'Answers 95% of clicks. A second node keeps a copy.' },
+    { id: 'rep', name: 'Read replica', cost: 3, max: 6, d: 'Adds 2,000 database reads a second.' }
+  ];
+  function runWave(own, w) {
+    const srv = Math.max(0, (own.lb ? own.srv : Math.min(1, own.srv)) - (w.down === 'srv' ? 1 : 0));
+    const cache = Math.max(0, own.cache - (w.down === 'cache' ? 1 : 0));
+    const appCap = srv * SRV, through = Math.min(w.rps, appCap), reads = Math.round(through * (cache ? 1 - HIT : 1)), dbCap = (1 + own.rep) * DBR;
+    const lost = Math.max(0, reads - dbCap);
+    return { srv, cache, appCap, through, reads, dbCap, served: (through - lost) / w.rps, appOk: through / w.rps, dbOk: reads ? Math.min(1, dbCap / reads) : 1 };
+  }
+  let repaint = () => {};
+  new MutationObserver(() => repaint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function scale(view, done) {
+    const own = { srv: 1, lb: 0, cache: 0, rep: 0 }; let bought = {}, coins = 0, spent = 0, i = 0, pts = 0, busy = false; const lines = [], all = [];
+    function drawSim(r, w, onEnd) {
+      const cv = $('sim'), g = cv.getContext('2d'), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      const cs = getComputedStyle($('board')), C = (n) => cs.getPropertyValue(n).trim(), ink = C('--ink'), good = C('--good'), bad = C('--bad'), board = C('--board'), hue = [1, 2, 3, 5, 6, 7].map((n) => C('--c' + n));
+      const X = [W * 0.09, W * 0.37, W * 0.63, W * 0.88], cy = H * 0.46, t0 = performance.now(), N = 90, DUR = 2600;
+      const srvN = r ? r.srv : own.lb ? own.srv : 1, cN = r ? r.cache : own.cache, dN = 1 + own.rep;
+      const pos = (n, k) => { const per = 5, cols = Math.ceil(n / per), c = Math.floor(k / per), inCol = Math.min(per, n - c * per); return [(c - (cols - 1) / 2) * 24, (k % per - (inCol - 1) / 2) * 28]; };
+      function stack(x, n, label, dead) {
+        for (let k = 0; k < n; k++) { const p = pos(n, k); g.fillStyle = board; g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.rect(x + p[0] - 9, cy + p[1] - 10, 18, 20); g.fill(); g.stroke(); }
+        if (!n) { g.strokeStyle = dead ? bad : ink; g.setLineDash([4, 4]); g.lineWidth = 2; g.strokeRect(x - 14, cy - 14, 28, 28); g.setLineDash([]); }
+        g.fillStyle = ink; g.font = '600 13px "Schibsted Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText(label, x, H - 14);
+      }
+      (function frame(now) {
+        if (!cv.isConnected || (r === null && busy)) return;
+        const t = r ? (RM ? DUR : Math.min(DUR, now - t0)) : 0;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        g.strokeStyle = C('--line-strong'); g.lineWidth = 2; g.beginPath(); g.moveTo(X[0], cy); g.lineTo(X[3], cy); g.stroke();
+        if (r) for (let k = 0; k < N; k++) {
+          const a = (t - k * (DUR - 900) / N) / 900; if (a <= 0 || a >= 1) continue;
+          const h1 = (k * 0.618034) % 1, h2 = (k * 0.754878) % 1, h3 = (k * 0.569840) % 1;
+          const end = h1 >= r.appOk ? 1 : r.cache && h2 < HIT ? 2 : 3, lost = end === 1 || (end === 3 && h3 >= r.dbOk);
+          const s = a * 3.3, seg = Math.min(end, s), j = Math.min(2, Math.floor(seg)), f = seg - j;
+          let x = seg >= end ? X[end] : X[j] + (X[j + 1] - X[j]) * f, y = cy + Math.sin(k * 2.4) * 34 * Math.sin(Math.PI * f) + Math.sin(k * 5.1) * 12;
+          const past = Math.max(0, s - end);
+          if (past > 0 && lost) { if (r.served < 0.99) cv.classList.add('bad'); y += past * past * 70 + past * 20; if (y > H - 36) continue; g.strokeStyle = bad; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); continue; }
+          if (past > 0) { g.globalAlpha = Math.max(0, 1 - past * 2); g.strokeStyle = good; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6 + past * 26, 0, 7); g.stroke(); g.globalAlpha = 1; continue; }
+          g.fillStyle = hue[k % 6]; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill();
+        }
+        g.fillStyle = ink; g.font = '600 13px "Schibsted Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText('Clicks', X[0], H - 14);
+        stack(X[1], srvN, 'Servers', true); stack(X[2], cN, 'Cache', w && w.down === 'cache' && r); stack(X[3], dN, 'Database', false);
+        if (r && t < DUR) requestAnimationFrame(frame); else if (r) onEnd();
+      })(t0);
+    }
+    function shop() {
+      const w = WAVES[i]; rest(); if (i) $('board').classList.add('running');
+      view.innerHTML = `<div class="row"><h3>Wave ${i + 1} of 5: ${w.name}</h3><span class="coins push" id="coins"></span></div>
+        <p class="ask" id="ask">${w.t}</p><canvas class="sim" id="sim" role="img" aria-label="Clicks flowing through your servers, cache and database"></canvas><div id="fb"></div>
+        <p class="rule once">In this game a database reads 2,000 links a second. A real one can do far more. Coins you do not spend carry over, and spending little raises your grade.</p>
+        <div class="shop" id="shop"></div><div class="row buy"><button class="go" type="button" id="run">Open the gates</button><span class="coins" id="coins2"></span></div>`;
+      $('shop').append(...GOODS.map((gd) => {
+        const n = el(`<div class="item" data-g="${gd.id}"><div class="row"><h3>${gd.name}</h3><span class="push">${gd.cost} ${gd.cost > 1 ? 'coins' : 'coin'}</span></div><p>${gd.d}</p>
+          <div class="row"><button class="step" type="button" aria-label="Return one ${gd.name}">−</button><b class="num"></b><button class="step" type="button" aria-label="Buy one ${gd.name}">+</button></div></div>`);
+        const [minus, plus] = n.querySelectorAll('.step');
+        const move = (d) => { own[gd.id] += d; bought[gd.id] = (bought[gd.id] || 0) + d; coins -= d * gd.cost; spent += d * gd.cost; tone('tap'); draw(); if (plus.disabled && d > 0) minus.focus({ preventScroll: true }); else if (minus.disabled && d < 0) plus.focus({ preventScroll: true }); };
+        minus.onclick = () => move(-1); plus.onclick = () => move(1); return n;
+      }));
+      think($('ask')); $('run').onclick = go; draw();
+    }
+    function draw() {
+      $('coins').textContent = $('coins2').textContent = `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
+      GOODS.forEach((gd) => {
+        const n = $('shop').querySelector(`[data-g="${gd.id}"]`), [minus, plus] = n.querySelectorAll('.step');
+        n.querySelector('.num').textContent = own[gd.id];
+        minus.disabled = busy || !(bought[gd.id] > 0); plus.disabled = busy || coins < gd.cost || own[gd.id] >= gd.max;
+      });
+      if (!busy) drawSim(null, WAVES[i]);
+    }
+    function go() {
+      const w = WAVES[i], r = runWave(own, w); busy = true; draw(); $('run').disabled = true;
+      if (i === 4) freeze(); $('coins2').hidden = true; show($('sim'));
+      drawSim(r, w, () => {
+        const pct = Math.floor(r.served * 100 + 1e-9), ok = pct >= 99; $('sim').classList.toggle('bad', !ok); pts += 16 * r.served ** 3; all.push(r.served); tone(ok ? 'good' : 'bad');
+        const none = w.down === 'cache' && !own.cache, why = none && r.dbOk < 1 ? 'You had no cache, so every click hit the database.' : r.appOk < 1 && r.appOk <= r.dbOk ? (own.srv > 1 && !own.lb ? 'Your extra servers got no traffic, because nothing spreads it.' : 'The servers ran out first.') : r.dbOk < 1 ? (w.down === 'cache' ? 'With the only cache node gone, every click hit the database.' : 'The database ran out first.') : 'Everything held.';
+        const ev = w.event && !none ? w.event + (w.down === 'cache' && own.cache > 1 ? ' The second one took over. ' : ' ') : '', txt = `${ev}Servers could take ${nf(r.appCap)} of ${nf(w.rps)} clicks a second. The database was asked for ${nf(r.reads)} reads and can do ${nf(r.dbCap)}. ${why}`;
+        $('fb').innerHTML = `<p class="note"><b class="${ok ? 't-good' : 't-bad'}">${pct}% of clicks served.</b> ${txt}</p>`; react($('fb').firstElementChild, ok, 'shocked'); say(`${pct}% served. ${txt}`);
+        lines.push({ ok, t: `${w.name}: ${pct}% served. ${ev}${why}` });
+        const b = $('run'); b.disabled = false; b.textContent = i < 4 ? 'Next wave' : 'See my grade'; $('shop').hidden = true; b.parentElement.classList.remove('buy'); $('fb').append(b.parentElement); show($('fb'));
+        b.onclick = () => {
+          busy = false; bought = {};
+          if (++i < 5) { coins += WAVES[i].coins; shop(); return; }
+          const eff = Math.max(0, 20 - 2 * Math.max(0, spent - 20)) * (pts / 80);
+          lines.push({ ok: spent <= 20, t: `You spent ${spent} coins. The leanest design that serves every click costs 19.` });
+          done(Math.round(pts + eff), lines, spent <= 19 && all.every((s) => s >= 1));
+        };
+      });
+    }
+    repaint = () => { if ($('sim') && !busy) drawSim(null, WAVES[i]); };
+    coins = WAVES[0].coins; shop();
+  }
+
+  /* ================= stage 5: incident ================= */
+  const CURVES = { flat: [5, 5.4, 4.8, 5.1, 5, 5.3, 4.9, 5.2, 5, 5.1], up: [2, 2.2, 2, 2.3, 2.1, 5, 8, 9, 9.2, 9], down: [9, 9.1, 8.9, 9, 9, 6, 3, 2, 2.1, 1.9], low: [1.5, 1.6, 1.4, 1.5, 1.6, 1.5, 1.4, 1.6, 1.5, 1.5], climb: [1.5, 2, 2.6, 3.5, 4.4, 5.5, 6.6, 7.6, 8.6, 9.4] };
+  const PAGES = [
+    { h: '03:04 The database is at 99% CPU', t: 'It started the second one very popular link fell out of the cache.', m: [['Clicks', 'flat', '4,100/s'], ['Cache hits', 'down', '61%'], ['Database CPU', 'up', '99%'], ['Slowest 1%', 'up', '2.4 s']],
+      o: [['Let only one request reload it', 14], ['Add more app servers to share the load', 0], ['Shard the database tonight', 0], ['Restart the whole cache cluster', 0]],
+      w: 'A cache stampede: thousands of requests missed the same key at once and all asked the database. One should reload it, and the rest should share the answer.' },
+    { h: '03:31 One cache node is on fire', t: 'A celebrity posted one of our links. The other cache nodes are bored.', m: [['Clicks', 'up', '180,000/s'], ['Hottest node', 'up', '100%'], ['Other nodes', 'low', '12%'], ['Cache hits', 'flat', '95%']],
+      o: [['Copy hot links to every app server', 14], ['Split the keys over three more nodes', 4], ['Lower the time to live of every key', 0], ['Move the links to a bigger database', 0]],
+      w: 'A hot key. One key lives on one node, so more nodes do not split it. A small copy in each app server does.' },
+    { h: '04:10 Traffic tripled, but users did not', t: 'The database was slow for five seconds. It should be fine by now.', m: [['Real users', 'flat', '4,000/s'], ['Requests in', 'up', '12,000/s'], ['Database CPU', 'up', '98%'], ['Errors', 'up', '64%']],
+      o: [['Add growing, random waits and a cap on total retries', 14], ['Raise the number of retries from 3 to 10', 0], ['Double the client timeout', 0], ['Drop all traffic until morning', 4]],
+      w: 'A retry storm. Clients that all retry at once keep a recovering system down. Longer, random waits and a cap on total retries give it time to recover.' },
+    { h: '05:02 "I made a link and it says not found"', t: 'It works again after a few seconds. Only brand new links are affected.', m: [['New links', 'flat', '41/s'], ['Replica lag', 'climb', '8 s'], ['404 rate', 'climb', '3%'], ['Primary CPU', 'low', '22%']],
+      o: [['Put new links in the cache at once', 14], ['Tell users to refresh the page', 0], ['Send every single read to the primary', 5], ['Add another read replica', 0]],
+      w: 'Replica lag. The new link is on the primary, but the read went to a replica that is 8 seconds behind. With the link in the cache, its first clicks never ask the replica. Sending all reads to the primary works too, but gives up your replicas.' },
+    { h: '05:47 Somebody is making 4,000 links a second', t: 'All of them come from a single API key, and they all point to the same shop.', m: [['New links', 'up', '4,000/s'], ['From one key', 'up', '99%'], ['Clicks', 'flat', '4,050/s'], ['Database writes', 'up', '100×']],
+      o: [['Limit each API key and answer 429', 14], ['Scale the database for the new load', 0], ['Turn off link creation for everybody', 4], ['Make the short codes longer', 0]],
+      w: 'Abuse, not growth. A token bucket per key stops one caller and leaves everybody else alone.' }
+  ];
+  function incident(view, done) {
+    let i = 0, score = 0, right = 0; const lines = [];
+    (function page() {
+      const k = PAGES[i]; rest();
+      view.innerHTML = `<div class="ask" id="ask"><p>Alert ${i + 1} of 5</p><h3>${k.h}</h3><p>${k.t}</p></div>
+        <div class="dash">${k.m.map(([n, c, v]) => `<div class="metric">${n}<b>${v}</b><svg viewBox="0 0 90 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="${CURVES[c].map((y, x) => `${x * 10},${(42 - y * 4).toFixed(1)}`).join(' ')}"/></svg><span class="sr">${{ flat: 'steady', up: 'jumped', down: 'dropped', low: 'low and steady', climb: 'climbing' }[c]}</span></div>`).join('')}</div>
+        <div class="clock" id="clock" aria-hidden="true"><i></i></div><div class="cards" id="cards"></div><div id="fb"></div>`;
+      const pick = (o, b) => {
+        const left = timer.left(); timer.stop();
+        const speed = o && o[1] === 14 ? (left === null ? 4 : Math.min(6, Math.ceil(left * 9))) : 0, p = (o ? o[1] : 0) + speed, ok = !!o && o[1] === 14;
+        score += p; if (ok) right++; tone(ok ? 'good' : 'bad');
+        view.querySelectorAll('.card').forEach((c) => { c.disabled = true; c.classList.add(c.dataset.p === '14' ? 'good' : c === b ? 'bad' : 'dim'); });
+        const word = ok ? `Fixed, +${p}.` : o ? (p ? `Not the best fix, +${p}.` : 'That does not fix it, +0.') : 'Out of time, +0.';
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next alert' : 'See my grade'}</button></div></div>`;
+        react($('fb').querySelector('.note'), ok, o ? 'facepalm' : 'shocked'); say(`${word} ${k.w}`); lines.push({ ok, t: `<b>${k.h}</b><br>The fix: ${k.o.find((x) => x[1] === 14)[0]}. ${k.w}` });
+        $('nx').focus({ preventScroll: true });
+        $('nx').onclick = () => { if (++i < 5) page(); else done(score, lines, right === 5); };
+      };
+      shuffle(k.o).forEach((o) => { const b = el(`<button class="card" type="button" data-p="${o[1]}">${o[0]}</button>`); b.onclick = () => pick(o, b); $('cards').append(b); });
+      think($('ask'), true);
+      const timer = countdown($('clock'), STAGES[4].each, () => pick(null, null));
+    })();
+  }
+
+  /* ================= stage 6: defend ================= */
+  const DUELS = [
+    { q: 'When someone clicks, do you answer 301 or 302?', o: [
+      { n: '302, a temporary redirect', p: 10, r: [['We see every click, so we can count it', 1], ['A 302 is quicker for the browser to follow', 0], ['Search engines require it', 0]] },
+      { n: '301, a permanent redirect', p: 4, r: [['Less load, but we miss some clicks', 1], ['We can change the long URL later, but not often', 0], ['It hides the long URL from the user', 0]] }],
+      w: 'You were asked to count every click, so 302 is the safe answer. A plain 301 is stored by browsers, so you lose counts.' },
+    { q: 'How do you make the short code?', o: [
+      { n: 'Lease blocks of IDs and turn each ID into base62', p: 10, r: [['No two servers share a block', 1], ['Nobody can guess the next code', 0], ['Every ID fits in one byte', 0]] },
+      { n: 'Hash the long URL and keep 7 characters', p: 8, r: [['No counter, but writes need a check', 1], ['Codes never repeat, but they get longer', 0], ['A shorter hash is safer than a long one', 0]] }],
+      w: 'Both work. Leased IDs never clash with each other, but custom names still need a check, and the codes can be guessed unless you shuffle them. Hashes need a check on every write.' },
+    { q: 'The regions lose contact with each other. What does a redirect do?', o: [
+      { n: 'Answer with the copy we have', p: 10, r: [['An old answer beats no answer here', 1], ['Regions cannot drift apart while they are cut off', 0], ['The network always recovers within a second', 0]] },
+      { n: 'Refuse until the regions agree', p: 2, r: [['Never stale, but links fail', 1], ['It keeps the service available', 0], ['Redirects get faster, but less exact', 0]] }],
+      w: 'Redirects should stay available. Refusing makes sense when a wrong answer costs more than no answer, for example when moving money.' },
+    { q: 'Where do you count the click?', o: [
+      { n: 'Put an event on a queue and count later', p: 10, r: [['The click does not wait for the count', 1], ['A queue delivers every event exactly once', 0], ['Queues store data more cheaply than disks', 0]] },
+      { n: 'Add one in the database before the redirect', p: 3, r: [['Exact, but each click writes', 1], ['Writes are cheap, but they need a cache', 0], ['It keeps the cache warm', 0]] }],
+      w: 'Reads outnumber writes 100 to 1 here. Counting in the redirect turns each of those reads into a write.' },
+    { q: 'You have 6 TB after 10 years. Do you shard on day one?', o: [
+      { n: 'No, one primary with replicas first', p: 10, r: [['Size and load fit on one machine', 1], ['Sharded databases cannot be backed up', 0], ['Replicas make writes faster', 0]] },
+      { n: 'Yes, shard by short code from the start', p: 5, r: [['Even load, but more to run early', 1], ['Six terabytes cannot fit on one machine', 0], ['We need no replicas, but more machines', 0]] }],
+      w: 'Sharding too early is a common mistake. Say what number would make you do it, for example writes one machine cannot keep up with.' }
+  ];
+  function defend(view, done) {
+    let i = 0, score = 0, reasons = 0; const lines = [];
+    (function duel() {
+      const k = DUELS[i]; rest(); if (i) $('board').classList.add('running');
+      view.innerHTML = `<div class="ask" id="ask"><p>Question ${i + 1} of 5</p><h3>${k.q}</h3></div><div class="cards" id="pos"></div><div class="view" id="why"></div><div id="fb"></div>`;
+      think($('ask'));
+      shuffle(k.o).forEach((o) => {
+        const b = el(`<button class="card" type="button">${o.n}</button>`);
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => {
+          if (b.getAttribute('aria-pressed') === 'true') return;
+          $('pos').querySelectorAll('.card').forEach((c) => { c.setAttribute('aria-pressed', String(c === b)); c.classList.toggle('dim', c !== b); }); tone('tap');
+          $('why').innerHTML = '<h3 tabindex="-1" id="whyh">Why? Pick the reason that supports it.</h3><p class="rule">Do the reasons make you doubt? You can still switch to the other answer above. Your answer counts once you pick a reason.</p><div class="cards" id="rs"></div>'; $('whyh').focus({ preventScroll: true });
+          shuffle(o.r).forEach(([t, ok]) => {
+            const c = el(`<button class="card" type="button" data-ok="${ok}">${t}</button>`);
+            c.onclick = () => {
+              const p = ok ? o.p + 10 : Math.round(o.p / 2); if (i === 4) freeze(); score += p; reasons += ok; tone(ok ? 'good' : 'bad');
+              $('pos').querySelectorAll('.card').forEach((x) => { x.disabled = true; });
+              $('rs').querySelectorAll('.card').forEach((x) => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'good' : x === c ? 'bad' : 'dim'); });
+              const word = ok ? (o.p === 10 ? 'Convincing' : 'Honest reason') : 'That reason does not hold';
+              $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}, +${p} of 20.</b> ${k.w}</p><div class="row"><button class="go" type="button" id="nx">${i < 4 ? 'Next question' : 'See my grade'}</button></div></div>`;
+              react($('fb').querySelector('.note'), ok); say(`${word}, plus ${p}. ${k.w}`); lines.push({ ok: p >= 18, t: `${k.q} ${p} of 20.` });
+              $('nx').focus({ preventScroll: true });
+              $('nx').onclick = () => { if (++i < 5) duel(); else done(score, lines, reasons === 5); };
+            };
+            $('rs').append(c);
+          });
+          show($('why'));
+        };
+        $('pos').append(b);
+      });
+    })();
+  }
+
+  /* ================= stage 7: hot seat ================= */
+  /* claim, is it true, why, and the situation it is about */
+  const CLAIMS = [
+    ['Every single read gets faster.', false, 'A miss is slower than before: you ask the cache, then the database.', 'You put a cache in front of your database.'],
+    ['A read always reaches a copy that has the newest write.', true, '2 + 2 is more than 3, so the two groups share at least one copy.', 'You keep 3 copies of each record. Every write goes to 2 of them, and every read asks 2 of them.'],
+    ['Any app server can answer any request.', true, 'That is what stateless means, and it lets you add or lose servers freely.', 'People log in, and their sessions are kept in Redis, not on the app servers.'],
+    ['The CAP theorem still makes you give up consistency or availability.', false, 'The choice only comes up while the network is split.', 'Your database runs in two regions, and the network between them works fine.'],
+    ['Your consumer must cope with getting the same message twice.', true, 'Make the work idempotent, so doing it twice changes nothing.', 'Your queue promises at least once delivery.'],
+    ['Only a few keys move to another server.', false, 'About 80% of them move. Consistent hashing would move about 20%.', 'You choose a server with hash(key) mod N, and you go from 4 servers to 5.'],
+    ['Adding read replicas fixes it.', false, 'Every replica has to apply every write as well.', 'Your primary database cannot keep up with the writes.'],
+    ['You may be down for about 43 minutes a month.', true, 'A month has 43,200 minutes, and 0.1% of that is 43.', 'You promise your customers 99.9% uptime.'],
+    ['One more index makes everything on this table faster.', false, 'Reads that use it get faster. Inserts and deletes update it, and so do changes to its columns.', 'A table gets many reads and many writes.'],
+    ['About 1 request in 100 takes longer than 200 ms.', true, 'It describes the slow end, which an average hides.', 'Your dashboard says the p99 latency is 200 ms.'],
+    ['The customer is charged only once.', true, 'The server sees the same key and returns the first result.', 'Your payment server stores idempotency keys. A request times out, and the client sends it again with the same key.'],
+    ['Now there is no single point of failure.', false, 'The load balancer is one. Run at least two.', 'You put one load balancer in front of ten servers.']
+  ];
+  function hotseat(view, done) {
+    const list = shuffle(CLAIMS); let i = 0, right = 0, streak = 0, best = 0; const lines = [];
+    (function claim() {
+      const [t, truth, why, ctx] = list[i]; rest();
+      view.innerHTML = `<div class="row"><b>Claim ${i + 1} of ${list.length}</b><span class="push">${streak > 1 ? `${streak} in a row` : ''}</span></div>
+        <div class="claim" id="ask"><span class="ctx">${ctx}</span><b>${t}</b></div><div class="clock" id="clock" aria-hidden="true"><i></i></div>
+        <div class="duo" id="duo"><button class="go" type="button" data-v="1">True</button><button class="go" type="button" data-v="0">False</button></div><div id="fb"></div>`;
+      const pick = (v) => {
+        timer.stop(); const ok = v === truth; if (ok) { right++; streak++; best = Math.max(best, streak); } else { streak = 0; lines.push({ ok: false, t: `${ctx} "${t}" ${truth ? 'True' : 'False'}. ${why}` }); }
+        tone(ok ? 'good' : 'bad'); $('duo').remove();
+        const word = ok ? 'Right.' : v === null ? 'Out of time.' : 'No.';
+        $('fb').innerHTML = `<div class="view"><p class="note"><b class="${ok ? 't-good' : 't-bad'}">${word}</b> It is ${truth ? 'true' : 'false'}. ${why}</p><div class="row"><button class="go" type="button" id="nx">${i < list.length - 1 ? 'Next claim' : 'See my grade'}</button></div></div>`;
+        say(`${word} It is ${truth ? 'true' : 'false'}. ${why}`); react($('fb').querySelector('.note'), ok, v === null ? 'shocked' : 'facepalm'); $('nx').focus({ preventScroll: true });
+        $('nx').onclick = () => { if (++i < list.length) claim(); else { lines.unshift({ ok: right >= 9, t: `${right} of 12 right, with a best streak of ${best}.` }); done(Math.max(0, Math.round((right - 3) / 9 * 100)), lines, best >= 8); } };
+      };
+      think($('ask'), true);
+      $('duo').querySelectorAll('button').forEach((b) => { b.onclick = () => pick(b.dataset.v === '1'); });
+      const timer = countdown($('clock'), STAGES[6].each, () => pick(null));
+    })();
+  }
+
+  /* ================= the seven stages ================= */
+  const STAGES = [
+    { id: 'clarify', name: 'Clarify', run: clarify, secs: 120, badge: 'No wasted question', study: [BOOK + '#plan', 'The 45 minute plan'], rule: 'You have five questions. Ask the ones whose answers change your design. A question that does not help costs 10 points.', say: 'Design a URL shortener. I kept the question vague on purpose. What do you want to know first?' },
+    { id: 'estimate', name: 'Estimate', run: estimate, secs: 420, badge: 'Napkin master', study: [BOOK + '#estimate', 'Envelope math'], rule: 'Some numbers you have from the interviewer, the rest you have to assume. Drag the slider to your answer. Being in the right range is what counts, so round freely.', say: 'You have your numbers. How big is this system, roughly? Round numbers are fine, and you may use the calculator.' },
+    { id: 'sketch', name: 'Sketch', run: sketch, secs: 240, badge: 'First try diagram', study: [CASE, 'URL shortener case study'], rule: 'Fill the ten boxes, then send clicks through your drawing. You get one chance to fix mistakes.', say: 'The marker is yours. Draw me the whole design, then send some clicks through it.' },
+    { id: 'scale', name: 'Scale', run: scale, secs: 420, badge: 'Lean architect', study: [BOOK + '#scale', 'One server to millions'], rule: 'Buy parts before each wave, then open the gates.', say: 'Now people actually use it. Keep it running, and please do not spend all my money.' },
+    { id: 'incident', name: 'Incident', run: incident, each: 40, badge: 'Calm at 3 am', study: [BOOK + '#faults', 'Fault tolerance'], rule: 'Read the four graphs, then choose the fix for the cause, not the symptom. You have 40 seconds for each alert. Fast fixes earn up to 6 extra points, or 4 with the timer off.', say: 'It is 3 am and you are on call. Your phone just rang, and it will ring again.' },
+    { id: 'defend', name: 'Defend', run: defend, secs: 300, badge: 'Knows why', study: [BOOK + '#tradeoffs', 'The tradeoff sheet'], rule: 'Pick a side, then the reason behind it. Half the points are for each, and a wrong reason also halves the points for your side. You can change your mind until you pick a reason.', say: 'I do not agree with your design. Convince me.' },
+    { id: 'hotseat', name: 'Hot seat', run: hotseat, each: 25, badge: 'Eight in a row', study: [BOOK + '#faq', 'The most asked questions'], rule: 'You see 12 short situations, one at a time. Under each one is a claim about it. Decide if the claim is true or false. You have 25 seconds for each, and running out counts as a wrong answer. Guessing does not pay: the first 3 right answers score nothing. Read every word: "every", "only" and "always" can hide a trap.', say: 'Last round. Short questions, quick answers. Some of these sound right and are not.' }
+  ];
+  let cur = -1;
+
+  function scene(c, title, words, pose) {
+    ticking++; clearInterval(soft && soft.id); soft = null; useAnswer = null; $('use').hidden = true; $('kit').hidden = cur < 0; pop('facts', false); pop('calc', false);
+    $('board').style.setProperty('--c', c); $('title').textContent = title; $('bubble').textContent = words;
+    $('talk').classList.remove('away'); $('board').classList.remove('running'); stand($('spot'), pose);
+    $('title').focus({ preventScroll: true });
+    const top = $('board').getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.25) $('board').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  }
+  function hud() {
+    const t = total(), pct = t / 7; $('hud').classList.toggle('zero', !t && cur < 0);
+    $('rank').textContent = RANKS.find((r) => t >= r[0])[1]; $('pts').textContent = `${t} / 700`;
+    $('xp').style.width = pct + '%'; $('xp').style.setProperty('--full', (pct ? 10000 / pct : 100) + '%');
+    $('t-timer').setAttribute('aria-pressed', String(save.timer)); $('t-timer').textContent = save.timer ? 'Timer on' : 'Timer off';
+    $('t-sound').setAttribute('aria-pressed', String(save.sound)); $('t-sound').textContent = save.sound ? 'Sound on' : 'Sound off';
+    $('route').innerHTML = STAGES.map((s, i) => {
+      const o = isOpen(i), b = save.best[s.id], g = b >= PASS ? gradeOf(b) : '';
+      return `<li class="${o ? 'open' : ''} ${i === cur ? 'now' : ''}" style="--c:var(--c${i + 1});--prev:var(--c${Math.max(1, i)})"><button class="stop" type="button" data-i="${i}" ${o ? '' : 'disabled'} ${i === cur ? 'aria-current="step"' : ''} aria-label="Stage ${i + 1}, ${s.name}${g ? ', grade ' + g : o ? '' : ', locked'}">${g || i + 1}</button><span class="stop-name" aria-hidden="true">${s.name}</span></li>`;
+    }).join('');
+    $('route').querySelectorAll('.stop').forEach((b) => { b.onclick = () => play(+b.dataset.i); });
+  }
+  function play(i) {
+    rest();
+    cur = i; hud(); const s = STAGES[i];
+    scene(`var(--c${i + 1})`, `Stage ${i + 1}: ${s.name}`, s.say, i ? 'explaining' : 'thinking');
+    const v = $('view'); v.innerHTML = `<p class="rule intro">${s.rule}${s.secs && save.timer ? ` You have ${s.secs / 60} minutes, and going over costs 10 points.` : ''}</p>`;
+    if (s.each) face(save.timer ? mmss(s.each) : null, false, s.run === incident ? 'Each alert' : 'Each claim'); else stageClock(s.secs);
+    const area = el('<div class="view"></div>');
+    if (s.run === incident || s.run === hotseat) { /* timed stages wait for a press */
+      const b = el(`<div class="row"><button class="go" type="button">${s.run === incident ? 'Open the first alert' : 'I am ready'}</button></div>`);
+      b.firstElementChild.onclick = () => { b.remove(); $('board').classList.add('running'); v.append(area); s.run(area, (...a) => finish(i, ...a)); };
+      v.append(b);
+    } else { v.append(area); s.run(area, (...a) => finish(i, ...a)); }
+  }
+  const WORDS = { S: 'I have nothing to add, and that is rare.', A: 'Strong. I would be happy to work with you on this.', B: 'Good. A few gaps, and you can close them.', C: 'You pass, just. Read the notes before you go on.', D: 'Not yet. Read the notes and take another go.' };
+  function finish(i, score, lines, badge) {
+    rest();
+    if (soft && soft.over) { score = Math.max(0, score - 10); lines = [{ ok: false, t: 'You went over the time, which cost 10 points.' }, ...lines]; }
+    const s = STAGES[i], g = gradeOf(score), ok = score >= PASS, old = save.best[s.id];
+    save.best[s.id] = Math.max(score, old || 0); if (badge) save.badges[s.id] = true; store(); hud();
+    const mine = save.best[s.id], his = save.duel && save.duel.s[i];
+    const last = i === STAGES.length - 1, all = STAGES.every((x, k) => passed(k));
+    scene(`var(--c${i + 1})`, ok ? `${s.name}: passed` : `${s.name}: try again`, WORDS[g], ok ? 'like' : 'sad');
+    $('kit').hidden = true;
+    $('view').innerHTML = `<div class="result"><div class="stamp in" role="img" aria-label="Grade ${g}, ${score} of 100">${g}<small>${score} / 100</small></div>
+      <div class="view"><ul class="lines">${lines.map((l) => `<li class="${l.ok ? '' : 'no'}">${l.t}</li>`).join('')}</ul>
+      ${badge ? `<p><span class="badge">Badge earned: ${s.badge}</span></p>` : ''}${save.duel ? `<p class="duel-line"><b>Your best so far:</b> you ${mine}, ${who(save.duel.name)} ${his}. ${mine > his ? 'You win this stage.' : mine < his ? `${who(save.duel.name)} wins this stage.` : 'This stage is a tie.'}</p>` : ''}${old > score ? `<p class="rule">Your best is still ${old}.</p>` : ''}
+      <div class="row">${ok || passed(i) ? `<button class="go" type="button" id="on">${all && last ? 'Get the decision' : last ? 'See the report card' : `Go to stage ${i + 2}: ${STAGES[i + 1].name}`}</button>` : ''}<button class="${ok || passed(i) ? 'alt' : 'go'}" type="button" id="again">Play again</button></div>
+      <p class="rule">Study this: <a href="${s.study[0]}" style="color:var(--accent)">${s.study[1]}</a></p></div></div>`;
+    $('again').onclick = () => play(i); if ($('on')) $('on').onclick = () => last ? report() : play(i + 1);
+    say(`Grade ${g}, ${score} of 100.`); tone(ok ? 'win' : 'bad'); if (ok) confetti();
+  }
+  function versus() {
+    const d = save.duel, me = grades(), a = mean(me), b = mean(d.s), wins = me.filter((n, i) => n > d.s[i]).length, name = who(d.name);
+    const n = el(`<div class="vs"><h3>${a > b ? `You beat ${name}, ${a} to ${b}` : a < b ? `${name} beats you, ${b} to ${a}` : `A tie with ${name}, ${a} each`}</h3><p>Your best grade in each stage counts, and the average decides. You won ${wins} of 7 stages.</p>
+      ${STAGES.map((s, i) => `<div class="vs-row" style="--c:var(--c${i + 1})"><b>${s.name}</b><span class="vs-bars"><span class="vs-bar"><i style="width:${me[i]}%"></i></span><span class="vs-bar his"><i style="width:${d.s[i]}%"></i></span></span><span class="num">you ${me[i]}<br>${name} ${d.s[i]}</span></div>`).join('')}
+      <div class="row"><button class="alt" type="button">End this challenge</button></div></div>`);
+    n.querySelector('button').onclick = () => { save.duel = null; store(); if (cur < 0 && $('start')) location.reload(); else n.remove(); };
+    return n;
+  }
+  function report() {
+    cur = -1; hud();
+    const verdict = (n) => n >= 90 ? 'Strong hire' : n >= 78 ? 'Hire' : n >= 65 ? 'Lean hire' : 'Not yet', avg = Math.round(total() / 7), v = verdict(avg), one = grades();
+    const weak = STAGES.reduce((a, s) => save.best[s.id] < save.best[a.id] ? s : a), nb = Object.keys(save.badges).length;
+    scene('var(--c3)', 'The decision', avg >= 65 ? 'Thank you, I enjoyed this. Here is what I will tell the team.' : 'You finished, and that counts. Raise your weakest grades and ask me again.', avg >= 65 ? 'waving' : 'sad');
+    $('view').innerHTML = `<p class="verdict">${v}</p><p>Average ${avg} of 100, ${nb} of 7 badges. ${avg < 95 ? `Your weakest stage is ${weak.name}, so start there: <a href="${weak.study[0]}" style="color:var(--accent)">${weak.study[1]}</a>.` : 'There is no weak stage.'}</p>
+      <table class="report"><thead><tr><th scope="col">Stage</th><th scope="col">Grade</th><th scope="col">Points</th><th scope="col">Badge</th></tr></thead><tbody>${STAGES.map((s, i) => `<tr style="--c:var(--c${i + 1})"><th scope="row">${s.name}</th><td><span class="g">${gradeOf(save.best[s.id])}</span></td><td class="num">${save.best[s.id]}</td><td>${save.badges[s.id] ? s.badge : ''}</td></tr>`).join('')}</tbody></table>
+      <div id="vs"></div>
+      <div class="row"><button class="alt" type="button" id="weak">Replay ${weak.name}</button><button class="alt" type="button" id="wipe">Start over</button></div>
+      <div class="share"><h3>Challenge a friend</h3><p>Your message and your link use the grades on this report card: ${avg} of 100 on average. Whoever opens it plays against them, stage by stage. If you replay a stage and do better, share again to send the new grade.</p>
+      <label for="who">Your name, if you want it on the challenge</label><input id="who" type="text" maxlength="24" autocomplete="nickname">
+      <label for="post">Your message</label><textarea id="post" rows="7"></textarea>
+      <div class="row"><a class="go" id="li" target="_blank" rel="noopener">Share on LinkedIn</a><button class="alt" type="button" id="copy">Copy the message</button><button class="alt" type="button" id="only">Copy only the link</button><button class="alt" type="button" id="more" hidden>Send with another app</button></div>
+      <p class="rule">LinkedIn does not take a ready text, so the button copies it and you paste it there. <span id="done" role="status"></span></p></div>`;
+    if (save.duel) $('vs').replaceWith(versus());
+    const hi = one.indexOf(Math.max(...one)), lo = one.indexOf(Math.min(...one));
+    let link = duelLink(one, ''); save.sent = [...new Set([...save.sent, one.join()])].slice(-9); store();
+    $('post').value = `I just played a system design interview as a game. The verdict: ${v}, ${avg} of 100.\n\nBest stage: ${STAGES[hi].name} (${gradeOf(one[hi])}).\n${one[hi] === one[lo] ? '' : `The one that got me: ${STAGES[lo].name} (${gradeOf(one[lo])}).\n`}\nI challenge you to beat me:\n${link}`;
+    const aim = () => { $('li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link); }; aim();
+    $('who').oninput = () => { const next = duelLink(one, cleanName($('who').value)); $('post').value = $('post').value.replace(link, () => next); link = next; aim(); };
+    const copy = async (text, msg, url) => {
+      try { await navigator.clipboard.writeText(text); $('done').textContent = msg; }
+      catch (e) { if (url) { $('done').textContent = 'Could not copy. Here is the link: ' + text; return; } $('post').select(); $('done').textContent = 'Could not copy. The message is selected, so copy it yourself.'; }
+    };
+    $('copy').onclick = () => copy($('post').value, 'Message copied.'); $('only').onclick = () => copy(link, 'Link copied.', true); $('li').onclick = () => { copy($('post').value, 'Message copied. Paste it into your LinkedIn post.'); };
+    if (navigator.share) { $('more').hidden = false; $('more').onclick = () => navigator.share({ text: $('post').value }).catch((e) => { if (e.name !== 'AbortError') copy($('post').value, 'Message copied. Paste it where you like.'); }); }
+    let sure = false;
+    $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Erase all grades and play again?'; return; } save.best = {}; save.badges = {}; save.asked = []; store(true); play(0); };
+    if (avg >= 65) { tone('win'); confetti(); }
+  }
+
+  $('t-timer').onclick = () => {
+    save.timer = !save.timer; store(); hud(); if (cur < 0 || $('kit').hidden) return;
+    if (soft) soft.step(); else if (!save.timer) face(null); else if (!$('clock')) face(mmss(STAGES[cur].secs || STAGES[cur].each));
+  };
+  /* a double click or a held Enter must not answer the question that appears next */
+  $('board').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.matches('.step, .part, .slot')) return;
+    if (e.detail > 1 || (e.pointerType === 'touch' && performance.now() - redrawn < 300)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  $('board').addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest('button')) e.preventDefault(); }, true);
+  $('t-sound').onclick = () => { save.sound = !save.sound; store(); hud(); tone('good'); };
+  $('b-facts').onclick = () => pop('facts', $('facts').hidden); $('b-calc').onclick = () => pop('calc', $('calc').hidden);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['facts', 'calc'].forEach((p) => { if (!$(p).hidden) pop(p, false); }); });
+  buildCalc();
+  const invite = duelFrom(location.search + location.hash);
+  const own = invite && (grades().join() === invite.s.join() || save.sent.includes(invite.s.join()));
+  if (invite) { if (!own) save.duel = invite; store(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
+  const nextUp = STAGES.findIndex((s, i) => !passed(i));
+  hud();
+  if (total() > 0) $('start').textContent = nextUp < 0 ? 'See my report card' : `Continue with stage ${nextUp + 1}: ${STAGES[nextUp].name}`;
+  if (own) { $('title').textContent = 'This is your own link'; $('bubble').textContent = 'These are your scores. Send the link to a friend and see if they can beat them.'; }
+  else if (save.duel) {
+    const d = save.duel, played = STAGES.filter((x) => save.best[x.id] !== undefined).length;
+    $('title').textContent = `${plain(d.name)} challenges you`;
+    $('bubble').textContent = `${plain(d.name)} got ${mean(d.s)} of 100 in this interview. Same questions, same clock. Can you do better?`;
+    const box = el(`<div class="ask"><h3>How the duel works</h3><p>${played === 7 ? 'You have played all seven stages already, so your grades count. Replay a stage to raise one.' : `Your best grade in each stage counts against ${who(d.name)}, so you can replay a stage to win it back.${played ? ` You have played ${played} of 7 stages already, and those grades count.` : ''}`}</p></div>`);
+    if (played === 7 && nextUp >= 0) box.append(versus()); $('view').prepend(box);
+    $('start').textContent = nextUp < 0 ? 'See who wins' : total() ? $('start').textContent : 'Accept the challenge';
+    const no = el('<button class="alt" type="button">Play without it</button>');
+    no.onclick = () => { save.duel = null; store(); (nextUp < 0 ? report : () => play(nextUp))(); };
+    $('start').after(no);
+  }
+  $('start').onclick = () => nextUp < 0 ? report() : play(nextUp);
+  addEventListener('hashchange', () => { if (duelFrom(location.search + location.hash)) location.reload(); });
+})();
+</script>
+
+<script src="../content.js"></script>
+<script src="../assets/site.js"></script>
+</body></html>
