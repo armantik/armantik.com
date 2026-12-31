@@ -394,6 +394,17 @@ window.SITE = {
      Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
   videos: [
     {
+      title: "How Do You Design a Rate Limiter? System Design Interview",
+      date: "2027-01-07",
+      yt: "laZI4m3r5KA",
+      length: "5:08",
+      thumb: "assets/rate-limiter-video.jpg",
+      alt: "Video thumbnail: Rate limiter, 5 crossed out, 10 per second? Arman, drawn in ink with a yellow cap, looks shocked with both hands on his cheeks.",
+      summary: "You can make up to 5 requests per second, and 10 requests come in during just 0.1 seconds. See why on one example, then discover when to use a fixed window, sliding log, two counters or token bucket, and what you should ask first in a system design interview.",
+      post: "lab/rate-limiter.html",
+      postLabel: "Try it in the Lab"
+    },
+    {
       title: "Reverse Proxy, Load Balancer or API Gateway? How to Choose",
       date: "2026-12-26",
       yt: "IDGPr1TByt4",
@@ -402,17 +413,6 @@ window.SITE = {
       alt: "Video thumbnail: One NGINX, 3 jobs. Arman, drawn in ink with a yellow cap, thinks with his hand on his chin next to the labels reverse proxy, load balancer and gateway.",
       summary: "One shop example and three questions: how users reach the servers through one address, which healthy copy gets the request, and whether a request gets in at all.",
       post: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html"
-    },
-    {
-      title: "Rate Limiter Algorithms: Sliding Window vs Token Bucket (Fixed Window, Log, Counter)",
-      date: "2026-12-15",
-      yt: "HwKRbexQ_A4",
-      length: "5:26",
-      thumb: "assets/rate-limiter-video.jpg",
-      alt: "Video thumbnail: Rate Limiters, sliding window vs token bucket, with requests on a timeline from 0 to 3 seconds and a bucket of tokens.",
-      summary: "Four rate limiters, all handling 20 requests with a 5 per second constraint, provide differing responses. Fixed window, sliding window log, sliding window counter and token bucket, and when to use each.",
-      post: "lab/rate-limiter.html",
-      postLabel: "Try it in the Lab"
     },
     {
       title: "AI Engineering Patterns Explained: Workflow vs Agent (Prompting, RAG, Multi Agent)",
