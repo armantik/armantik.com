@@ -28,3 +28,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 - `videos/pr-118/`: the HashMap post and its card on the Videos page, old and new video, plus one public frame of the video
 * `lab/pr-115/` 12 and 13: Sketch with ten components and live traffic (10 and 11 show an older version)
 * `lab/pr-115/` 14 to 16: the phone version with the component sheet
+- `linkedin/recap-2026/`: images for the five year in review LinkedIn posts, 31 December 2026 to 4 January 2027
