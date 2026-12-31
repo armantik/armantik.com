@@ -426,15 +426,14 @@ window.SITE = {
       postLabel: "Read the guide"
     },
     {
-      title: "HashMap vs LinkedHashMap vs TreeMap: Same Keys, Three Orders (Java)",
-      date: "2026-12-15",
-      yt: "drvGt0TrAEw",
-      length: "5:06",
+      title: "HashMap vs LinkedHashMap vs TreeMap: How Each Works Inside",
+      date: "2026-12-28",
+      yt: "-LhqajGhy30",
+      length: "5:00",
       thumb: "assets/java-maps-video.jpg",
-      alt: "Video thumbnail: HashMap, LinkedHashMap and TreeMap, with the same keys printed in three orders: 20 40 10 30, 30 10 40 20, and 10 20 30 40.",
+      alt: "Video thumbnail: Who scrambled my keys? Arman, drawn in ink with a yellow cap, scratches his head next to the labels HashMap, LinkedHashMap and TreeMap.",
       summary: "Add 30, 10, 40 and 20 to a HashMap and retrieve 20, 40, 10 and 30. Explained is why the order is changed and which maps to use for an LRU cache, nearest key and general key searches.",
-      post: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html",
-      hidden: true   /* private on YouTube: remove this line once the video is public */
+      post: "writing/2026-12-java-hashmap-linkedhashmap-treemap.html"
     },
     {
       title: "Every Microservices Mistake Explained: 10 Mistakes vs 10 Fixes",
