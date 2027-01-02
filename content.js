@@ -277,6 +277,13 @@ window.SITE = {
      The home page shows the five newest. */
   writing: [
     {
+      title: "AI coding interview: 4 questions about code AI wrote",
+      date: "2027-01-02",
+      href: "writing/2027-01-ai-coding-interview.html",
+      source: "armantik.com",
+      summary: "One expense agent and four questions: agent or workflow, why SQLite, how to avoid paying twice, and what to do with a receipt that gives orders. With a five minute whiteboard video."
+    },
+    {
       title: "API gateway vs load balancer vs reverse proxy: one question each",
       date: "2026-12-19",
       href: "writing/2026-12-api-gateway-load-balancer-reverse-proxy.html",
@@ -393,6 +400,17 @@ window.SITE = {
      post (optional): the page on this site that goes with the video, and postLabel the words on its link.
      Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
   videos: [
+    {
+      hidden: true,   // remove once the video is public: 2 January 2027, 16:00 Stockholm
+      title: "AI Coding Interview in 2027: 4 Questions About Code AI Wrote",
+      date: "2027-01-02",
+      yt: "xJwzGJrV_qk",
+      length: "5:23",
+      thumb: "assets/ai-coding-interview-video.jpg",
+      alt: "Video thumbnail: Coding interview, AI allowed. Arman, drawn in ink with a yellow cap, looks confused next to a file called agent.py with one circled line.",
+      summary: "AI wrote an expense agent and every test passes. Four questions the interviewer can still ask: agent or workflow, why SQLite, paid twice, and a receipt that gives orders.",
+      post: "writing/2027-01-ai-coding-interview.html"
+    },
     {
       title: "Reverse Proxy, Load Balancer or API Gateway? How to Choose",
       date: "2026-12-26",
