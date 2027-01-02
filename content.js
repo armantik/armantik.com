@@ -401,7 +401,6 @@ window.SITE = {
      Sorted newest first. Set hidden: true while a video is private or unlisted on YouTube. */
   videos: [
     {
-      hidden: true,   // remove once the video is public: 2 January 2027, 16:00 Stockholm
       title: "AI Coding Interview in 2027: 4 Questions About Code AI Wrote",
       date: "2027-01-02",
       yt: "xJwzGJrV_qk",
