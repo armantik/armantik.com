@@ -30,3 +30,4 @@ Screenshots used in pull request descriptions. This branch is not part of the si
 * `lab/pr-115/` 14 to 16: the phone version with the component sheet
 * `lab/pr-115/` 17: the Incident grade notes after the review fixes
 - `linkedin/recap-2026/`: images for the five year in review LinkedIn posts, 31 December 2026 to 4 January 2027
+- `writing/pr-119/`: the AI coding interview post, desktop dark and phone light
